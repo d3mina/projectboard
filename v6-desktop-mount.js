@@ -14,6 +14,9 @@ import {
 export function mountV6App({
   getAppState,
   resetAppState,
+  saveState = saveV6State,
+  renderDesktopExtraCardsHtml = () => '',
+  renderDesktopExtraHeaderBtnsHtml = () => '',
   onAfterRender = () => {},
   onMobileExtraClick = () => false
 }) {
@@ -122,7 +125,7 @@ export function mountV6App({
         if (targetWs && !targetWs.projectIds.includes(draggedColId)) {
           targetWs.projectIds.push(draggedColId);
           targetWs.widths[draggedColId] = 340;
-          saveV6State(st);
+          saveState(st);
           render();
         }
       });
@@ -271,6 +274,7 @@ export function mountV6App({
         `;
       }).join('')}
       ${gitMode === 'card' ? renderGitCardHtml(p, term) : ''}
+      ${renderDesktopExtraCardsHtml(p, term)}
       <div class="add-card-row">
         <button class="add-card-btn" type="button" data-add-card="${p.id}|md">+ .md</button>
         <button class="add-card-btn" type="button" data-add-card="${p.id}|txt">+ .txt</button>
@@ -298,6 +302,7 @@ export function mountV6App({
             <img class="col-cover-img" src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
             <div class="col-cover-top">
               <div class="col-top-btns">
+                ${renderDesktopExtraHeaderBtnsHtml(p)}
                 ${idx > 0 ? `<button class="col-hdr-btn" type="button" data-col-step="${p.id}|-1" title="Move left">←</button>` : ''}
                 ${idx < openProjects.length - 1 ? `<button class="col-hdr-btn" type="button" data-col-step="${p.id}|1" title="Move right">→</button>` : ''}
                 <button class="col-hdr-btn" type="button" data-shelve="${p.id}">Shelve →</button>
@@ -369,12 +374,12 @@ export function mountV6App({
           ws.projectIds = ws.projectIds.filter(id => id !== draggedColId);
           const tIdx = ws.projectIds.indexOf(colId);
           ws.projectIds.splice(tIdx < 0 ? ws.projectIds.length : tIdx, 0, draggedColId);
-          saveV6State(st);
+          saveState(st);
           render();
         } else if (draggedCard && draggedCard.projectId !== colId) {
           e.preventDefault();
           moveCard(st, draggedCard.projectId, draggedCard.cardId, colId, null);
-          saveV6State(st);
+          saveState(st);
           render();
         }
       });
@@ -413,7 +418,7 @@ export function mountV6App({
         e.stopPropagation();
         cardEl.classList.remove('card-drop-above');
         moveCard(st, draggedCard.projectId, draggedCard.cardId, dstPid, dstCid);
-        saveV6State(st);
+        saveState(st);
         render();
       });
     });
@@ -440,7 +445,7 @@ export function mountV6App({
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', finish);
         window.removeEventListener('pointercancel', finish);
-        saveV6State(st);
+        saveState(st);
       };
       gutter.addEventListener('pointerdown', e => {
         e.preventDefault();
@@ -455,7 +460,7 @@ export function mountV6App({
       gutter.addEventListener('dblclick', () => {
         ws.widths = ws.widths || {};
         ws.widths[pid] = 340;
-        saveV6State(st);
+        saveState(st);
         render();
       });
     });
@@ -523,7 +528,7 @@ export function mountV6App({
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
-      saveV6State(st);
+      saveState(st);
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
@@ -532,7 +537,7 @@ export function mountV6App({
   mmHeightResizerEl.addEventListener('dblclick', () => {
     const st = getAppState();
     st.minimapHeight = applyMinimapHeight(42);
-    saveV6State(st);
+    saveState(st);
   });
 
   scrollerEl.addEventListener('scroll', syncLens, { passive: true });
@@ -576,7 +581,7 @@ export function mountV6App({
     const st = getAppState();
     const ws = getActiveWorkspace(st);
     if (!ws.shelvedIds.includes(draggedColId)) ws.shelvedIds.push(draggedColId);
-    saveV6State(st);
+    saveState(st);
     render();
   });
 
@@ -596,7 +601,7 @@ export function mountV6App({
     } else if (variant === 'wide') {
       openProjects.forEach(p => { ws.widths[p.id] = 445; });
     }
-    saveV6State(st);
+    saveState(st);
     render();
   }
 
@@ -660,7 +665,7 @@ export function mountV6App({
     const gitModeBtn = e.target.closest('[data-switch-git-mode]');
     if (gitModeBtn) {
       st.gitMode = gitModeBtn.dataset.switchGitMode;
-      saveV6State(st);
+      saveState(st);
       render();
       return;
     }
@@ -670,7 +675,7 @@ export function mountV6App({
       st.activeWorkspaceId = sw.dataset.switchWs;
       popMode = null;
       scrollerEl.scrollLeft = 0;
-      saveV6State(st);
+      saveState(st);
       render();
       return;
     }
@@ -689,7 +694,7 @@ export function mountV6App({
         ws.projectIds = ws.projectIds.filter(id => id !== pid);
         ws.shelvedIds = (ws.shelvedIds || []).filter(id => id !== pid);
       }
-      saveV6State(st);
+      saveState(st);
       render();
       return;
     }
@@ -704,7 +709,7 @@ export function mountV6App({
       ws.projectIds.unshift(id);
       ws.widths[id] = 340;
       popMode = null;
-      saveV6State(st);
+      saveState(st);
       render();
       return;
     }
@@ -717,7 +722,7 @@ export function mountV6App({
       st.workspaces.push(newWs);
       st.activeWorkspaceId = newWs.id;
       popMode = null;
-      saveV6State(st);
+      saveState(st);
       render();
       return;
     }
@@ -728,7 +733,7 @@ export function mountV6App({
     if (openBtn) {
       const pid = openBtn.dataset.openProj;
       ws.shelvedIds = (ws.shelvedIds || []).filter(id => id !== pid);
-      saveV6State(st);
+      saveState(st);
       render({ newlyOpenedId: pid });
       return;
     }
@@ -738,7 +743,7 @@ export function mountV6App({
       const pid = shelveBtn.dataset.shelve;
       ws.shelvedIds = ws.shelvedIds || [];
       if (!ws.shelvedIds.includes(pid)) ws.shelvedIds.push(pid);
-      saveV6State(st);
+      saveState(st);
       render();
       return;
     }
@@ -753,7 +758,7 @@ export function mountV6App({
         const a = ws.projectIds.indexOf(pid);
         const b = ws.projectIds.indexOf(other.id);
         [ws.projectIds[a], ws.projectIds[b]] = [ws.projectIds[b], ws.projectIds[a]];
-        saveV6State(st);
+        saveState(st);
         render();
       }
       return;
@@ -767,7 +772,7 @@ export function mountV6App({
       if (c) {
         c.raw = toggleMarkdownCheckbox(c.raw, Number(lineStr));
         p.updated = 'Just now';
-        saveV6State(st);
+        saveState(st);
         render();
       }
       return;
@@ -782,7 +787,7 @@ export function mountV6App({
         const j = i + Number(dirStr);
         if (p.cards[j]) {
           [p.cards[i], p.cards[j]] = [p.cards[j], p.cards[i]];
-          saveV6State(st);
+          saveState(st);
           render();
         }
       }
@@ -805,7 +810,7 @@ export function mountV6App({
         c.format = box.querySelector('[data-fmt]').value;
         p.updated = 'Just now';
         editingKey = null;
-        saveV6State(st);
+        saveState(st);
         render();
       }
       return;
@@ -815,7 +820,7 @@ export function mountV6App({
     if (delBtn) {
       const [pid, cid] = delBtn.dataset.del.split('|');
       const p = st.projects[pid];
-      if (p) { p.cards = p.cards.filter(c => c.id !== cid); saveV6State(st); render(); }
+      if (p) { p.cards = p.cards.filter(c => c.id !== cid); saveState(st); render(); }
       return;
     }
 
@@ -827,7 +832,7 @@ export function mountV6App({
         const nc = { id: uid('c'), format: fmt, raw: fmt === 'md' ? '### Note\n- [ ] Next step...' : fmt === 'txt' ? 'plain text...' : '<div>HTML</div>' };
         p.cards.push(nc);
         editingKey = `${p.id}|${nc.id}`;
-        saveV6State(st);
+        saveState(st);
         render();
       }
       return;

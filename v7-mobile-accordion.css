@@ -1,0 +1,417 @@
+/* Shared Round-7 Mobile 3-State Accordion + Bottom Thumb Bar + Solo Focus + vrtti Buffer styles */
+
+html.in-sim-iframe .topbar { display: none; }
+html.in-sim-iframe { --topbar-h: 0px; }
+
+/* vrtti (urza/editor) synchronized note styling on both desktop & mobile */
+.vrtti-card {
+  background: #272E36;
+  border: 1px solid #3D4754;
+  border-left: 2.5px solid var(--st-caret);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.vrtti-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 9px;
+  background: rgba(0, 0, 0, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--st-muted);
+}
+.vrtti-file-tag {
+  color: var(--st-caret);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.vrtti-textarea {
+  width: 100%;
+  min-height: 92px;
+  background: transparent;
+  border: none;
+  color: var(--st-foreground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.52;
+  padding: 8px 10px;
+  resize: vertical;
+  display: block;
+}
+.vrtti-textarea:focus {
+  outline: none;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+/* Mobile-only containers hidden on >768px desktop */
+.mob-v7-shell, .mob-thumb-bar, .mob-sheet-backdrop { display: none; }
+
+@media (max-width: 768px) {
+  .app-body { display: none !important; }
+
+  .mob-v7-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--topbar-h));
+    padding: 10px 10px 72px;
+    gap: 9px;
+  }
+
+  /* Inline Search Banner (appears at top only when Search icon in bottom thumb bar is active) */
+  .mob-top-search {
+    display: none;
+    position: sticky;
+    top: calc(var(--topbar-h) + 6px);
+    z-index: 32;
+    background: var(--st-recessed);
+    border: 1px solid var(--st-caret);
+    border-radius: 8px;
+    padding: 4px 8px;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .mob-top-search.open { display: flex; }
+  .mob-top-search input {
+    flex: 1;
+    height: 30px;
+    background: none;
+    border: none;
+    color: var(--st-foreground);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+  .mob-top-search input:focus { outline: none; }
+
+  /* 3-STATE ACCORDION CARD
+     State 0 (state-0): Folded compact banner + 1-line status
+     State 1 (state-1): Banner + compact open Todos checklist only
+     State 2 (state-2): Full unfolded (Git + all cards + vrtti) */
+  .acc3-item {
+    --accent: #99C794;
+    background: var(--st-ui-bg);
+    border: 1px solid color-mix(in srgb, var(--accent) 48%, #38404A);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .acc3-banner {
+    position: relative;
+    min-height: 66px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    overflow: hidden;
+    user-select: none;
+  }
+  .acc3-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.34;
+    pointer-events: none;
+  }
+  .acc3-item.state-2 .acc3-bg { opacity: 0.58; }
+  .acc3-item.state-2 .acc3-banner { min-height: 82px; }
+
+  .acc3-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(26, 30, 36, 0.88) 0%, rgba(26, 30, 36, 0.54) 100%);
+    pointer-events: none;
+  }
+
+  .acc3-row1, .acc3-row2 {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+  }
+  .acc3-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #F2F5FA;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .acc3-title span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .acc3-right-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  /* Discrete 3-step state pill + Solo Focus icon button on each project banner */
+  .state-chip {
+    background: rgba(18, 21, 26, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--st-muted);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .state-chip.active-mid {
+    border-color: var(--accent);
+    color: var(--st-heading);
+  }
+  .solo-open-btn {
+    width: 26px;
+    height: 24px;
+    background: rgba(18, 21, 26, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--st-foreground);
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .solo-open-btn:hover { border-color: var(--st-caret); color: #fff; }
+
+  .acc3-preview {
+    font-size: 12px;
+    color: var(--st-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+  /* Hide 1-line status preview only when State 2 (Full) shows actual status card */
+  .acc3-item.state-2 .acc3-row2 { display: none; }
+
+  /* State 1 Body: Folded + Todos Only */
+  .acc3-mid-todos {
+    display: none;
+    padding: 8px 11px 10px;
+    background: #272D35;
+    border-top: 1px solid #353D47;
+  }
+  .acc3-item.state-1 .acc3-mid-todos { display: block; }
+  .mid-todos-list { gap: 5px; }
+  .mid-todos-empty { font-size: 12px; color: var(--st-selection-border); font-style: italic; }
+  .mid-footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.07);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--st-selection-border);
+  }
+
+  /* State 2 Body: Fully Unfolded */
+  .acc3-full-body {
+    display: none;
+    border-top: 1px solid #363E48;
+  }
+  .acc3-item.state-2 .acc3-full-body { display: block; }
+  .acc3-subbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 10px;
+    background: #242931;
+    border-bottom: 1px solid #313842;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--st-selection-border);
+  }
+
+  /* SINGLE-PROJECT SOLO FOCUS VIEW */
+  .solo-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .solo-card-frame {
+    --accent: #99C794;
+    background: var(--st-ui-bg);
+    border: 1px solid color-mix(in srgb, var(--accent) 55%, #3B444E);
+    border-radius: 11px;
+    overflow: hidden;
+  }
+  .solo-hero {
+    height: 132px;
+    position: relative;
+    overflow: hidden;
+  }
+  .solo-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .solo-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(18, 21, 26, 0.25) 0%, var(--st-ui-bg) 100%);
+    pointer-events: none;
+  }
+  .solo-hero-bottom {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 9px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .solo-hero-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* THUMB-ZONE FIXED BOTTOM BAR */
+  .mob-thumb-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 54px;
+    background: #16191D;
+    border-top: 1px solid #2F3640;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 6px;
+    z-index: 60;
+  }
+
+  .thumb-btn {
+    height: 38px;
+    min-width: 38px;
+    padding: 0 10px;
+    background: var(--st-ui-bg);
+    border: 1px solid #373F4A;
+    border-radius: 8px;
+    color: var(--st-foreground);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .thumb-btn.icon-only {
+    padding: 0;
+    width: 38px;
+    position: relative;
+  }
+  .thumb-btn.is-lit {
+    border-color: var(--st-caret);
+    color: var(--st-caret);
+  }
+
+  /* 3 tiny state dots beneath the Fold-Cycle SVG Icon showing State 0 / 1 / 2 */
+  .fold-pips {
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 2.5px;
+  }
+  .fold-pip {
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: #525E6E;
+  }
+  .fold-pip.on { background: var(--st-caret); }
+
+  /* Mobile Bottom Sheets (Workspaces / Shelf / Quick Note) */
+  .mob-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 12, 16, 0.74);
+    z-index: 85;
+    align-items: flex-end;
+  }
+  .mob-sheet-backdrop.open { display: flex; }
+  .mob-sheet {
+    width: 100%;
+    max-height: 78dvh;
+    background: var(--st-ui-bg);
+    border-top: 1px solid #45505E;
+    border-radius: 14px 14px 0 0;
+    padding: 14px 14px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow-y: auto;
+  }
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: #4A5564;
+    margin: 0 auto 2px;
+  }
+  .sheet-hdr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--st-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    background: var(--st-background);
+    border: 1px solid #3B444E;
+    border-radius: 8px;
+    color: var(--st-foreground);
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    font-size: 13.5px;
+  }
+  .sheet-item.active {
+    border-color: var(--st-caret);
+    background: var(--st-selected);
+  }
+  .sheet-thumb {
+    width: 44px;
+    height: 36px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+}

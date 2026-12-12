@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype S · 3-State Accordion, Bottom Thumb Bar &amp; vrtti Buffer — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<link rel="stylesheet" href="v7-mobile-accordion.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="19-accordion-3state-thumb.html" class="active">S · 3-State + vrtti Card</a>
+        <a href="20-vrtti-split-tab.html">T · Thumb WS + vrtti Flip</a>
+        <a href="21-inbox-triage-focus.html">U · Solo Pager + vrtti Inbox</a>
+      </nav>
+      <span class="quiet-hint">Phone: 3-state accordion (Folded / Todos / Full), bottom thumb bar, Solo Focus (⤢) &amp; inline vrtti buffer</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <!-- Converged 27" Desktop Shell (>768px) -->
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <!-- Phone 3-State Accordion + Solo Focus Shell (<=768px) -->
+  <main class="mob-v7-shell" id="mobShell"></main>
+
+  <!-- Thumb-Zone Bottom Controls Bar (<=768px) -->
+  <nav class="mob-thumb-bar" id="mobThumbBar" aria-label="Mobile controls"></nav>
+
+  <!-- Mobile Bottom Sheet (Workspaces / Shelf / Quick Dump to vrtti) -->
+  <div class="mob-sheet-backdrop" id="mobSheetBackdrop">
+    <div class="mob-sheet" id="mobSheet" role="dialog"></div>
+  </div>
+
+  <!-- Desktop 390x844 Phone Simulator Modal -->
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>390×844 Phone Preview (Prototype S · 3-State Accordion + Bottom Thumb Bar)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV7State, resetV7State, saveV7State, getWorkspaceLists,
+    escapeHtml, SEARCH_SVG, ICONS, firstLinePreview, countOpenTodos,
+    renderGitSeamHtml, renderProjectTodosMiddleHtml
+  } from './v7-shared.js';
+  import { mountV6App } from './v6-desktop-mount.js';
+
+  let appState = loadV7State();
+  // Per-project mobile accordion state: 0 = Folded, 1 = Folded + Todos, 2 = Full
+  // Show Yap in State 1 (Todos middle state) on first view so user immediately sees State 0 vs State 1!
+  const itemStates = new Map([['yap', 1]]);
+  let globalFoldLevel = 0; // 0 | 1 | 2
+  let soloProjectId = null;
+  let savedScrollY = 0;
+  let mobSearchOpen = false;
+  let mobQuery = '';
+  let sheetMode = null; // 'ws' | 'shelf' | 'dump' | null
+
+  const mobShellEl = document.getElementById('mobShell');
+  const mobThumbBarEl = document.getElementById('mobThumbBar');
+  const sheetBackdropEl = document.getElementById('mobSheetBackdrop');
+  const sheetEl = document.getElementById('mobSheet');
+
+  let latestRenderCards = null;
+  let latestGitSeams = null;
+
+  // Renders inline vrtti (urza/editor) synchronized scratchpad card
+  function renderVrttiBufferCard(p) {
+    const v = p.vrtti || { file: `projects/${p.id}.md`, synced: 'Synced', buffer: '' };
+    return `
+      <div class="vrtti-card">
+        <div class="vrtti-head">
+          <span class="vrtti-file-tag">✎ ${escapeHtml(v.file)}</span>
+          <span>vrtti · ${escapeHtml(v.synced)}</span>
+        </div>
+        <textarea class="vrtti-textarea" data-vrtti-buf="${p.id}" spellcheck="false" aria-label="vrtti synced note buffer">${escapeHtml(v.buffer)}</textarea>
+      </div>
+    `;
+  }
+
+  function bindVrttiTextareas(root) {
+    root.querySelectorAll('[data-vrtti-buf]').forEach(ta => {
+      ta.addEventListener('change', () => {
+        const p = appState.projects[ta.dataset.vrttiBuf];
+        if (p && p.vrtti) {
+          p.vrtti.buffer = ta.value;
+          p.vrtti.synced = 'Just now';
+          saveV7State(appState);
+        }
+      });
+    });
+  }
+
+  function renderMobile() {
+    if (!latestRenderCards) return;
+    const { ws, openProjects, shelvedProjects } = getWorkspaceLists(appState);
+    const term = mobQuery.trim().toLowerCase();
+    const gitMode = appState.gitMode || 'seam';
+
+    // 1. SINGLE-PROJECT SOLO FOCUS VIEW
+    if (soloProjectId && appState.projects[soloProjectId]) {
+      const p = appState.projects[soloProjectId];
+      mobShellEl.innerHTML = `
+        <div class="solo-view">
+          <article class="solo-card-frame" style="--accent:${p.accent}">
+            <div class="solo-hero">
+              <img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+              <div class="solo-hero-bottom">
+                <h2 class="solo-hero-title">${escapeHtml(p.name)}</h2>
+                <span class="col-age">${escapeHtml(p.updated)}</span>
+              </div>
+            </div>
+            ${gitMode === 'seam' ? renderGitSeamHtml(p, latestGitSeams.has(p.id)) : ''}
+            <div class="col-cards">
+              ${latestRenderCards(p, term, gitMode)}
+            </div>
+          </article>
+        </div>
+      `;
+      bindVrttiTextareas(mobShellEl);
+
+      mobThumbBarEl.innerHTML = `
+        <button class="thumb-btn is-lit" type="button" data-exit-solo>← Back to Overview</button>
+        <div style="display:flex;gap:6px;">
+          <button class="thumb-btn" type="button" data-open-dump="${p.id}">${ICONS.note} Dump</button>
+          <button class="thumb-btn" type="button" data-solo-shelve="${p.id}">Shelve →</button>
+        </div>
+      `;
+      renderMobileSheet(ws, openProjects, shelvedProjects);
+      return;
+    }
+
+    // 2. 3-STATE ACCORDION OVERVIEW
+    const filtered = term
+      ? openProjects.filter(p =>
+          p.name.toLowerCase().includes(term) ||
+          (p.cards || []).some(c => c.raw.toLowerCase().includes(term)) ||
+          (p.vrtti?.buffer || '').toLowerCase().includes(term))
+      : openProjects;
+
+    mobShellEl.innerHTML = `
+      <div class="mob-top-search ${mobSearchOpen ? 'open' : ''}">
+        ${SEARCH_SVG}
+        <input id="mobSearchField" type="text" value="${escapeHtml(mobQuery)}" placeholder="Filter projects, todos & vrtti notes...">
+        <button class="tool-ico" type="button" data-close-mob-search>✕</button>
+      </div>
+
+      ${filtered.map(p => {
+        const stLevel = itemStates.get(p.id) ?? 0; // 0: Folded, 1: Todos, 2: Full
+        const openTodos = countOpenTodos(p);
+        return `
+          <article class="acc3-item state-${stLevel}" style="--accent:${p.accent}">
+            <div class="acc3-banner" data-cycle-item="${p.id}">
+              <img class="acc3-bg" src="${escapeHtml(p.cover)}" alt="">
+              <div class="acc3-row1">
+                <div class="acc3-title">
+                  <i class="col-dot"></i>
+                  <span>${escapeHtml(p.name)}</span>
+                </div>
+                <div class="acc3-right-controls">
+                  <button class="state-chip ${stLevel === 1 ? 'active-mid' : ''}" type="button" data-toggle-todos-state="${p.id}" title="Toggle middle Todos-only state">
+                    ☑ ${openTodos}
+                  </button>
+                  <button class="solo-open-btn" type="button" data-enter-solo="${p.id}" title="Open ${escapeHtml(p.name)} alone in Solo Focus">
+                    ${ICONS.solo}
+                  </button>
+                </div>
+              </div>
+              <div class="acc3-row2">
+                <span class="acc3-preview">${escapeHtml(firstLinePreview(p))}</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--st-selection-border);">${escapeHtml(p.updated)}</span>
+              </div>
+            </div>
+
+            <!-- Middle State (State 1): Folded Banner + Open Todos Only -->
+            <div class="acc3-mid-todos">
+              ${renderProjectTodosMiddleHtml(p)}
+              <div class="mid-footer-bar">
+                <span>${escapeHtml(p.vrtti?.file || '')}</span>
+                <div style="display:flex;gap:8px;">
+                  <button class="tool-ico" type="button" data-set-full="${p.id}">Full Cards ▾</button>
+                  <button class="tool-ico" type="button" data-enter-solo="${p.id}">Focus Alone ⤢</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Full State (State 2): Git + All Cards + vrtti Buffer -->
+            <div class="acc3-full-body">
+              <div class="acc3-subbar">
+                <span>Updated ${escapeHtml(p.updated)}</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="col-hdr-btn" type="button" data-enter-solo="${p.id}">Focus Alone ⤢</button>
+                  <button class="col-hdr-btn" type="button" data-shelve="${p.id}">Shelve →</button>
+                </div>
+              </div>
+              ${gitMode === 'seam' ? renderGitSeamHtml(p, latestGitSeams.has(p.id)) : ''}
+              <div class="col-cards">
+                ${latestRenderCards(p, term, gitMode)}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('')}
+    `;
+
+    bindVrttiTextareas(mobShellEl);
+    const sf = document.getElementById('mobSearchField');
+    if (sf) {
+      sf.addEventListener('input', () => { mobQuery = sf.value; renderMobile(); });
+    }
+
+    // Bottom Thumb Controls Bar: [Workspace] · [Icon-Only 3-State Fold Cycle] · [Quick Dump] · [Search] · [Shelf]
+    const foldIcon = globalFoldLevel === 0 ? ICONS.fold0 : globalFoldLevel === 1 ? ICONS.fold1 : ICONS.fold2;
+    const foldTitle = globalFoldLevel === 0 ? 'Folded (tap for Todos)' : globalFoldLevel === 1 ? 'Todos view (tap for Full)' : 'Full view (tap to Fold)';
+
+    mobThumbBarEl.innerHTML = `
+      <button class="thumb-btn" type="button" data-mob-sheet="ws" title="Switch Workspace">
+        <span style="width:8px;height:8px;border-radius:50%;background:${ws.accent};"></span>
+        <span>${escapeHtml(ws.short)} ▾</span>
+      </button>
+
+      <button class="thumb-btn icon-only ${globalFoldLevel > 0 ? 'is-lit' : ''}" type="button" id="btnCycleGlobalFold" title="${foldTitle}" aria-label="${foldTitle}">
+        ${foldIcon}
+        <span class="fold-pips">
+          <i class="fold-pip ${globalFoldLevel === 0 ? 'on' : ''}"></i>
+          <i class="fold-pip ${globalFoldLevel === 1 ? 'on' : ''}"></i>
+          <i class="fold-pip ${globalFoldLevel === 2 ? 'on' : ''}"></i>
+        </span>
+      </button>
+
+      <button class="thumb-btn" type="button" data-open-dump="${openProjects[0]?.id || 'vrtti'}" title="Quick dump to vrtti note or todo">
+        ${ICONS.note}<span>Dump</span>
+      </button>
+
+      <button class="thumb-btn icon-only ${mobSearchOpen || mobQuery ? 'is-lit' : ''}" type="button" data-toggle-mob-search title="Search">
+        ${SEARCH_SVG}
+      </button>
+
+      <button class="thumb-btn" type="button" data-mob-sheet="shelf" title="Shelved projects">
+        ${ICONS.shelf}<span>${shelvedProjects.length}</span>
+      </button>
+    `;
+
+    renderMobileSheet(ws, openProjects, shelvedProjects);
+  }
+
+  function renderMobileSheet(ws, openProjects, shelvedProjects) {
+    sheetBackdropEl.classList.toggle('open', !!sheetMode);
+    if (!sheetMode) { sheetEl.innerHTML = ''; return; }
+
+    if (sheetMode === 'ws') {
+      sheetEl.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-hdr"><span>Workspaces</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
+        ${appState.workspaces.map(w => `
+          <button class="sheet-item ${w.id === ws.id ? 'active' : ''}" type="button" data-pick-ws="${w.id}">
+            <span style="width:10px;height:10px;border-radius:3px;background:${w.accent};"></span>
+            <strong style="flex:1;">${escapeHtml(w.name)}</strong>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-muted);">${w.projectIds.length} projects</span>
+          </button>
+        `).join('')}
+      `;
+    } else if (sheetMode === 'shelf') {
+      sheetEl.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-hdr"><span>Shelf (${shelvedProjects.length}) — Tap to Open</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
+        ${shelvedProjects.length === 0
+          ? `<div style="font-size:13px;color:var(--st-muted);padding:10px 4px;">No shelved projects in ${escapeHtml(ws.name)}.</div>`
+          : shelvedProjects.map(p => `
+            <button class="sheet-item" type="button" data-unshelve-mob="${p.id}">
+              <img class="sheet-thumb" src="${escapeHtml(p.cover)}" alt="">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+                <div style="font-size:11.5px;color:var(--st-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.shelfNote || '')}</div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-caret);">← Open</span>
+            </button>
+          `).join('')}
+      `;
+    } else if (sheetMode.startsWith('dump:')) {
+      const defaultPid = sheetMode.split(':')[1];
+      const allInWs = [
+        ...openProjects,
+        ...shelvedProjects
+      ];
+      sheetEl.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-hdr"><span>Quick Dump → vrtti File or Todo</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
+        <form id="dumpForm" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;gap:6px;">
+            <select id="dumpProj" class="mm-search-input" style="flex:1;">
+              ${allInWs.map(p => `<option value="${p.id}" ${p.id === defaultPid ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.vrtti?.file || '')})</option>`).join('')}
+            </select>
+            <select id="dumpTarget" class="mm-search-input" style="width:132px;">
+              <option value="vrtti">→ vrtti buffer</option>
+              <option value="todo">→ - [ ] Todo</option>
+            </select>
+          </div>
+          <textarea id="dumpText" rows="3" placeholder="Dump idea, link, or task..." style="background:var(--st-recessed);color:var(--st-foreground);border:1px solid var(--st-caret);border-radius:6px;padding:8px;font-family:var(--font-mono);font-size:12.5px;" required></textarea>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="st-btn is-active" type="submit">Append</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('dumpForm')?.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const pid = document.getElementById('dumpProj').value;
+        const target = document.getElementById('dumpTarget').value;
+        const txt = document.getElementById('dumpText').value.trim();
+        const p = appState.projects[pid];
+        if (!p || !txt) return;
+        if (target === 'vrtti') {
+          p.vrtti = p.vrtti || { file: `projects/${pid}.md`, synced: 'Just now', buffer: '' };
+          p.vrtti.buffer = `${p.vrtti.buffer.trimEnd()}\n- ${txt}`;
+          p.vrtti.synced = 'Just now';
+        } else {
+          const tc = p.cards.find(c => c.format === 'md' && /^[-*]\s+\[[ xX]\]/m.test(c.raw));
+          if (tc) tc.raw += `\n- [ ] ${txt}`;
+          else p.cards.push({ id: 'td_' + Date.now(), format: 'md', raw: `### Next up\n- [ ] ${txt}` });
+        }
+        p.updated = 'Just now';
+        sheetMode = null;
+        saveV7State(appState);
+        app.render();
+      });
+      setTimeout(() => document.getElementById('dumpText')?.focus(), 20);
+    }
+  }
+
+  const app = mountV6App({
+    getAppState: () => appState,
+    resetAppState: () => {
+      appState = resetV7State();
+      itemStates.clear();
+      itemStates.set('yap', 1);
+      globalFoldLevel = 0;
+      soloProjectId = null;
+      sheetMode = null;
+      mobQuery = '';
+      mobSearchOpen = false;
+    },
+    saveState: saveV7State,
+    renderDesktopExtraCardsHtml: p => renderVrttiBufferCard(p),
+    onAfterRender: ({ renderColumnCardStackHtml, openGitSeams }) => {
+      latestRenderCards = renderColumnCardStackHtml;
+      latestGitSeams = openGitSeams;
+      bindVrttiTextareas(document.getElementById('singleRow'));
+      renderMobile();
+    },
+    onMobileExtraClick: (e, { render }) => {
+      // Solo Focus enter / exit
+      const enterSolo = e.target.closest('[data-enter-solo]');
+      if (enterSolo) {
+        e.stopPropagation();
+        savedScrollY = window.scrollY;
+        soloProjectId = enterSolo.dataset.enterSolo;
+        renderMobile();
+        window.scrollTo({ top: 0 });
+        return true;
+      }
+      if (e.target.closest('[data-exit-solo]')) {
+        soloProjectId = null;
+        renderMobile();
+        window.scrollTo({ top: savedScrollY });
+        return true;
+      }
+      const soloShelve = e.target.closest('[data-solo-shelve]');
+      if (soloShelve) {
+        const pid = soloShelve.dataset.soloShelve;
+        const { ws } = getWorkspaceLists(appState);
+        if (!ws.shelvedIds.includes(pid)) ws.shelvedIds.push(pid);
+        soloProjectId = null;
+        saveV7State(appState);
+        render();
+        return true;
+      }
+
+      // 3-State Accordion per-item controls
+      const todoChip = e.target.closest('[data-toggle-todos-state]');
+      if (todoChip) {
+        e.stopPropagation();
+        const id = todoChip.dataset.toggleTodosState;
+        const cur = itemStates.get(id) ?? 0;
+        itemStates.set(id, cur === 1 ? 0 : 1);
+        renderMobile();
+        return true;
+      }
+      const setFull = e.target.closest('[data-set-full]');
+      if (setFull) {
+        itemStates.set(setFull.dataset.setFull, 2);
+        renderMobile();
+        return true;
+      }
+      const banner = e.target.closest('[data-cycle-item]');
+      if (banner && !e.target.closest('button')) {
+        const id = banner.dataset.cycleItem;
+        const next = ((itemStates.get(id) ?? 0) + 1) % 3;
+        itemStates.set(id, next);
+        renderMobile();
+        return true;
+      }
+
+      // Global 3-State Fold Icon in bottom thumb bar
+      if (e.target.closest('#btnCycleGlobalFold')) {
+        globalFoldLevel = (globalFoldLevel + 1) % 3;
+        const { openProjects } = getWorkspaceLists(appState);
+        openProjects.forEach(p => itemStates.set(p.id, globalFoldLevel));
+        renderMobile();
+        return true;
+      }
+
+      // Bottom sheets & search
+      const shBtn = e.target.closest('[data-mob-sheet]');
+      if (shBtn) {
+        sheetMode = sheetMode === shBtn.dataset.mobSheet ? null : shBtn.dataset.mobSheet;
+        renderMobile();
+        return true;
+      }
+      const dumpBtn = e.target.closest('[data-open-dump]');
+      if (dumpBtn) {
+        sheetMode = `dump:${dumpBtn.dataset.openDump}`;
+        renderMobile();
+        return true;
+      }
+      if (e.target.closest('[data-close-sheet]') || e.target === sheetBackdropEl) {
+        sheetMode = null;
+        renderMobile();
+        return true;
+      }
+      const pickWs = e.target.closest('[data-pick-ws]');
+      if (pickWs) {
+        appState.activeWorkspaceId = pickWs.dataset.pickWs;
+        sheetMode = null;
+        soloProjectId = null;
+        saveV7State(appState);
+        render();
+        return true;
+      }
+      const unshelve = e.target.closest('[data-unshelve-mob]');
+      if (unshelve) {
+        const pid = unshelve.dataset.unshelveMob;
+        const { ws } = getWorkspaceLists(appState);
+        ws.shelvedIds = (ws.shelvedIds || []).filter(id => id !== pid);
+        sheetMode = null;
+        saveV7State(appState);
+        render();
+        return true;
+      }
+
+      if (e.target.closest('[data-toggle-mob-search]')) {
+        mobSearchOpen = !mobSearchOpen;
+        renderMobile();
+        if (mobSearchOpen) setTimeout(() => document.getElementById('mobSearchField')?.focus(), 20);
+        return true;
+      }
+      if (e.target.closest('[data-close-mob-search]')) {
+        mobSearchOpen = false;
+        mobQuery = '';
+        renderMobile();
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

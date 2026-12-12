@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype U · Solo Pager &amp; vrtti Synced-Inbox Triage — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<link rel="stylesheet" href="v7-mobile-accordion.css">
+<style>
+  /* vrtti Synced-Inbox Triage Block: surfaces raw lines newly dumped in urza/editor */
+  .vrtti-inbox {
+    background: rgba(249, 174, 88, 0.08);
+    border: 1px solid rgba(249, 174, 88, 0.38);
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .vinbox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #FAC761;
+  }
+  .vinbox-row {
+    background: var(--st-background);
+    border: 1px solid #3E4854;
+    border-radius: 5px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .vinbox-text {
+    font-family: var(--font-mono);
+    font-size: 11.8px;
+    color: var(--st-foreground);
+    line-height: 1.44;
+  }
+  .vinbox-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .vi-btn {
+    background: var(--st-ui-bg);
+    border: 1px solid #434E5C;
+    color: var(--st-muted);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .vi-btn:hover { color: var(--st-heading); border-color: var(--st-caret); }
+
+  .vrtti-badge-dot {
+    background: rgba(249, 174, 88, 0.2);
+    border: 1px solid rgba(249, 174, 88, 0.5);
+    color: #FAC761;
+    border-radius: 99px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .solo-pager-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .solo-pager-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--st-heading);
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="19-accordion-3state-thumb.html">S · 3-State + vrtti Card</a>
+        <a href="20-vrtti-split-tab.html">T · Thumb WS + vrtti Flip</a>
+        <a href="21-inbox-triage-focus.html" class="active">U · Solo Pager + vrtti Inbox</a>
+      </nav>
+      <span class="quiet-hint">Surfaces fresh lines dumped in vrtti (&ldquo;→ Todo&rdquo; or &ldquo;→ Card&rdquo;) · Phone Solo Focus has ‹ Prev / Next ›</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <!-- Converged 27" Desktop Shell (>768px) -->
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <!-- Phone 3-State Accordion + Solo Focus Pager Shell (<=768px) -->
+  <main class="mob-v7-shell" id="mobShell"></main>
+
+  <nav class="mob-thumb-bar" id="mobThumbBar" aria-label="Mobile controls"></nav>
+
+  <div class="mob-sheet-backdrop" id="mobSheetBackdrop">
+    <div class="mob-sheet" id="mobSheet" role="dialog"></div>
+  </div>
+
+  <!-- Desktop 390x844 Phone Simulator Modal -->
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>390×844 Phone Preview (Prototype U · Solo Pager &amp; vrtti Inbox Triage)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV7State, resetV7State, saveV7State, getWorkspaceLists,
+    escapeHtml, uid, SEARCH_SVG, ICONS, firstLinePreview, countOpenTodos,
+    renderGitSeamHtml, renderProjectTodosMiddleHtml
+  } from './v7-shared.js';
+  import { mountV6App } from './v6-desktop-mount.js';
+
+  let appState = loadV7State();
+  const itemStates = new Map([['attic', 1]]);
+  let globalFoldLevel = 0;
+  let soloProjectId = null;
+  let savedScrollY = 0;
+  let mobSearchOpen = false;
+  let mobQuery = '';
+  let sheetMode = null; // 'ws' | 'shelf' | 'sim-vrtti' | null
+
+  const mobShellEl = document.getElementById('mobShell');
+  const mobThumbBarEl = document.getElementById('mobThumbBar');
+  const sheetBackdropEl = document.getElementById('mobSheetBackdrop');
+  const sheetEl = document.getElementById('mobSheet');
+
+  let latestRenderCards = null;
+  let latestGitSeams = null;
+
+  function renderVrttiInboxBlock(p) {
+    const lines = p.vrtti?.inboxLines || [];
+    if (!lines.length) return '';
+    return `
+      <div class="vrtti-inbox">
+        <div class="vinbox-head">
+          <span>✎ ${lines.length} new in ${escapeHtml(p.vrtti.file)}</span>
+          <span style="color:var(--st-muted);">synced</span>
+        </div>
+        ${lines.map((ln, idx) => `
+          <div class="vinbox-row">
+            <div class="vinbox-text">${escapeHtml(ln)}</div>
+            <div class="vinbox-actions">
+              <button class="vi-btn" type="button" data-triage="${p.id}|${idx}|todo">→ Todo</button>
+              <button class="vi-btn" type="button" data-triage="${p.id}|${idx}|card">→ Card</button>
+              <button class="vi-btn" type="button" data-triage="${p.id}|${idx}|ack" title="Keep in vrtti file only">✓</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderMobile() {
+    if (!latestRenderCards) return;
+    const { ws, openProjects, shelvedProjects } = getWorkspaceLists(appState);
+    const term = mobQuery.trim().toLowerCase();
+    const gitMode = appState.gitMode || 'seam';
+
+    // 1. SINGLE-PROJECT SOLO FOCUS + PREV/NEXT STEPPER IN THUMB BAR
+    if (soloProjectId && appState.projects[soloProjectId]) {
+      const p = appState.projects[soloProjectId];
+      const idx = openProjects.findIndex(x => x.id === p.id);
+      const prevId = openProjects[(idx - 1 + openProjects.length) % openProjects.length]?.id;
+      const nextId = openProjects[(idx + 1) % openProjects.length]?.id;
+
+      mobShellEl.innerHTML = `
+        <div class="solo-view">
+          <article class="solo-card-frame" style="--accent:${p.accent}">
+            <div class="solo-hero">
+              <img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+              <div class="solo-hero-bottom">
+                <h2 class="solo-hero-title">${escapeHtml(p.name)}</h2>
+                <span class="col-age">${escapeHtml(p.updated)}</span>
+              </div>
+            </div>
+            ${gitMode === 'seam' ? renderGitSeamHtml(p, latestGitSeams.has(p.id)) : ''}
+            <div class="col-cards">
+              ${latestRenderCards(p, term, gitMode)}
+            </div>
+          </article>
+        </div>
+      `;
+
+      mobThumbBarEl.innerHTML = `
+        <button class="thumb-btn is-lit" type="button" data-exit-solo>← Back</button>
+        <div class="solo-pager-group">
+          <button class="thumb-btn icon-only" type="button" data-solo-step="${prevId}" title="Previous project">‹</button>
+          <span class="solo-pager-title">${idx >= 0 ? `${idx + 1}/${openProjects.length}` : ''} · ${escapeHtml(p.name)}</span>
+          <button class="thumb-btn icon-only" type="button" data-solo-step="${nextId}" title="Next project">›</button>
+        </div>
+        <button class="thumb-btn icon-only" type="button" data-sim-vrtti="${p.id}" title="Simulate dumping a new line in vrtti">${ICONS.note}</button>
+      `;
+      renderSheet(ws, openProjects, shelvedProjects);
+      return;
+    }
+
+    // 2. 3-STATE ACCORDION OVERVIEW
+    const filtered = term
+      ? openProjects.filter(p =>
+          p.name.toLowerCase().includes(term) ||
+          (p.cards || []).some(c => c.raw.toLowerCase().includes(term)) ||
+          (p.vrtti?.inboxLines || []).some(l => l.toLowerCase().includes(term)))
+      : openProjects;
+
+    mobShellEl.innerHTML = `
+      <div class="mob-top-search ${mobSearchOpen ? 'open' : ''}">
+        ${SEARCH_SVG}
+        <input id="mobSearchField" type="text" value="${escapeHtml(mobQuery)}" placeholder="Filter...">
+        <button class="tool-ico" type="button" data-close-mob-search>✕</button>
+      </div>
+
+      ${filtered.map(p => {
+        const stLevel = itemStates.get(p.id) ?? 0;
+        const openTodos = countOpenTodos(p);
+        const inboxCount = (p.vrtti?.inboxLines || []).length;
+        return `
+          <article class="acc3-item state-${stLevel}" style="--accent:${p.accent}">
+            <div class="acc3-banner" data-cycle-item="${p.id}">
+              <img class="acc3-bg" src="${escapeHtml(p.cover)}" alt="">
+              <div class="acc3-row1">
+                <div class="acc3-title">
+                  <i class="col-dot"></i>
+                  <span>${escapeHtml(p.name)}</span>
+                </div>
+                <div class="acc3-right-controls">
+                  ${inboxCount ? `<span class="vrtti-badge-dot" title="${inboxCount} unprocessed lines from vrtti">✎ ${inboxCount}</span>` : ''}
+                  <button class="state-chip ${stLevel === 1 ? 'active-mid' : ''}" type="button" data-toggle-todos-state="${p.id}">
+                    ☑ ${openTodos}
+                  </button>
+                  <button class="solo-open-btn" type="button" data-enter-solo="${p.id}" title="Focus alone">
+                    ${ICONS.solo}
+                  </button>
+                </div>
+              </div>
+              <div class="acc3-row2">
+                <span class="acc3-preview">${escapeHtml(firstLinePreview(p))}</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--st-selection-border);">${escapeHtml(p.updated)}</span>
+              </div>
+            </div>
+
+            <div class="acc3-mid-todos">
+              ${renderProjectTodosMiddleHtml(p)}
+              <div class="mid-footer-bar">
+                <span>${inboxCount ? `✎ ${inboxCount} new in vrtti` : escapeHtml(p.updated)}</span>
+                <div style="display:flex;gap:8px;">
+                  <button class="tool-ico" type="button" data-set-full="${p.id}">Unfold All ▾</button>
+                  <button class="tool-ico" type="button" data-enter-solo="${p.id}">Solo ⤢</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="acc3-full-body">
+              <div class="acc3-subbar">
+                <span>${escapeHtml(p.vrtti?.file || '')}</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="col-hdr-btn" type="button" data-enter-solo="${p.id}">Solo ⤢</button>
+                  <button class="col-hdr-btn" type="button" data-shelve="${p.id}">Shelve →</button>
+                </div>
+              </div>
+              ${gitMode === 'seam' ? renderGitSeamHtml(p, latestGitSeams.has(p.id)) : ''}
+              <div class="col-cards">
+                ${latestRenderCards(p, term, gitMode)}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('')}
+    `;
+
+    document.getElementById('mobSearchField')?.addEventListener('input', ev => {
+      mobQuery = ev.target.value;
+      renderMobile();
+    });
+
+    const foldIcon = globalFoldLevel === 0 ? ICONS.fold0 : globalFoldLevel === 1 ? ICONS.fold1 : ICONS.fold2;
+
+    mobThumbBarEl.innerHTML = `
+      <button class="thumb-btn" type="button" data-mob-sheet="ws">
+        <span style="width:8px;height:8px;border-radius:50%;background:${ws.accent};"></span>
+        <span>${escapeHtml(ws.short)} ▾</span>
+      </button>
+
+      <button class="thumb-btn icon-only ${globalFoldLevel > 0 ? 'is-lit' : ''}" type="button" id="btnCycleGlobalFold" title="Cycle Folded / Todos / Full">
+        ${foldIcon}
+        <span class="fold-pips">
+          <i class="fold-pip ${globalFoldLevel === 0 ? 'on' : ''}"></i>
+          <i class="fold-pip ${globalFoldLevel === 1 ? 'on' : ''}"></i>
+          <i class="fold-pip ${globalFoldLevel === 2 ? 'on' : ''}"></i>
+        </span>
+      </button>
+
+      <button class="thumb-btn icon-only" type="button" data-sim-vrtti="${openProjects[0]?.id || 'vrtti'}" title="Quick dump line into vrtti sync inbox">
+        ${ICONS.note}
+      </button>
+
+      <button class="thumb-btn icon-only ${mobSearchOpen || mobQuery ? 'is-lit' : ''}" type="button" data-toggle-mob-search title="Search">
+        ${SEARCH_SVG}
+      </button>
+
+      <button class="thumb-btn" type="button" data-mob-sheet="shelf">
+        ${ICONS.shelf}<span>${shelvedProjects.length}</span>
+      </button>
+    `;
+
+    renderSheet(ws, openProjects, shelvedProjects);
+  }
+
+  function renderSheet(ws, openProjects, shelvedProjects) {
+    sheetBackdropEl.classList.toggle('open', !!sheetMode);
+    if (!sheetMode) { sheetEl.innerHTML = ''; return; }
+
+    if (sheetMode === 'ws') {
+      sheetEl.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-hdr"><span>Workspaces</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
+        ${appState.workspaces.map(w => `
+          <button class="sheet-item ${w.id === ws.id ? 'active' : ''}" type="button" data-pick-ws="${w.id}">
+            <span style="width:10px;height:10px;border-radius:3px;background:${w.accent};"></span>
+            <strong style="flex:1;">${escapeHtml(w.name)}</strong>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-muted);">${w.projectIds.length} projects</span>
+          </button>
+        `).join('')}
+      `;
+    } else if (sheetMode === 'shelf') {
+      sheetEl.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-hdr"><span>Shelf (${shelvedProjects.length}) — Tap to Open</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
+        ${shelvedProjects.map(p => `
+          <button class="sheet-item" type="button" data-unshelve-mob="${p.id}">
+            <img class="sheet-thumb" src="${escapeHtml(p.cover)}" alt="">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+              <div style="font-size:11.5px;color:var(--st-muted);">${escapeHtml(p.shelfNote || '')}</div>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-caret);">← Open</span>
+          </button>
+        `).join('')}
+      `;
+    } else if (sheetMode.startsWith('sim:')) {
+      const defId = sheetMode.split(':')[1];
+      const all = [...openProjects, ...shelvedProjects];
+      sheetEl.innerHTML = `
+        <div class="sheet-handle"></div>
+        <div class="sheet-hdr"><span>Dump Idea (Syncs via vrtti File)</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
+        <form id="simVrttiForm" style="display:flex;flex-direction:column;gap:8px;">
+          <select id="simProj" class="mm-search-input" style="width:100%;">
+            ${all.map(p => `<option value="${p.id}" ${p.id === defId ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.vrtti?.file || '')})</option>`).join('')}
+          </select>
+          <input id="simLine" class="mm-search-input" type="text" placeholder="Quick thought dumped on the go..." style="width:100%;" required>
+          <div style="display:flex;justify-content:flex-end;">
+            <button class="st-btn is-active" type="submit">Send to vrtti Inbox</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('simVrttiForm')?.addEventListener('submit', ev => {
+        ev.preventDefault();
+        const pid = document.getElementById('simProj').value;
+        const ln = document.getElementById('simLine').value.trim();
+        const p = appState.projects[pid];
+        if (!p || !ln) return;
+        p.vrtti.inboxLines = p.vrtti.inboxLines || [];
+        p.vrtti.inboxLines.unshift(ln);
+        p.vrtti.buffer = `${p.vrtti.buffer.trimEnd()}\n- ${ln}`;
+        sheetMode = null;
+        saveV7State(appState);
+        app.render();
+      });
+      setTimeout(() => document.getElementById('simLine')?.focus(), 20);
+    }
+  }
+
+  const app = mountV6App({
+    getAppState: () => appState,
+    resetAppState: () => {
+      appState = resetV7State();
+      itemStates.clear();
+      itemStates.set('attic', 1);
+      globalFoldLevel = 0;
+      soloProjectId = null;
+      sheetMode = null;
+      mobQuery = '';
+      mobSearchOpen = false;
+    },
+    saveState: saveV7State,
+    renderDesktopExtraCardsHtml: p => renderVrttiInboxBlock(p),
+    onAfterRender: ({ renderColumnCardStackHtml, openGitSeams }) => {
+      latestRenderCards = renderColumnCardStackHtml;
+      latestGitSeams = openGitSeams;
+      renderMobile();
+    },
+    onMobileExtraClick: (e, { render }) => {
+      // Triage a line from vrtti inbox -> Todo, Card, or Ack
+      const tr = e.target.closest('[data-triage]');
+      if (tr) {
+        const [pid, idxStr, action] = tr.dataset.triage.split('|');
+        const p = appState.projects[pid];
+        const idx = Number(idxStr);
+        const line = p?.vrtti?.inboxLines?.[idx];
+        if (p && typeof line === 'string') {
+          p.vrtti.inboxLines.splice(idx, 1);
+          if (action === 'todo') {
+            const tc = p.cards.find(c => c.format === 'md' && /^[-*]\s+\[[ xX]\]/m.test(c.raw));
+            if (tc) tc.raw += `\n- [ ] ${line}`;
+            else p.cards.push({ id: uid('c'), format: 'md', raw: `### Next up\n- [ ] ${line}` });
+          } else if (action === 'card') {
+            p.cards.push({ id: uid('c'), format: 'md', raw: line });
+          }
+          p.updated = 'Just now';
+          saveV7State(appState);
+          render();
+        }
+        return true;
+      }
+
+      const enterSolo = e.target.closest('[data-enter-solo]');
+      if (enterSolo) {
+        e.stopPropagation();
+        savedScrollY = window.scrollY;
+        soloProjectId = enterSolo.dataset.enterSolo;
+        renderMobile();
+        window.scrollTo({ top: 0 });
+        return true;
+      }
+      if (e.target.closest('[data-exit-solo]')) {
+        soloProjectId = null;
+        renderMobile();
+        window.scrollTo({ top: savedScrollY });
+        return true;
+      }
+      const stepSolo = e.target.closest('[data-solo-step]');
+      if (stepSolo && stepSolo.dataset.soloStep) {
+        soloProjectId = stepSolo.dataset.soloStep;
+        renderMobile();
+        window.scrollTo({ top: 0 });
+        return true;
+      }
+
+      const todoChip = e.target.closest('[data-toggle-todos-state]');
+      if (todoChip) {
+        e.stopPropagation();
+        const id = todoChip.dataset.toggleTodosState;
+        itemStates.set(id, (itemStates.get(id) ?? 0) === 1 ? 0 : 1);
+        renderMobile();
+        return true;
+      }
+      const setFull = e.target.closest('[data-set-full]');
+      if (setFull) { itemStates.set(setFull.dataset.setFull, 2); renderMobile(); return true; }
+
+      const banner = e.target.closest('[data-cycle-item]');
+      if (banner && !e.target.closest('button')) {
+        const id = banner.dataset.cycleItem;
+        itemStates.set(id, ((itemStates.get(id) ?? 0) + 1) % 3);
+        renderMobile();
+        return true;
+      }
+
+      if (e.target.closest('#btnCycleGlobalFold')) {
+        globalFoldLevel = (globalFoldLevel + 1) % 3;
+        const { openProjects } = getWorkspaceLists(appState);
+        openProjects.forEach(p => itemStates.set(p.id, globalFoldLevel));
+        renderMobile();
+        return true;
+      }
+
+      const shBtn = e.target.closest('[data-mob-sheet]');
+      if (shBtn) {
+        sheetMode = sheetMode === shBtn.dataset.mobSheet ? null : shBtn.dataset.mobSheet;
+        renderMobile();
+        return true;
+      }
+      const simBtn = e.target.closest('[data-sim-vrtti]');
+      if (simBtn) {
+        sheetMode = `sim:${simBtn.dataset.simVrtti}`;
+        renderMobile();
+        return true;
+      }
+      if (e.target.closest('[data-close-sheet]') || e.target === sheetBackdropEl) {
+        sheetMode = null;
+        renderMobile();
+        return true;
+      }
+      const pickWs = e.target.closest('[data-pick-ws]');
+      if (pickWs) {
+        appState.activeWorkspaceId = pickWs.dataset.pickWs;
+        sheetMode = null;
+        soloProjectId = null;
+        saveV7State(appState);
+        render();
+        return true;
+      }
+      const unshelve = e.target.closest('[data-unshelve-mob]');
+      if (unshelve) {
+        const pid = unshelve.dataset.unshelveMob;
+        const { ws } = getWorkspaceLists(appState);
+        ws.shelvedIds = (ws.shelvedIds || []).filter(id => id !== pid);
+        sheetMode = null;
+        saveV7State(appState);
+        render();
+        return true;
+      }
+
+      if (e.target.closest('[data-toggle-mob-search]')) {
+        mobSearchOpen = !mobSearchOpen;
+        renderMobile();
+        if (mobSearchOpen) setTimeout(() => document.getElementById('mobSearchField')?.focus(), 20);
+        return true;
+      }
+      if (e.target.closest('[data-close-mob-search]')) {
+        mobSearchOpen = false;
+        mobQuery = '';
+        renderMobile();
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

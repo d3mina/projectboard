@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProjectBoard — Round 6 Phone / Small-Screen &amp; Desktop Prototypes</title>
+<title>ProjectBoard — Round 7 3-State Thumb Accordion, Solo Focus &amp; vrtti Explorations</title>
 <link rel="stylesheet" href="v2-mariana.css">
 <style>
   .wrap {
@@ -53,7 +53,7 @@
   .p-card:hover { border-color: var(--st-caret); }
 
   .preview {
-    height: 192px;
+    height: 196px;
     background: var(--st-recessed);
     border-bottom: 1px solid #38414C;
   }
@@ -108,121 +108,127 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">Round 6 · Phone &amp; Small-Screen On-the-Go UX + Converged 27&Prime; Desktop Shell</div>
-    <h1>ProjectBoard — Desktop + Mobile Responsive Explorations</h1>
+    <div class="eyebrow">Round 7 · 3-State Accordion + Bottom Thumb Bar · Solo Project Focus · vrtti Sync Visuals</div>
+    <h1>ProjectBoard — Thumb-Zone 3-State Accordion &amp; <code>vrtti</code> UI</h1>
     <p class="lede">
-      All three Round-6 prototypes share the refined 27&Prime; desktop shell — <strong>full-row-height Resize Dropdown</strong> on the left of the Minimap, <strong>full-row-height Icon-Only Search</strong> on the right (expanding only when clicked), both <strong>Git M &amp; N views</strong> kept switchable (`⇄`), and clean structural <strong>Workspaces</strong> (`ALL`, `DEV`, `HOME`) — while exploring three distinct <strong>Phone / Small-Screen (&le;768px)</strong> designs. Open directly on your phone, resize your window, or click <strong>📱 Phone Preview</strong> on desktop!
+      Evolves the Vertical Accordion phone UX (`&le;768px`) while preserving the converged 27&Prime; desktop board: controls move to the <strong>bottom thumb zone</strong> (Workspaces, an <strong>icon-only 3-state fold button</strong> with state pips, Search, Quick Note &amp; Shelf), every project supports <strong>three fold levels</strong> (<code>Folded</code> · <code>Folded + Todos</code> · <code>Fully Unfolded</code>) plus a 1-tap <strong><code>⤢</code> Single-Project Solo View</strong> (with <code>← Back</code>), and each prototype explores a different visual connection to your per-project <strong><code>vrtti</code> (<code>urza/editor</code>)</strong> note files.
     </p>
 
     <div class="grid">
-      <!-- PROTOTYPE P -->
-      <a class="p-card" href="16-mobile-snap-carousel.html">
+      <!-- PROTOTYPE S -->
+      <a class="p-card" href="19-accordion-3state-thumb.html">
         <div class="preview">
-          <svg viewBox="0 0 420 192" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="192" fill="#22262A"/>
-            <!-- Phone Bezel Preview Centered -->
-            <rect x="135" y="10" width="150" height="172" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
-            <!-- Top Scrubbable Minimap + Icon Search -->
-            <rect x="143" y="20" width="108" height="18" rx="3" fill="#242931"/>
-            <rect x="143" y="20" width="36" height="18" rx="3" fill="#F9AE58" fill-opacity="0.2" stroke="#F9AE58"/>
-            <rect x="255" y="20" width="22" height="18" rx="3" fill="#242931"/>
-            <!-- Full-bleed snapped project card + neighbor edge peek -->
-            <rect x="143" y="44" width="124" height="108" rx="6" fill="#2E3238" stroke="#99C794"/>
-            <rect x="144" y="45" width="122" height="28" rx="5" fill="#99C794" fill-opacity="0.32"/>
-            <rect x="149" y="79" width="112" height="32" rx="4" fill="#303841"/>
-            <rect x="149" y="115" width="112" height="30" rx="4" fill="#303841"/>
-            <rect x="271" y="44" width="12" height="108" rx="4" fill="#2E3238" stroke="#C695C6" opacity="0.6"/>
-            <!-- Thumb Bottom Dock -->
-            <rect x="137" y="158" width="146" height="22" rx="4" fill="#171A1E"/>
-            <rect x="143" y="162" width="34" height="14" rx="3" fill="#2E3238"/>
-            <rect x="184" y="164" width="52" height="10" rx="3" fill="#39414C"/>
-            <rect x="243" y="162" width="34" height="14" rx="3" fill="#2E3238"/>
+          <svg viewBox="0 0 420 196" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="196" fill="#22262A"/>
+            <rect x="135" y="10" width="150" height="176" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
+            <!-- State 0 Folded Banner -->
+            <rect x="143" y="18" width="134" height="24" rx="5" fill="#2E3238" stroke="#99C794"/>
+            <!-- State 1 Middle (Banner + Open Todos Only) -->
+            <rect x="143" y="47" width="134" height="58" rx="6" fill="#2E3238" stroke="#C695C6"/>
+            <rect x="144" y="48" width="132" height="20" rx="5" fill="#C695C6" fill-opacity="0.28"/>
+            <rect x="150" y="74" width="7" height="7" rx="1.5" stroke="#A6ACB9" fill="none"/>
+            <rect x="162" y="76" width="84" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.75"/>
+            <rect x="150" y="87" width="7" height="7" rx="1.5" stroke="#A6ACB9" fill="none"/>
+            <rect x="162" y="89" width="72" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.75"/>
+            <!-- Folded neighbors -->
+            <rect x="143" y="110" width="134" height="22" rx="5" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="143" y="136" width="134" height="20" rx="5" fill="#2E3238" stroke="#5FB4B4"/>
+            <!-- Bottom Thumb Bar with 3-pip Fold Icon -->
+            <rect x="137" y="161" width="146" height="23" rx="4" fill="#16191D"/>
+            <rect x="142" y="165" width="30" height="15" rx="3" fill="#2E3238"/>
+            <rect x="176" y="165" width="20" height="15" rx="3" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="200" y="165" width="30" height="15" rx="3" fill="#2E3238"/>
+            <rect x="234" y="165" width="18" height="15" rx="3" fill="#2E3238"/>
+            <rect x="256" y="165" width="22" height="15" rx="3" fill="#2E3238"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE P</span><span>Full-Width Snap Pager</span></div>
-          <h2>Horizontal Snap Pager + Bottom Bar</h2>
-          <p>Hides side rails on phone so each project gets 100% width; swipe horizontally or thumb-scrub the top Minimap.</p>
+          <div class="p-meta"><span>PROTOTYPE S</span><span>3-State + Inline vrtti Card</span></div>
+          <h2>3-State Accordion &amp; Inline <code>vrtti</code> Card</h2>
+          <p>Purest 3-state accordion (`Folded` · `Todos` · `Full`) with bottom thumb bar, `⤢` Solo Focus, and a pinned `vrtti` buffer card in each project.</p>
           <ul class="p-list">
-            <li>Preserves exact left-to-right spatial order from desktop</li>
-            <li>Top Minimap works as an iOS-Photos-style fast thumb scrubber</li>
-            <li>Thumb-zone bottom bar opens <strong>Workspaces</strong>, <strong>Jump</strong> &amp; <strong>Shelf</strong> bottom sheets</li>
+            <li>Tap <code>☑ N</code> (or global thumb icon) for middle <strong>Folded + Todos</strong> view</li>
+            <li>Tap <code>⤢</code> to open a single project alone; <code>← Back</code> restores scroll</li>
+            <li><strong><code>vrtti</code> UI #1:</strong> live Mariana monospace buffer card + Quick Dump sheet</li>
           </ul>
-          <span class="p-cta">Open Prototype P →</span>
+          <span class="p-cta">Open Prototype S →</span>
         </div>
       </a>
 
-      <!-- PROTOTYPE Q -->
-      <a class="p-card" href="17-mobile-accordion-list.html">
+      <!-- PROTOTYPE T -->
+      <a class="p-card" href="20-vrtti-split-tab.html">
         <div class="preview">
-          <svg viewBox="0 0 420 192" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="192" fill="#22262A"/>
-            <rect x="135" y="10" width="150" height="172" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
-            <!-- Top Workspace Squircles + Icon Search -->
-            <rect x="143" y="18" width="30" height="16" rx="4" fill="#3B352C" stroke="#F9AE58"/>
-            <rect x="177" y="18" width="30" height="16" rx="4" fill="#2E3238"/>
-            <rect x="211" y="18" width="34" height="16" rx="4" fill="#2E3238"/>
-            <rect x="257" y="18" width="20" height="16" rx="4" fill="#242931"/>
-            <!-- Vertical Accordion Stack of Picture-Backed Project Banners -->
-            <rect x="143" y="40" width="134" height="62" rx="6" fill="#2E3238" stroke="#99C794"/>
-            <rect x="144" y="41" width="132" height="22" rx="5" fill="#99C794" fill-opacity="0.28"/>
-            <rect x="149" y="67" width="122" height="28" rx="4" fill="#303841"/>
-
-            <rect x="143" y="107" width="134" height="22" rx="5" fill="#2E3238" stroke="#C695C6"/>
-            <rect x="143" y="133" width="134" height="22" rx="5" fill="#2E3238" stroke="#F9AE58"/>
-            <rect x="143" y="159" width="134" height="17" rx="4" fill="#22262C" stroke="#363E48"/>
+          <svg viewBox="0 0 420 196" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="196" fill="#22262A"/>
+            <rect x="135" y="10" width="150" height="176" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
+            <!-- Solo Focus with [▤ Board | ✎ vrtti File] flip -->
+            <rect x="143" y="18" width="134" height="138" rx="7" fill="#282F37" stroke="#C695C6"/>
+            <rect x="144" y="19" width="132" height="34" rx="6" fill="#C695C6" fill-opacity="0.32"/>
+            <rect x="150" y="62" width="120" height="84" rx="4" fill="#22262A" stroke="#3D4754"/>
+            <rect x="150" y="62" width="3" height="84" fill="#F9AE58"/>
+            <rect x="158" y="72" width="76" height="4" rx="2" fill="#F9AE58" opacity="0.85"/>
+            <rect x="158" y="84" width="96" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.65"/>
+            <rect x="158" y="94" width="84" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.65"/>
+            <!-- Bottom Bar: [← Back] + [▤ Board | ✎ vrtti File] -->
+            <rect x="137" y="161" width="146" height="23" rx="4" fill="#16191D"/>
+            <rect x="142" y="165" width="36" height="15" rx="3" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="188" y="165" width="90" height="15" rx="4" fill="#22262C"/>
+            <rect x="233" y="166" width="44" height="13" rx="3" fill="#393F46"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE Q</span><span>Vertical Overview Accordion</span></div>
-          <h2>Vertical Project Accordion Stack</h2>
-          <p>Transforms horizontal columns into a single-axis vertical stack of picture-backed project banners on phone.</p>
+          <div class="p-meta"><span>PROTOTYPE T</span><span>Thumb WS + vrtti File Flip</span></div>
+          <h2>Direct Thumb Workspaces &amp; <code>vrtti</code> Flip</h2>
+          <p>Puts 1-tap Workspace pills directly in the bottom thumb bar, and lets any project flip cleanly between <strong>Board Cards</strong> and its <strong>raw <code>vrtti</code> file</strong>.</p>
           <ul class="p-list">
-            <li>See <strong>all open projects at once</strong> on 1 phone screen (title, todo count, branch &amp; status preview)</li>
-            <li>Tap any project banner to unfold its full cards &amp; Git commits inline</li>
-            <li>Inline collapsible <strong>Shelf</strong> tray at bottom — zero side drawers</li>
+            <li>1-tap <code>ALL · DEV · HOME</code> squircles right in the thumb bar</li>
+            <li><strong><code>vrtti</code> UI #2:</strong> click <code>✎ vrtti</code> on desktop (or inside Phone Solo Focus) to flip the whole project into an <code>urza/editor</code> scratchpad</li>
           </ul>
-          <span class="p-cta">Open Prototype Q →</span>
+          <span class="p-cta">Open Prototype T →</span>
         </div>
       </a>
 
-      <!-- PROTOTYPE R -->
-      <a class="p-card" href="18-mobile-discord-drawer.html">
+      <!-- PROTOTYPE U -->
+      <a class="p-card" href="21-inbox-triage-focus.html">
         <div class="preview">
-          <svg viewBox="0 0 420 192" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="192" fill="#22262A"/>
-            <rect x="135" y="10" width="150" height="172" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
-            <!-- Slide-over Discord Dual-Rail Drawer open over left 75% -->
-            <rect x="137" y="12" width="28" height="168" rx="10" fill="#14171B"/>
-            <rect x="143" y="22" width="16" height="16" rx="5" fill="#3B352C" stroke="#F9AE58"/>
-            <circle cx="151" cy="50" r="8" fill="#2E3238"/>
-            <circle cx="151" cy="72" r="8" fill="#2E3238"/>
+          <svg viewBox="0 0 420 196" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="196" fill="#22262A"/>
+            <rect x="135" y="10" width="150" height="176" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
+            <!-- Banners with orange "✎ 2" vrtti inbox dots + triage block -->
+            <rect x="143" y="18" width="134" height="24" rx="5" fill="#2E3238" stroke="#99C794"/>
+            <rect x="228" y="24" width="20" height="11" rx="5" fill="#F9AE58" fill-opacity="0.28" stroke="#F9AE58"/>
 
-            <rect x="165" y="12" width="84" height="168" fill="#282E36"/>
-            <rect x="171" y="36" width="72" height="14" rx="3" fill="#39414C"/>
-            <rect x="171" y="54" width="66" height="12" rx="3" fill="#303841"/>
-            <rect x="171" y="70" width="66" height="12" rx="3" fill="#303841"/>
-            <rect x="171" y="106" width="66" height="12" rx="3" fill="#232830"/>
-            <!-- Dimmed background project + Quick Note FAB -->
-            <circle cx="268" cy="164" r="10" fill="#F9AE58"/>
+            <rect x="143" y="47" width="134" height="84" rx="6" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="149" y="72" width="122" height="52" rx="4" fill="#F9AE58" fill-opacity="0.1" stroke="#F9AE58" stroke-opacity="0.5"/>
+            <rect x="218" y="108" width="22" height="10" rx="2" fill="#303841"/>
+            <rect x="243" y="108" width="22" height="10" rx="2" fill="#303841"/>
+
+            <rect x="143" y="136" width="134" height="20" rx="5" fill="#2E3238" stroke="#5FB4B4"/>
+            <!-- Bottom Solo Stepper Bar -->
+            <rect x="137" y="161" width="146" height="23" rx="4" fill="#16191D"/>
+            <rect x="142" y="165" width="34" height="15" rx="3" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="184" y="165" width="68" height="15" rx="3" fill="#2E3238"/>
+            <rect x="258" y="165" width="20" height="15" rx="3" fill="#2E3238"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE R</span><span>Discord Dual-Rail Drawer</span></div>
-          <h2>Discord Slide-Over + Project Tabs</h2>
-          <p>Models phone navigation on Discord Mobile: a dual-rail slide-over drawer (`Workspaces` + `Open/Shelf` list) paired with a focused single-project reader.</p>
+          <div class="p-meta"><span>PROTOTYPE U</span><span>Solo Pager + vrtti Inbox</span></div>
+          <h2>Solo Stepper &amp; <code>vrtti</code> Synced-Inbox</h2>
+          <p>Treats <code>vrtti</code> itself as your universal quick-capture app: new lines synced from <code>vrtti</code> surface as an actionable inbox badge on each project.</p>
           <ul class="p-list">
-            <li>Zero accidental horizontal swipes while editing or checking todos</li>
-            <li>Sticky top <strong>Project Pill Tabs</strong> + <code>☰</code> Discord dual-rail drawer</li>
-            <li>Floating <strong><code>＋ Quick Note</code></strong> button for 2-second on-the-go todo/status capture</li>
+            <li><strong><code>vrtti</code> UI #3:</strong> <code>✎ 2 new in vrtti</code> card turns dumped lines into <code>→ Todo</code> or <code>→ Card</code> in 1 tap</li>
+            <li>Solo Focus thumb bar adds <code>‹ Prev · Project · Next ›</code> stepping alongside <code>← Back</code></li>
           </ul>
-          <span class="p-cta">Open Prototype R →</span>
+          <span class="p-cta">Open Prototype U →</span>
         </div>
       </a>
     </div>
 
-    <h2 class="sec-head">Earlier Exploration Rounds</h2>
+    <h2 class="sec-head">Earlier Phone &amp; Desktop Rounds (Kept Open for Comparison)</h2>
     <div class="archive-links">
+      <a class="st-btn" href="16-mobile-snap-carousel.html">Round 6 · P (Phone Snap Pager)</a>
+      <a class="st-btn" href="17-mobile-accordion-list.html">Round 6 · Q (Accordion v1)</a>
+      <a class="st-btn" href="18-mobile-discord-drawer.html">Round 6 · R (Phone Discord Drawer)</a>
       <a class="st-btn" href="13-git-card-workspaces.html">Round 5 · M (Git Card)</a>
       <a class="st-btn" href="14-git-drawer-header.html">Round 5 · N (Header Git Seam)</a>
       <a class="st-btn" href="15-git-timeline-diff.html">Round 5 · O (Dirty Tree Git)</a>
@@ -232,12 +238,6 @@
       <a class="st-btn" href="07-resizable-gutters.html">Round 3 · G</a>
       <a class="st-btn" href="08-elastic-squeeze.html">Round 3 · H</a>
       <a class="st-btn" href="09-panoramic-strip-minimap.html">Round 3 · I</a>
-      <a class="st-btn" href="04-card-lanes-drawer.html">Round 2 · D</a>
-      <a class="st-btn" href="05-seamless-doc-shelf.html">Round 2 · E</a>
-      <a class="st-btn" href="06-desk-presets-stash.html">Round 2 · F</a>
-      <a class="st-btn" href="01-stage-and-shelf.html">Round 1 · A</a>
-      <a class="st-btn" href="02-spotlight-cabinet.html">Round 1 · B</a>
-      <a class="st-btn" href="03-studio-pinboard.html">Round 1 · C</a>
     </div>
   </div>
 </body>
