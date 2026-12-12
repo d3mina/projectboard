@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProjectBoard · Prototype V (Converged Desktop + Minimal Phone Overview)</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<style>
+  html.in-sim-iframe .topbar { display: none; }
+  html.in-sim-iframe { --topbar-h: 0px; }
+
+  .mob-shell, .mob-bar, .mob-sheet-backdrop { display: none; }
+
+  @media (max-width: 768px) {
+    .app-body { display: none !important; }
+
+    .mob-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - var(--topbar-h));
+      padding: 10px 10px 68px;
+      gap: 8px;
+    }
+
+    /* Inline search bar appears at top only when toggled from bottom thumb bar */
+    .mob-search-strip {
+      display: none;
+      position: sticky;
+      top: calc(var(--topbar-h) + 6px);
+      z-index: 32;
+      background: var(--st-recessed);
+      border: 1px solid var(--st-caret);
+      border-radius: 8px;
+      padding: 3px 8px;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .mob-search-strip.open { display: flex; }
+    .mob-search-strip input {
+      flex: 1;
+      height: 30px;
+      background: none;
+      border: none;
+      color: var(--st-foreground);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+    .mob-search-strip input:focus { outline: none; }
+
+    /* PHONE OVERVIEW ITEM: Strictly 2 states in overview (Closed <-> With Todos).
+       Full project opens alone via Focus Alone (⤢). */
+    .ov-item {
+      --accent: #99C794;
+      background: var(--st-ui-bg);
+      border: 1px solid color-mix(in srgb, var(--accent) 48%, #38404A);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .ov-header {
+      position: relative;
+      min-height: 66px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      overflow: hidden;
+      user-select: none;
+    }
+    .ov-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.34;
+      pointer-events: none;
+    }
+    .ov-header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(26, 30, 36, 0.88) 0%, rgba(26, 30, 36, 0.54) 100%);
+      pointer-events: none;
+    }
+
+    .ov-row1, .ov-row2 {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ov-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #F2F5FA;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .ov-title span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ov-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .ov-todo-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--st-muted);
+      background: rgba(18, 21, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 99px;
+      padding: 1px 7px;
+    }
+    .ov-item.with-todos .ov-todo-count {
+      border-color: var(--accent);
+      color: var(--st-heading);
+    }
+
+    /* Dedicated button on the right to open this project alone (Focus Alone) */
+    .ov-focus-btn {
+      width: 28px;
+      height: 26px;
+      background: rgba(18, 21, 26, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      color: var(--st-foreground);
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .ov-focus-btn:hover { border-color: var(--st-caret); color: #fff; }
+
+    .ov-preview {
+      font-size: 12px;
+      color: var(--st-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* State 2 of Overview: With Todos */
+    .ov-todos-tray {
+      display: none;
+      padding: 8px 11px 10px;
+      background: #272D35;
+      border-top: 1px solid #353D47;
+    }
+    .ov-item.with-todos .ov-todos-tray { display: block; }
+    .mid-todos-list { gap: 5px; }
+    .mid-todos-empty { font-size: 12px; color: var(--st-selection-border); font-style: italic; }
+    .ov-todos-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+    .ov-open-link {
+      background: none;
+      border: none;
+      color: var(--st-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .ov-open-link:hover { color: var(--st-heading); }
+
+    /* FOCUS ALONE (Single Project Full View) */
+    .solo-frame {
+      --accent: #99C794;
+      background: var(--st-ui-bg);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, #3B444E);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .solo-cover {
+      height: 136px;
+      position: relative;
+      overflow: hidden;
+    }
+    .solo-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .solo-cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(18, 21, 26, 0.22) 0%, var(--st-ui-bg) 100%);
+      pointer-events: none;
+    }
+    .solo-cover-bottom {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 9px;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .solo-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* MINIMAL BOTTOM THUMB BAR */
+    .mob-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 50px;
+      background: #16191D;
+      border-top: 1px solid #2D343E;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 8px;
+      z-index: 60;
+    }
+    .mob-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mbtn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      background: var(--st-ui-bg);
+      border: 1px solid #353D47;
+      border-radius: 7px;
+      color: var(--st-muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mbtn.ico { padding: 0; width: 36px; }
+    .mbtn.active {
+      color: var(--st-heading);
+      border-color: var(--st-caret);
+    }
+    .mbtn.ws-trigger {
+      color: var(--st-foreground);
+    }
+
+    /* Bottom Sheets (Workspaces & Shelf) */
+    .mob-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.74);
+      z-index: 85;
+      align-items: flex-end;
+    }
+    .mob-sheet-backdrop.open { display: flex; }
+    .mob-sheet {
+      width: 100%;
+      max-height: 76dvh;
+      background: var(--st-ui-bg);
+      border-top: 1px solid #45505E;
+      border-radius: 14px 14px 0 0;
+      padding: 14px 14px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .sheet-pill {
+      width: 34px;
+      height: 4px;
+      border-radius: 2px;
+      background: #4A5564;
+      margin: 0 auto 2px;
+    }
+    .sheet-head {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--st-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--st-background);
+      border: 1px solid #3B444E;
+      border-radius: 8px;
+      color: var(--st-foreground);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .sheet-opt.current {
+      border-color: var(--st-caret);
+      background: var(--st-selected);
+    }
+    .sheet-thumb {
+      width: 44px;
+      height: 36px;
+      border-radius: 5px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="22-converged-clean.html" class="active">V · Converged Clean</a>
+      </nav>
+      <span class="quiet-hint">Phone: Tap banner to toggle Closed ↔ Todos · Tap ⤢ to Focus Alone · Minimal thumb bar</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <!-- Converged 27" Desktop Shell (>768px) -->
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <!-- Phone Clean 2-State Overview + Focus Alone Shell (<=768px) -->
+  <main class="mob-shell" id="mobShell"></main>
+
+  <!-- Minimal Bottom Thumb Row (<=768px) -->
+  <nav class="mob-bar" id="mobBar" aria-label="Mobile controls"></nav>
+
+  <div class="mob-sheet-backdrop" id="mobSheetBackdrop">
+    <div class="mob-sheet" id="mobSheet" role="dialog"></div>
+  </div>
+
+  <!-- Desktop 390x844 Phone Simulator Modal -->
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>390×844 Phone Preview (Prototype V · Converged Clean)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV6State, resetV6State, saveV6State, getWorkspaceLists,
+    escapeHtml, SEARCH_SVG, firstLinePreview, countOpenTodos, renderGitSeamHtml
+  } from './v6-shared.js';
+  import { renderProjectTodosMiddleHtml, ICONS } from './v7-shared.js';
+  import { mountV6App } from './v6-desktop-mount.js';
+
+  let appState = loadV6State();
+  // Set of project IDs currently expanded to show Todos in the phone overview (Closed vs With Todos)
+  const todosOpenIds = new Set();
+  let soloProjectId = null;
+  let savedScrollY = 0;
+  let mobSearchOpen = false;
+  let mobQuery = '';
+  let sheetMode = null; // 'ws' | 'shelf' | null
+
+  const mobShellEl = document.getElementById('mobShell');
+  const mobBarEl = document.getElementById('mobBar');
+  const sheetBackdropEl = document.getElementById('mobSheetBackdrop');
+  const sheetEl = document.getElementById('mobSheet');
+
+  let latestRenderCards = null;
+  let latestGitSeams = null;
+
+  function enterSolo(pid) {
+    if (!appState.projects[pid]) return;
+    savedScrollY = window.scrollY;
+    soloProjectId = pid;
+    try { history.pushState({ solo: pid }, ''); } catch {}
+    renderMobile();
+    window.scrollTo({ top: 0 });
+  }
+
+  function exitSolo(fromPopState = false) {
+    if (!soloProjectId) return;
+    soloProjectId = null;
+    if (!fromPopState && history.state?.solo) {
+      try { history.back(); } catch {}
+    }
+    renderMobile();
+    window.scrollTo({ top: savedScrollY });
+  }
+
+  window.addEventListener('popstate', () => {
+    if (soloProjectId) exitSolo(true);
+  });
+
+  function renderMobile() {
+    if (!latestRenderCards) return;
+    const { ws, openProjects, shelvedProjects } = getWorkspaceLists(appState);
+    const term = mobQuery.trim().toLowerCase();
+    const gitMode = appState.gitMode || 'seam';
+
+    // 1. FOCUS ALONE (Single Project Full View)
+    if (soloProjectId && appState.projects[soloProjectId]) {
+      const p = appState.projects[soloProjectId];
+      mobShellEl.innerHTML = `
+        <article class="solo-frame" style="--accent:${p.accent}">
+          <div class="solo-cover">
+            <img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+            <div class="solo-cover-bottom">
+              <h2 class="solo-title">${escapeHtml(p.name)}</h2>
+              <span class="col-age">${escapeHtml(p.updated)}</span>
+            </div>
+          </div>
+          ${gitMode === 'seam' ? renderGitSeamHtml(p, latestGitSeams.has(p.id)) : ''}
+          <div class="col-cards">
+            ${latestRenderCards(p, term, gitMode)}
+          </div>
+        </article>
+      `;
+
+      mobBarEl.innerHTML = `
+        <button class="mbtn active" type="button" data-exit-solo>← Back</button>
+        <div class="mob-bar-right">
+          <button class="mbtn" type="button" data-solo-shelve="${p.id}">Shelve →</button>
+        </div>
+      `;
+      sheetBackdropEl.classList.remove('open');
+      return;
+    }
+
+    // 2. OVERVIEW OF ALL PROJECTS: Strictly Closed <-> With Todos
+    const filtered = term
+      ? openProjects.filter(p =>
+          p.name.toLowerCase().includes(term) ||
+          (p.cards || []).some(c => c.raw.toLowerCase().includes(term)))
+      : openProjects;
+
+    const allTodosShown = filtered.length > 0 && filtered.every(p => todosOpenIds.has(p.id));
+    // Preserve search input focus & caret across re-renders while typing on mobile
+    const activeEl = document.activeElement;
+    const wasSearchFocused = activeEl?.id === 'mobSearchInput';
+    const selStart = wasSearchFocused ? activeEl.selectionStart : null;
+
+    mobShellEl.innerHTML = `
+      <div class="mob-search-strip ${mobSearchOpen ? 'open' : ''}">
+        ${SEARCH_SVG}
+        <input id="mobSearchInput" type="text" value="${escapeHtml(mobQuery)}" placeholder="Filter projects & todos...">
+        <button class="tool-ico" type="button" data-close-mob-search>✕</button>
+      </div>
+
+      ${filtered.map(p => {
+        const showTodos = todosOpenIds.has(p.id);
+        const openTodos = countOpenTodos(p);
+        return `
+          <article class="ov-item ${showTodos ? 'with-todos' : ''}" style="--accent:${p.accent}">
+            <div class="ov-header" data-toggle-ov-todos="${p.id}">
+              <img class="ov-bg" src="${escapeHtml(p.cover)}" alt="">
+              <div class="ov-row1">
+                <div class="ov-title">
+                  <i class="col-dot"></i>
+                  <span>${escapeHtml(p.name)}</span>
+                </div>
+                <div class="ov-right">
+                  ${openTodos > 0 ? `<span class="ov-todo-count">${openTodos}</span>` : ''}
+                  <button class="ov-focus-btn" type="button" data-focus-alone="${p.id}" title="Open ${escapeHtml(p.name)} alone">
+                    ${ICONS.solo}
+                  </button>
+                </div>
+              </div>
+              <div class="ov-row2">
+                <span class="ov-preview">${escapeHtml(firstLinePreview(p))}</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--st-selection-border);">${escapeHtml(p.updated)}</span>
+              </div>
+            </div>
+
+            <div class="ov-todos-tray">
+              ${renderProjectTodosMiddleHtml(p)}
+              <div class="ov-todos-footer">
+                <button class="ov-open-link" type="button" data-focus-alone="${p.id}">Open project ⤢</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('')}
+    `;
+
+    const mobSearchInp = document.getElementById('mobSearchInput');
+    mobSearchInp?.addEventListener('input', ev => {
+      mobQuery = ev.target.value;
+      renderMobile();
+    });
+    if (wasSearchFocused && mobSearchInp) {
+      mobSearchInp.focus();
+      if (typeof selStart === 'number') mobSearchInp.setSelectionRange(selStart, selStart);
+    }
+
+    // Minimal Bottom Thumb Row: [Workspace Dropdown] ... [Todos Toggle Icon] [Search Icon] [Shelf]
+    mobBarEl.innerHTML = `
+      <button class="mbtn ws-trigger" type="button" data-mob-sheet="ws" title="Switch Workspace">
+        <span style="width:7px;height:7px;border-radius:50%;background:${ws.accent};"></span>
+        <span>${escapeHtml(ws.short)} ▾</span>
+      </button>
+
+      <div class="mob-bar-right">
+        <button class="mbtn ico ${allTodosShown ? 'active' : ''}" type="button" id="btnToggleAllTodos"
+                title="${allTodosShown ? 'Collapse all todos' : 'Show todos for all projects'}"
+                aria-label="Toggle todos across all projects">
+          ${allTodosShown ? ICONS.fold0 : ICONS.fold1}
+        </button>
+
+        <button class="mbtn ico ${mobSearchOpen || mobQuery ? 'active' : ''}" type="button" data-toggle-mob-search title="Search" aria-label="Search">
+          ${SEARCH_SVG}
+        </button>
+
+        <button class="mbtn" type="button" data-mob-sheet="shelf" title="Shelf">
+          ${ICONS.shelf}<span>${shelvedProjects.length}</span>
+        </button>
+      </div>
+    `;
+
+    sheetBackdropEl.classList.toggle('open', !!sheetMode);
+    if (!sheetMode) { sheetEl.innerHTML = ''; return; }
+
+    if (sheetMode === 'ws') {
+      sheetEl.innerHTML = `
+        <div class="sheet-pill"></div>
+        <div class="sheet-head"><span>Workspaces</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
+        ${appState.workspaces.map(w => `
+          <button class="sheet-opt ${w.id === ws.id ? 'current' : ''}" type="button" data-pick-ws="${w.id}">
+            <span style="width:9px;height:9px;border-radius:3px;background:${w.accent};"></span>
+            <strong style="flex:1;">${escapeHtml(w.name)}</strong>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-muted);">${w.projectIds.length}</span>
+          </button>
+        `).join('')}
+      `;
+    } else if (sheetMode === 'shelf') {
+      sheetEl.innerHTML = `
+        <div class="sheet-pill"></div>
+        <div class="sheet-head"><span>Shelf (${shelvedProjects.length})</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
+        ${shelvedProjects.length === 0
+          ? `<div style="font-size:13px;color:var(--st-muted);padding:10px 4px;">Shelf is empty.</div>`
+          : shelvedProjects.map(p => `
+            <button class="sheet-opt" type="button" data-unshelve-mob="${p.id}">
+              <img class="sheet-thumb" src="${escapeHtml(p.cover)}" alt="">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+                <div style="font-size:11.5px;color:var(--st-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.shelfNote || '')}</div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-caret);">← Open</span>
+            </button>
+          `).join('')}
+      `;
+    }
+  }
+
+  mountV6App({
+    getAppState: () => appState,
+    resetAppState: () => {
+      appState = resetV6State();
+      todosOpenIds.clear();
+      soloProjectId = null;
+      sheetMode = null;
+      mobQuery = '';
+      mobSearchOpen = false;
+    },
+    onAfterRender: ({ renderColumnCardStackHtml, openGitSeams }) => {
+      latestRenderCards = renderColumnCardStackHtml;
+      latestGitSeams = openGitSeams;
+      renderMobile();
+    },
+    onMobileExtraClick: (e, { render }) => {
+      const focusBtn = e.target.closest('[data-focus-alone]');
+      if (focusBtn) {
+        e.stopPropagation();
+        enterSolo(focusBtn.dataset.focusAlone);
+        return true;
+      }
+      if (e.target.closest('[data-exit-solo]')) {
+        exitSolo();
+        return true;
+      }
+      const soloShelve = e.target.closest('[data-solo-shelve]');
+      if (soloShelve) {
+        const pid = soloShelve.dataset.soloShelve;
+        const { ws } = getWorkspaceLists(appState);
+        if (!ws.shelvedIds.includes(pid)) ws.shelvedIds.push(pid);
+        soloProjectId = null;
+        saveV6State(appState);
+        render();
+        return true;
+      }
+
+      // Tapping header ONLY flips Closed <-> With Todos
+      const ovHdr = e.target.closest('[data-toggle-ov-todos]');
+      if (ovHdr && !e.target.closest('button')) {
+        const id = ovHdr.dataset.toggleOvTodos;
+        if (todosOpenIds.has(id)) todosOpenIds.delete(id);
+        else todosOpenIds.add(id);
+        renderMobile();
+        return true;
+      }
+
+      // Binary bottom-bar icon toggles Closed <-> With Todos across all visible projects
+      if (e.target.closest('#btnToggleAllTodos')) {
+        const { openProjects } = getWorkspaceLists(appState);
+        const allOpen = openProjects.every(p => todosOpenIds.has(p.id));
+        if (allOpen) todosOpenIds.clear();
+        else openProjects.forEach(p => todosOpenIds.add(p.id));
+        renderMobile();
+        return true;
+      }
+
+      const shBtn = e.target.closest('[data-mob-sheet]');
+      if (shBtn) {
+        sheetMode = sheetMode === shBtn.dataset.mobSheet ? null : shBtn.dataset.mobSheet;
+        renderMobile();
+        return true;
+      }
+      if (e.target.closest('[data-close-sheet]') || e.target === sheetBackdropEl) {
+        sheetMode = null;
+        renderMobile();
+        return true;
+      }
+      const pickWs = e.target.closest('[data-pick-ws]');
+      if (pickWs) {
+        appState.activeWorkspaceId = pickWs.dataset.pickWs;
+        sheetMode = null;
+        soloProjectId = null;
+        saveV6State(appState);
+        render();
+        return true;
+      }
+      const unshelve = e.target.closest('[data-unshelve-mob]');
+      if (unshelve) {
+        const pid = unshelve.dataset.unshelveMob;
+        const { ws } = getWorkspaceLists(appState);
+        ws.shelvedIds = (ws.shelvedIds || []).filter(id => id !== pid);
+        sheetMode = null;
+        saveV6State(appState);
+        render();
+        return true;
+      }
+
+      if (e.target.closest('[data-toggle-mob-search]')) {
+        mobSearchOpen = !mobSearchOpen;
+        renderMobile();
+        if (mobSearchOpen) setTimeout(() => document.getElementById('mobSearchInput')?.focus(), 20);
+        return true;
+      }
+      if (e.target.closest('[data-close-mob-search]')) {
+        mobSearchOpen = false;
+        mobQuery = '';
+        renderMobile();
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

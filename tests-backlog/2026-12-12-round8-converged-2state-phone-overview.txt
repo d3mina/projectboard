@@ -1,0 +1,9 @@
+Change: Add converged Round 8 prototype V (22-converged-clean.html) dropping vrtti/Quick Note UI for now and simplifying the phone overview (<=768px) to strictly flip headers between Closed and With Todos, with Focus Alone (⤢) opening a single project full-screen and a minimal bottom thumb bar (Workspace dropdown, binary Todos toggle icon, Search icon, Shelf).
+Preconditions: Open index.html and 22-converged-clean.html on 1920x1080 desktop and 390x844 phone with clean seed state.
+User Flow:
+1. On 1920x1080 desktop, open Prototype V (22-converged-clean.html). Verify converged desktop layout renders Workspaces rail, Minimap row (full-height Resize dropdown on left, wheel-scrollable track, full-height icon-only expandable Search on right, height resizer), single-row resizable project columns with Git view, and narrow direct-open Shelf, with zero vrtti or Quick Note buttons/cards.
+2. On 390x844 phone, open 22-converged-clean.html. Tap a project header once to expand its Todos tray (With Todos state); tap the same header a second time and verify it collapses back to Closed (never expanding full card stacks inline in the overview).
+3. Tap the binary Todos toggle icon in the bottom thumb bar to expand Todos for all open projects, and tap it again to collapse all projects back to Closed.
+4. Tap the "⤢" button on a project header to open that project alone full-screen (Focus Alone), verify bottom bar switches to "← Back" and "Shelve →", then tap "← Back" to return to the multi-project overview.
+5. Tap the Workspace dropdown button ("ALL ▾") in the bottom thumb bar, switch to "DEV", and verify the overview filters to DEV workspace projects.
+Expected Result: Zero console/page/HTTP errors; zero root horizontal overflow on 390x844 phone or 1920x1080 desktop; phone overview strictly toggles Closed <-> With Todos while Focus Alone opens and returns cleanly.
