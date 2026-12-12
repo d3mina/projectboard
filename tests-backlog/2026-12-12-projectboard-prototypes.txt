@@ -1,0 +1,9 @@
+Change: Initial interactive HTML exploration hub and 3 visual column-per-project overview prototypes (Stage & Shelf, Spotlight & Spines, Studio Pinboard) responsive from 390px phone to 27" QHD monitor.
+Preconditions: Open the static site root (index.html) in a browser with default seed state (or click Reset).
+User Flow:
+1. From index.html, open Prototype A (01-stage-and-shelf.html), toggle a todo checkbox, click "LLM Git Draft" -> "Accept Status", park an active column onto the Parked Shelf with a breadcrumb note, and activate a parked project back onto the Stage.
+2. Switch via top navigation to Prototype B (02-spotlight-cabinet.html), click "Focus" on a 1x pillar to promote it to the 2x Spotlight column, drag a dot along a Certainty Hill SVG curve, and expand the right-edge Parked Spine Cabinet.
+3. Switch to Prototype C (03-studio-pinboard.html), toggle the Cork/Paper theme, adjust the Density slider, filter via Category Lens pills, and click a swatch chip to change a project lane's accent color.
+4. Resize viewport from 2560x1440 down to 390x844 across all pages.
+Expected Result: Zero console or network errors; all project edits persist across prototype switches via localStorage; layouts adapt cleanly with no clipped controls or broken overflow on desktop, tablet, and phone viewports.
+Edge Cases: Reset button restores all 5 active and 4 parked default seed projects cleanly after drag/park/reorder mutations.

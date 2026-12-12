@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype A · Stage &amp; Parked Shelf — ProjectBoard</title>
+<style>
+  :root {
+    --bg: #0b0d13;
+    --bg-shelf: #080a0f;
+    --surface: #141822;
+    --surface-2: #1b202e;
+    --fg: #eef1f7;
+    --muted: #939db2;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.17);
+    --amber: #f59e0b;
+    --ok: #10b981;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+  /* Lock outer viewport to 100dvh on desktop widescreens so columns own their own scroll contexts
+     like a true wallboard HUD; release height lock below 920px so tablet/phone scroll naturally. */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    background:
+      radial-gradient(1100px 500px at 15% -10%, rgba(124, 92, 255, 0.10), transparent 60%),
+      radial-gradient(900px 450px at 85% -5%, rgba(16, 185, 129, 0.09), transparent 60%),
+      var(--bg);
+  }
+
+  /* Top Navigation & Prototype Switcher */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(11, 13, 19, 0.82);
+    backdrop-filter: blur(14px);
+    flex-shrink: 0;
+    z-index: 20;
+    flex-wrap: wrap;
+  }
+  .brand-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .proto-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .proto-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 7px;
+    transition: color 0.15s, background 0.15s;
+    white-space: nowrap;
+  }
+  .proto-nav a:hover { color: var(--fg); }
+  .proto-nav a.active {
+    background: rgba(255, 255, 255, 0.11);
+    color: #fff;
+    font-weight: 600;
+  }
+  .hud-stats {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); display: inline-block; }
+
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: var(--surface);
+    color: var(--fg);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--surface-2); border-color: rgba(255,255,255,0.28); }
+  .btn.active-toggle { border-color: var(--amber); color: #fde68a; background: rgba(245, 158, 11, 0.14); }
+  .btn-primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+
+  /* Mobile layout switcher (shown only on phone viewports) */
+  .mobile-mode-toggle { display: none; }
+
+  /* MAIN ACTIVE STAGE */
+  /* min-height: 0 is essential here so flex child shrinks inside 100dvh and lets columns scroll internally. */
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px 10px;
+    position: relative;
+  }
+  .stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    gap: 10px;
+  }
+  .zone-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hint-text { font-size: 12px; color: var(--muted); }
+
+  /* Auto-adjusting columns: on a 27" monitor (1920-2560px) 5 columns fill 100% width evenly.
+     If more projects are dragged onto the stage, horizontal scroll kicks in above 290px min column width. */
+  .stage-columns {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(288px, 1fr);
+    gap: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 4px;
+    scroll-behavior: smooth;
+  }
+  .stage-columns.drag-target-active {
+    outline: 2px dashed rgba(96, 165, 250, 0.45);
+    outline-offset: 4px;
+    border-radius: 16px;
+  }
+
+  /* PROJECT PILLAR COLUMN */
+  .pillar {
+    --accent: #7c5cff;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    border-radius: 16px;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--accent) 13%, var(--surface)) 0%, var(--surface) 240px);
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    overflow: hidden;
+    transition: transform 0.18s ease, border-color 0.18s ease, opacity 0.18s ease, filter 0.25s ease;
+    position: relative;
+  }
+  .pillar:hover {
+    border-color: color-mix(in srgb, var(--accent) 62%, rgba(255,255,255,0.2));
+  }
+  .pillar.dragging { opacity: 0.42; transform: scale(0.98); }
+  .pillar.drop-before { box-shadow: -4px 0 0 0 #60a5fa, 0 12px 32px rgba(0,0,0,0.34); }
+
+  /* Staleness cooling cue: projects untouched >= 12 days subtly desaturate and pulse an amber rim */
+  .pillar.is-stale {
+    filter: saturate(0.76);
+    border-color: rgba(245, 158, 11, 0.42);
+  }
+  .pillar.is-stale:hover { filter: saturate(1); }
+
+  /* Cover Hero Visual */
+  .pillar-cover {
+    height: 126px;
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: #0d1018;
+    cursor: grab;
+  }
+  .pillar-cover:active { cursor: grabbing; }
+  .pillar-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .pillar:hover .pillar-cover img { transform: scale(1.04); }
+  /* Gradient scrim blends cover art directly into the tinted column body ("album art" effect) */
+  .pillar-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10,12,18,0.25) 0%, rgba(14,18,27,0.55) 55%, color-mix(in srgb, var(--accent) 16%, var(--surface)) 100%);
+    pointer-events: none; /* Keep drag gestures reaching .pillar-cover underneath */
+  }
+
+  .cover-top-row {
+    position: absolute;
+    top: 9px;
+    left: 10px;
+    right: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .cat-chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgba(11, 13, 19, 0.72);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.16);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .accent-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .pillar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .icon-btn {
+    background: rgba(11, 13, 19, 0.72);
+    backdrop-filter: blur(8px);
+    color: #dce2ef;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    transition: background 0.15s, color 0.15s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+  .cover-title-block {
+    position: absolute;
+    bottom: 8px;
+    left: 13px;
+    right: 13px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pillar-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.65);
+    line-height: 1.2;
+  }
+  .freshness-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.18);
+    color: #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .freshness-pill.warm {
+    background: rgba(255, 255, 255, 0.10);
+    color: #d1d5db;
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .freshness-pill.stale {
+    background: rgba(245, 158, 11, 0.22);
+    color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+
+  /* Scrollable Column Body */
+  .pillar-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.16) transparent;
+  }
+  .tagline {
+    font-size: 12px;
+    color: var(--muted);
+    margin: -2px 0 0;
+    line-height: 1.35;
+  }
+
+  /* WHERE I LEFT OFF (Narrative Status Block) */
+  .status-box {
+    background: color-mix(in srgb, var(--accent) 9%, rgba(255,255,255,0.03));
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, rgba(255,255,255,0.07));
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: color-mix(in srgb, var(--accent) 70%, #fff);
+  }
+  .mode-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.06);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+  .status-text {
+    font-size: 12.8px;
+    line-height: 1.48;
+    color: #e6eaf3;
+    margin: 0;
+    cursor: text;
+    border-radius: 5px;
+    padding: 2px 3px;
+    margin-left: -3px;
+  }
+  .status-text:hover { background: rgba(255,255,255,0.05); }
+  .status-text[contenteditable="true"]:focus {
+    outline: 1px solid var(--accent);
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  /* GitHub + LLM Draft Strip (Coding Projects) */
+  .git-strip {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .git-meta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ci-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); display: inline-block; }
+  .llm-btn {
+    background: rgba(139, 92, 246, 0.16);
+    color: #ddd6fe;
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .llm-btn:hover { background: rgba(139, 92, 246, 0.32); color: #fff; }
+
+  .llm-suggestion {
+    margin-top: 7px;
+    background: rgba(139, 92, 246, 0.13);
+    border: 1px solid rgba(139, 92, 246, 0.38);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 11.8px;
+    line-height: 1.42;
+    color: #ede9fe;
+  }
+  .llm-suggestion-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  /* NEXT UP (Todos Block) */
+  .todos-box {
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .todo-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .todo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.38;
+    padding: 4px 5px;
+    border-radius: 6px;
+    transition: background 0.12s;
+  }
+  .todo-item:hover { background: rgba(255,255,255,0.04); }
+  .todo-item input[type="checkbox"] {
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    border-radius: 4px;
+    margin: 1px 0 0;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    background: transparent;
+  }
+  .todo-item input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .todo-item input[type="checkbox"]:checked::after {
+    content: "✓";
+    position: absolute;
+    color: #090b10;
+    font-size: 11px;
+    font-weight: 800;
+    left: 2px;
+    top: -1px;
+  }
+  .todo-item.done span {
+    text-decoration: line-through;
+    color: rgba(147, 157, 178, 0.6);
+  }
+  .todo-del {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--muted);
+    opacity: 0;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .todo-item:hover .todo-del { opacity: 0.8; }
+  .todo-add-form {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .todo-input {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--fg);
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .todo-input:focus { outline: none; border-color: var(--accent); }
+
+  /* Rich Visual / Metric Footer Card inside Pillar */
+  .context-card {
+    margin-top: auto;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .metric-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .metric-label { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+  .metric-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: #fff; }
+  .bar-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: var(--accent); }
+  .extra-thumb-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .extra-thumb {
+    width: 48px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid rgba(255,255,255,0.18);
+    cursor: zoom-in;
+    flex-shrink: 0;
+  }
+  .swatches-mini {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+  .swatch-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  /* BOTTOM PARKED SHELF (DOCK) */
+  .shelf-wrap {
+    flex-shrink: 0;
+    background: var(--bg-shelf);
+    border-top: 1px solid var(--line-strong);
+    padding: 10px 18px 13px;
+    transition: padding 0.2s ease;
+  }
+  .shelf-wrap.collapsed .shelf-cards { display: none; }
+  .shelf-wrap.drag-target-parked {
+    background: rgba(245, 158, 11, 0.08);
+    border-top-color: var(--amber);
+  }
+  .shelf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+  .shelf-wrap.collapsed .shelf-header { margin-bottom: 0; }
+
+  .shelf-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 10px;
+    max-height: 126px;
+    overflow-y: auto;
+  }
+  .parked-card {
+    --accent: #38bdf8;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    cursor: grab;
+    opacity: 0.78;
+    filter: saturate(0.75);
+    transition: opacity 0.16s, filter 0.16s, transform 0.16s, border-color 0.16s;
+  }
+  .parked-card:hover {
+    opacity: 1;
+    filter: saturate(1);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .parked-thumb {
+    width: 54px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .parked-info { min-width: 0; flex: 1; }
+  .parked-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .parked-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .parked-age {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .parked-reason {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin: 2px 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.32;
+  }
+
+  /* Modal / Lightbox */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 11, 0.78);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    max-width: 460px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+  }
+  .modal h3 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 11.5px; font-family: var(--font-mono); color: var(--muted); }
+  .field input, .field textarea, .field select {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    color: var(--fg);
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  .lightbox-img {
+    max-width: min(92vw, 1100px);
+    max-height: 84vh;
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.85);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  /* RESPONSIVE BREAKPOINTS: Ultrawide -> 27" QHD -> Laptop -> Tablet -> Phone */
+  @media (min-width: 2200px) {
+    .pillar-cover { height: 152px; }
+    .pillar-title { font-size: 17.5px; }
+    .status-text, .todo-item { font-size: 13.5px; }
+  }
+
+  @media (max-width: 920px) {
+    /* On tablets & phones, unlock outer 100dvh so page scrolls naturally without trapping touch gestures */
+    .app { height: auto; min-height: 100dvh; overflow: visible; }
+    .stage-columns {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      overflow-x: visible;
+      overflow-y: visible;
+    }
+    .pillar { height: auto; max-height: none; }
+    .pillar-body { overflow-y: visible; }
+    .shelf-cards { max-height: none; }
+  }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 10px 12px; }
+    .hud-stats, .hint-text { display: none; }
+    .mobile-mode-toggle { display: inline-flex; }
+    .stage-wrap { padding: 10px 12px; }
+    /* Optional horizontal swipe deck mode on phone so each project feels like a full-screen card */
+    .stage-columns.phone-swipe {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 12px;
+      padding-bottom: 8px;
+    }
+    .stage-columns.phone-swipe .pillar {
+      flex: 0 0 88vw;
+      scroll-snap-align: center;
+    }
+    .shelf-wrap { padding: 10px 12px 16px; }
+    .shelf-cards { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-group">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="01-stage-and-shelf.html" class="active">A · Stage &amp; Shelf</a>
+        <a href="02-spotlight-cabinet.html">B · Spotlight &amp; Spines</a>
+        <a href="03-studio-pinboard.html">C · Studio Pinboard</a>
+      </nav>
+      <div class="hud-stats" id="hudStats"></div>
+    </div>
+    <div class="controls">
+      <button class="btn mobile-mode-toggle" id="btnPhoneMode" type="button" title="Switch phone swipe vs vertical stack">📱 Swipe Deck</button>
+      <button class="btn" id="btnTimeTravel" type="button" title="Simulate +14 days passing to preview visual staleness cooling">⏳ Simulate +14d Staleness</button>
+      <button class="btn" id="btnNewProject" type="button">＋ Project</button>
+      <button class="btn" id="btnReset" type="button" title="Restore default demo projects">↺ Reset</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div class="stage-header">
+      <div class="zone-label">
+        <span>Active Stage</span>
+        <span id="activeCountBadge" style="color:#fff;background:rgba(255,255,255,0.1);padding:1px 7px;border-radius:99px;"></span>
+      </div>
+      <div class="hint-text">Drag cover headers to reorder columns · Drag down to Parked Shelf · Click any status text to edit inline</div>
+    </div>
+    <section class="stage-columns phone-swipe" id="stageColumns" aria-label="Active project columns"></section>
+  </main>
+
+  <aside class="shelf-wrap" id="shelfWrap" aria-label="Parked projects shelf">
+    <div class="shelf-header">
+      <div class="zone-label">
+        <span>Parked Shelf (Zero-Guilt Dock)</span>
+        <span id="parkedCountBadge" style="color:var(--muted);background:rgba(255,255,255,0.06);padding:1px 7px;border-radius:99px;"></span>
+      </div>
+      <button class="btn" id="btnToggleShelf" type="button" style="padding:3px 9px;font-size:11px;">▾ Hide Shelf</button>
+    </div>
+    <div class="shelf-cards" id="shelfCards"></div>
+  </aside>
+</div>
+
+<!-- Parking Breadcrumb Prompt Modal -->
+<div class="modal-backdrop" id="parkModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="parkModalTitle">
+    <h3 id="parkModalTitle">Park Project on Shelf</h3>
+    <p>Leave a 1-line breadcrumb so future-you knows why this is paused and what unlocks it:</p>
+    <div class="field">
+      <label for="parkReasonInput">PARKING NOTE</label>
+      <input id="parkReasonInput" type="text" placeholder="e.g., Waiting on electrician quote / Paused until v0.9...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="parkCancelBtn">Cancel</button>
+      <button class="btn btn-primary" type="button" id="parkConfirmBtn">Park on Shelf ↓</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Project Modal -->
+<div class="modal-backdrop" id="newModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newModalTitle">
+    <h3 id="newModalTitle">Add Project Column</h3>
+    <div class="field">
+      <label for="npName">PROJECT TITLE</label>
+      <input id="npName" type="text" placeholder="e.g., Solar Battery Telemetry">
+    </div>
+    <div class="field">
+      <label for="npCat">CATEGORY &amp; ACCENT</label>
+      <select id="npCat">
+        <option value="code|#6366f1|assets/yap-cover.jpg">💻 Code Project (Indigo)</option>
+        <option value="irl|#f59e0b|assets/attic-cover.jpg">🏠 IRL / House Project (Amber)</option>
+        <option value="biz|#ec4899|assets/relaybox-cover.jpg">💡 Biz / Creative Idea (Rose)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="npStatus">WHERE I LEFT OFF (INITIAL STATUS)</label>
+      <textarea id="npStatus" rows="2" placeholder="Current state or immediate blocker..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="npCancel">Cancel</button>
+      <button class="btn btn-primary" type="button" id="npCreate">Add to Stage</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox -->
+<div class="modal-backdrop" id="lightboxModal">
+  <img class="lightbox-img" id="lightboxImg" src="" alt="Project visual preview">
+</div>
+
+<script type="module">
+  import { loadProjects, saveProjects, resetProjects, uid } from './projects-data.js';
+
+  let projects = loadProjects();
+  let timeOffsetDays = 0;
+  let draggedId = null;
+  let pendingParkId = null;
+  let openLlmDrafts = new Set();
+  let phoneSwipeMode = true;
+
+  const stageEl = document.getElementById('stageColumns');
+  const shelfWrapEl = document.getElementById('shelfWrap');
+  const shelfCardsEl = document.getElementById('shelfCards');
+  const hudStatsEl = document.getElementById('hudStats');
+
+  function escapeHtml(str = '') {
+    return String(str)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function effectiveDays(p) {
+    return (p.daysSinceUpdate || 0) + timeOffsetDays;
+  }
+
+  function freshnessMeta(p) {
+    const d = effectiveDays(p);
+    if (d <= 2) return { cls: '', label: d === 0 ? (p.updatedLabel || 'Today') : `${d}d ago`, stale: false };
+    if (d < 12) return { cls: 'warm', label: `${d}d ago`, stale: false };
+    return { cls: 'stale', label: `⚠ ${d}d cold`, stale: true };
+  }
+
+  function render() {
+    const active = projects.filter(p => p.state === 'active');
+    const parked = projects.filter(p => p.state !== 'active');
+
+    document.getElementById('activeCountBadge').textContent = `${active.length} columns`;
+    document.getElementById('parkedCountBadge').textContent = `${parked.length} parked`;
+
+    const staleCount = active.filter(p => effectiveDays(p) >= 12).length;
+    const openTodos = active.reduce((acc, p) => acc + (p.todos || []).filter(t => !t.done).length, 0);
+    hudStatsEl.innerHTML = `
+      <span><i class="hud-dot"></i> ${active.length} active</span>
+      <span>· ${openTodos} next actions</span>
+      ${staleCount ? `<span style="color:#fde68a;">· ${staleCount} cooling (&ge;12d)</span>` : ''}
+    `;
+
+    stageEl.innerHTML = active.map((p, idx) => {
+      const fresh = freshnessMeta(p);
+      const todos = p.todos || [];
+      const doneCount = todos.filter(t => t.done).length;
+      const showDraft = openLlmDrafts.has(p.id) && p.github;
+
+      return `
+        <article class="pillar ${fresh.stale ? 'is-stale' : ''}"
+                 data-id="${p.id}"
+                 draggable="true"
+                 style="--accent: ${p.accent}">
+          <div class="pillar-cover" data-zoom="${escapeHtml(p.cover)}" title="Drag to reorder or park · Double-click cover to zoom">
+            <img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+            <div class="cover-top-row">
+              <span class="cat-chip"><i class="accent-dot"></i>${escapeHtml(p.categoryLabel)}</span>
+              <div class="pillar-actions">
+                ${idx > 0 ? `<button class="icon-btn" data-move="-1" data-id="${p.id}" title="Move column left">←</button>` : ''}
+                ${idx < active.length - 1 ? `<button class="icon-btn" data-move="1" data-id="${p.id}" title="Move column right">→</button>` : ''}
+                <button class="icon-btn" data-park="${p.id}" title="Move to Parked Shelf">Park ↓</button>
+              </div>
+            </div>
+            <div class="cover-title-block">
+              <h2 class="pillar-title">${escapeHtml(p.name)}</h2>
+              <span class="freshness-pill ${fresh.cls}">${escapeHtml(fresh.label)}</span>
+            </div>
+          </div>
+
+          <div class="pillar-body">
+            <p class="tagline">${escapeHtml(p.tagline)}</p>
+
+            <div class="status-box">
+              <div class="section-head">
+                <span class="section-label">📍 Where I Left Off</span>
+                <span class="mode-badge">${escapeHtml(p.modeBadge || 'Active')}</span>
+              </div>
+              <p class="status-text" contenteditable="true" spellcheck="false" data-status-id="${p.id}" title="Click to edit status update">${escapeHtml(p.status)}</p>
+
+              ${p.github ? `
+                <div class="git-strip">
+                  <span class="git-meta"><i class="ci-dot"></i> ${escapeHtml(p.github.repo)} · ${p.github.commitsRecent} commits</span>
+                  <button class="llm-btn" type="button" data-llm-toggle="${p.id}">✨ LLM Git Draft</button>
+                </div>
+                ${showDraft ? `
+                  <div class="llm-suggestion">
+                    <div><strong>LLM synthesis (${escapeHtml(p.github.branch)}):</strong> ${escapeHtml(p.github.llmDraft)}</div>
+                    <div class="llm-suggestion-actions">
+                      <button class="icon-btn" type="button" data-llm-apply="${p.id}" style="border-color:#a78bfa;color:#fff;">Accept Status</button>
+                      <button class="icon-btn" type="button" data-llm-dismiss="${p.id}">Dismiss</button>
+                    </div>
+                  </div>
+                ` : ''}
+              ` : ''}
+            </div>
+
+            <div class="todos-box">
+              <div class="section-head" style="margin-bottom:2px;">
+                <span class="section-label">⚡ Next Up</span>
+                <span class="todo-count">${doneCount}/${todos.length} done</span>
+              </div>
+              <ul class="todo-list">
+                ${todos.map(t => `
+                  <li class="todo-item ${t.done ? 'done' : ''}">
+                    <input type="checkbox" ${t.done ? 'checked' : ''} data-todo-toggle="${p.id}|${t.id}" aria-label="${escapeHtml(t.text)}">
+                    <span>${escapeHtml(t.text)}</span>
+                    <button class="todo-del" type="button" data-todo-del="${p.id}|${t.id}" title="Remove item">✕</button>
+                  </li>
+                `).join('')}
+              </ul>
+              <form class="todo-add-form" data-todo-form="${p.id}">
+                <input class="todo-input" type="text" placeholder="+ Add next step..." aria-label="Add next step">
+              </form>
+            </div>
+
+            ${p.metric ? `
+              <div class="context-card">
+                <div class="metric-row">
+                  <span class="metric-label">${escapeHtml(p.metric.label)}</span>
+                  <span class="metric-val">${escapeHtml(p.metric.value)}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, p.metric.progress || 50)}%"></div></div>
+                <div class="extra-thumb-row">
+                  ${(p.extraImages || []).map(img => `<img class="extra-thumb" src="${escapeHtml(img)}" data-lightbox="${escapeHtml(img)}" alt="Detail photo" title="Click to enlarge">`).join('')}
+                  <span style="font-size:11px;color:var(--muted);">${escapeHtml(p.metric.sub || '')}</span>
+                  <div class="swatches-mini">
+                    ${(p.swatches || []).slice(0, 3).map(c => `<span class="swatch-dot" style="background:${escapeHtml(c)}"></span>`).join('')}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    shelfCardsEl.innerHTML = parked.map(p => `
+      <div class="parked-card"
+           draggable="true"
+           data-id="${p.id}"
+           style="--accent: ${p.accent}"
+           title="Drag onto Active Stage or click ↑ Activate">
+        <img class="parked-thumb" src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+        <div class="parked-info">
+          <div class="parked-top">
+            <span class="parked-name">${escapeHtml(p.name)}</span>
+            <span class="parked-age">${effectiveDays(p)}d</span>
+          </div>
+          <p class="parked-reason">${escapeHtml(p.parkedReason || p.status)}</p>
+        </div>
+        <button class="icon-btn" type="button" data-activate="${p.id}" title="Restore to Active Stage">↑ Stage</button>
+      </div>
+    `).join('');
+
+    bindCardEvents();
+  }
+
+  function bindCardEvents() {
+    // Drag start/end on both active pillars and parked shelf cards
+    document.querySelectorAll('.pillar[draggable="true"], .parked-card[draggable="true"]').forEach(el => {
+      el.addEventListener('dragstart', e => {
+        // Prevent drag initiation when user is selecting editable status text or typing a todo
+        if (e.target.closest('[contenteditable="true"], input, button')) {
+          e.preventDefault();
+          return;
+        }
+        draggedId = el.dataset.id;
+        el.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', draggedId);
+      });
+      el.addEventListener('dragend', () => {
+        draggedId = null;
+        el.classList.remove('dragging');
+        document.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before'));
+        stageEl.classList.remove('drag-target-active');
+        shelfWrapEl.classList.remove('drag-target-parked');
+      });
+    });
+
+    // Reorder / drop before specific active pillar
+    stageEl.querySelectorAll('.pillar').forEach(pillar => {
+      pillar.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (!draggedId || draggedId === pillar.dataset.id) return;
+        document.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before'));
+        pillar.classList.add('drop-before');
+      });
+      pillar.addEventListener('dragleave', () => pillar.classList.remove('drop-before'));
+      pillar.addEventListener('drop', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        pillar.classList.remove('drop-before');
+        stageEl.classList.remove('drag-target-active');
+        if (!draggedId || draggedId === pillar.dataset.id) return;
+        moveProjectBefore(draggedId, pillar.dataset.id);
+      });
+    });
+
+    // Inline status editing saves on blur
+    stageEl.querySelectorAll('[data-status-id]').forEach(el => {
+      el.addEventListener('blur', () => {
+        const p = projects.find(x => x.id === el.dataset.statusId);
+        const next = el.textContent.trim();
+        if (p && next && next !== p.status) {
+          p.status = next;
+          p.daysSinceUpdate = 0;
+          p.updatedLabel = 'Just now';
+          saveProjects(projects);
+          render();
+        }
+      });
+    });
+
+    // Todo add form
+    stageEl.querySelectorAll('[data-todo-form]').forEach(form => {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = form.querySelector('input');
+        const text = input.value.trim();
+        if (!text) return;
+        const p = projects.find(x => x.id === form.dataset.todoForm);
+        if (p) {
+          p.todos = p.todos || [];
+          p.todos.unshift({ id: uid('t'), text, done: false });
+          p.daysSinceUpdate = 0;
+          p.updatedLabel = 'Just now';
+          saveProjects(projects);
+          render();
+        }
+      });
+    });
+
+    // Cover double-click zoom
+    stageEl.querySelectorAll('.pillar-cover').forEach(cov => {
+      cov.addEventListener('dblclick', e => {
+        if (e.target.closest('button')) return;
+        openLightbox(cov.dataset.zoom);
+      });
+    });
+  }
+
+  function moveProjectBefore(sourceId, targetId) {
+    const srcIdx = projects.findIndex(p => p.id === sourceId);
+    if (srcIdx < 0) return;
+    const [item] = projects.splice(srcIdx, 1);
+    item.state = 'active';
+    const tgtIdx = projects.findIndex(p => p.id === targetId);
+    if (tgtIdx < 0) projects.push(item);
+    else projects.splice(tgtIdx, 0, item);
+    saveProjects(projects);
+    render();
+  }
+
+  function openParkModal(id) {
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+    pendingParkId = id;
+    document.getElementById('parkModalTitle').textContent = `Park "${p.name}"`;
+    const input = document.getElementById('parkReasonInput');
+    input.value = p.parkedReason || p.status;
+    document.getElementById('parkModal').classList.add('open');
+    setTimeout(() => input.select(), 30);
+  }
+
+  function openLightbox(src) {
+    if (!src) return;
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightboxModal').classList.add('open');
+  }
+
+  // Stage container drop (dropping a parked project at the end of the stage)
+  stageEl.addEventListener('dragover', e => {
+    e.preventDefault();
+    stageEl.classList.add('drag-target-active');
+  });
+  stageEl.addEventListener('dragleave', e => {
+    if (!stageEl.contains(e.relatedTarget)) stageEl.classList.remove('drag-target-active');
+  });
+  stageEl.addEventListener('drop', e => {
+    e.preventDefault();
+    stageEl.classList.remove('drag-target-active');
+    if (!draggedId) return;
+    const p = projects.find(x => x.id === draggedId);
+    if (p && p.state !== 'active') {
+      p.state = 'active';
+      saveProjects(projects);
+      render();
+    }
+  });
+
+  // Shelf container drop (dragging an active column down to park it)
+  shelfWrapEl.addEventListener('dragover', e => {
+    e.preventDefault();
+    shelfWrapEl.classList.add('drag-target-parked');
+  });
+  shelfWrapEl.addEventListener('dragleave', e => {
+    if (!shelfWrapEl.contains(e.relatedTarget)) shelfWrapEl.classList.remove('drag-target-parked');
+  });
+  shelfWrapEl.addEventListener('drop', e => {
+    e.preventDefault();
+    shelfWrapEl.classList.remove('drag-target-parked');
+    if (!draggedId) return;
+    const p = projects.find(x => x.id === draggedId);
+    if (p && p.state === 'active') {
+      openParkModal(p.id);
+    }
+  });
+
+  // Delegated click handlers
+  document.addEventListener('click', e => {
+    const parkBtn = e.target.closest('[data-park]');
+    if (parkBtn) { openParkModal(parkBtn.dataset.park); return; }
+
+    const actBtn = e.target.closest('[data-activate]');
+    if (actBtn) {
+      const p = projects.find(x => x.id === actBtn.dataset.activate);
+      if (p) { p.state = 'active'; saveProjects(projects); render(); }
+      return;
+    }
+
+    const moveBtn = e.target.closest('[data-move]');
+    if (moveBtn) {
+      const dir = Number(moveBtn.dataset.move);
+      const active = projects.filter(p => p.state === 'active');
+      const idx = active.findIndex(p => p.id === moveBtn.dataset.id);
+      const swapTarget = active[idx + dir];
+      if (swapTarget) {
+        const aIdx = projects.findIndex(p => p.id === moveBtn.dataset.id);
+        const bIdx = projects.findIndex(p => p.id === swapTarget.id);
+        [projects[aIdx], projects[bIdx]] = [projects[bIdx], projects[aIdx]];
+        saveProjects(projects);
+        render();
+      }
+      return;
+    }
+
+    const toggleTodo = e.target.closest('[data-todo-toggle]');
+    if (toggleTodo) {
+      const [pid, tid] = toggleTodo.dataset.todoToggle.split('|');
+      const p = projects.find(x => x.id === pid);
+      const t = p?.todos?.find(x => x.id === tid);
+      if (t) { t.done = !t.done; saveProjects(projects); render(); }
+      return;
+    }
+
+    const delTodo = e.target.closest('[data-todo-del]');
+    if (delTodo) {
+      const [pid, tid] = delTodo.dataset.todoDel.split('|');
+      const p = projects.find(x => x.id === pid);
+      if (p) {
+        p.todos = (p.todos || []).filter(x => x.id !== tid);
+        saveProjects(projects);
+        render();
+      }
+      return;
+    }
+
+    const llmToggle = e.target.closest('[data-llm-toggle]');
+    if (llmToggle) {
+      const id = llmToggle.dataset.llmToggle;
+      if (openLlmDrafts.has(id)) openLlmDrafts.delete(id);
+      else openLlmDrafts.add(id);
+      render();
+      return;
+    }
+
+    const llmApply = e.target.closest('[data-llm-apply]');
+    if (llmApply) {
+      const p = projects.find(x => x.id === llmApply.dataset.llmApply);
+      if (p && p.github) {
+        p.status = p.github.llmDraft;
+        p.daysSinceUpdate = 0;
+        p.updatedLabel = 'LLM synced';
+        openLlmDrafts.delete(p.id);
+        saveProjects(projects);
+        render();
+      }
+      return;
+    }
+
+    const llmDismiss = e.target.closest('[data-llm-dismiss]');
+    if (llmDismiss) {
+      openLlmDrafts.delete(llmDismiss.dataset.llmDismiss);
+      render();
+      return;
+    }
+
+    const lb = e.target.closest('[data-lightbox]');
+    if (lb) { openLightbox(lb.dataset.lightbox); return; }
+  });
+
+  // Toolbar controls
+  document.getElementById('btnTimeTravel').addEventListener('click', e => {
+    timeOffsetDays = timeOffsetDays === 0 ? 14 : 0;
+    e.currentTarget.classList.toggle('active-toggle', timeOffsetDays > 0);
+    e.currentTarget.textContent = timeOffsetDays > 0 ? '⏳ +14d Simulated (Click to Reset)' : '⏳ Simulate +14d Staleness';
+    render();
+  });
+
+  document.getElementById('btnToggleShelf').addEventListener('click', e => {
+    const collapsed = shelfWrapEl.classList.toggle('collapsed');
+    e.currentTarget.textContent = collapsed ? '▴ Show Parked Shelf' : '▾ Hide Shelf';
+  });
+
+  document.getElementById('btnPhoneMode').addEventListener('click', e => {
+    phoneSwipeMode = !phoneSwipeMode;
+    stageEl.classList.toggle('phone-swipe', phoneSwipeMode);
+    e.currentTarget.textContent = phoneSwipeMode ? '📱 Swipe Deck' : '📱 Stack List';
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    projects = resetProjects();
+    timeOffsetDays = 0;
+    openLlmDrafts.clear();
+    document.getElementById('btnTimeTravel').classList.remove('active-toggle');
+    document.getElementById('btnTimeTravel').textContent = '⏳ Simulate +14d Staleness';
+    render();
+  });
+
+  // Park modal handlers
+  document.getElementById('parkCancelBtn').addEventListener('click', () => {
+    pendingParkId = null;
+    document.getElementById('parkModal').classList.remove('open');
+  });
+  document.getElementById('parkConfirmBtn').addEventListener('click', () => {
+    const p = projects.find(x => x.id === pendingParkId);
+    if (p) {
+      p.state = 'parked';
+      p.parkedReason = document.getElementById('parkReasonInput').value.trim() || p.status;
+      saveProjects(projects);
+      render();
+    }
+    pendingParkId = null;
+    document.getElementById('parkModal').classList.remove('open');
+  });
+
+  // New project modal
+  document.getElementById('btnNewProject').addEventListener('click', () => {
+    document.getElementById('newModal').classList.add('open');
+    setTimeout(() => document.getElementById('npName').focus(), 30);
+  });
+  document.getElementById('npCancel').addEventListener('click', () => {
+    document.getElementById('newModal').classList.remove('open');
+  });
+  document.getElementById('npCreate').addEventListener('click', () => {
+    const name = document.getElementById('npName').value.trim();
+    if (!name) return;
+    const [category, accent, cover] = document.getElementById('npCat').value.split('|');
+    const status = document.getElementById('npStatus').value.trim() || 'Just kicked off — defining initial scope and next physical action.';
+    projects.unshift({
+      id: uid('proj'),
+      name,
+      tagline: 'Newly added exploration stream',
+      category,
+      categoryLabel: category === 'code' ? 'Code · New' : category === 'irl' ? 'IRL · Project' : 'Biz · Concept',
+      state: 'active',
+      accent,
+      cover,
+      daysSinceUpdate: 0,
+      updatedLabel: 'Just now',
+      hillPosition: 20,
+      modeBadge: 'Uphill · Scoping',
+      status,
+      todos: [{ id: uid('t'), text: 'Define first concrete milestone', done: false }],
+      metric: { label: 'Momentum', value: 'Day 1', progress: 18, sub: 'Freshly created' },
+      swatches: [accent, '#1f2937', '#f3f4f6']
+    });
+    saveProjects(projects);
+    document.getElementById('npName').value = '';
+    document.getElementById('npStatus').value = '';
+    document.getElementById('newModal').classList.remove('open');
+    render();
+  });
+
+  // Close modals on backdrop click or Escape
+  document.querySelectorAll('.modal-backdrop').forEach(b => {
+    b.addEventListener('click', e => {
+      if (e.target === b || b.id === 'lightboxModal') b.classList.remove('open');
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
+  });
+
+  render();
+</script>
+</body>
+</html>

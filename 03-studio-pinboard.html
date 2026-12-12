@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype C · Studio Pinboard Lanes — ProjectBoard</title>
+<style>
+  :root {
+    --canvas-bg: #101217;
+    --dot-color: rgba(255, 255, 255, 0.085);
+    --lane-bg: rgba(23, 26, 35, 0.78);
+    --card-bg: #1c202c;
+    --card-bg-2: #232838;
+    --sticky-bg: #252219;
+    --sticky-fg: #fef3c7;
+    --fg: #eef1f7;
+    --muted: #939db3;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --topbar-bg: rgba(16, 18, 23, 0.86);
+    --shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+    --col-min: 305px;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  /* Warm Daylight Studio Paper / Cork theme */
+  html[data-theme="light"] {
+    --canvas-bg: #efeae1;
+    --dot-color: rgba(55, 48, 38, 0.14);
+    --lane-bg: rgba(247, 244, 238, 0.82);
+    --card-bg: #ffffff;
+    --card-bg-2: #f4f0e8;
+    --sticky-bg: #fff8db;
+    --sticky-fg: #3f3214;
+    --fg: #1d2026;
+    --muted: #666c78;
+    --line: rgba(30, 32, 38, 0.10);
+    --line-strong: rgba(30, 32, 38, 0.20);
+    --topbar-bg: rgba(239, 234, 225, 0.88);
+    --shadow: 0 8px 22px rgba(45, 38, 26, 0.09);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    background-color: var(--canvas-bg);
+    /* Tactile studio dot-grid canvas inspired by Milanote / architectural pinboards */
+    background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+    background-size: 20px 20px;
+    color: var(--fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Sticky Studio Toolbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--topbar-bg);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .brand-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .proto-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--card-bg);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .proto-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+  .proto-nav a:hover { color: var(--fg); }
+  .proto-nav a.active {
+    background: var(--fg);
+    color: var(--canvas-bg);
+    font-weight: 600;
+  }
+
+  /* Category Lens Pills */
+  .lens-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--card-bg);
+    padding: 3px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+  }
+  .lens-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .lens-btn.active {
+    background: color-mix(in srgb, var(--fg) 14%, transparent);
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .density-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--card-bg);
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+  }
+  .density-control input[type="range"] { width: 78px; accent-color: #8b5cf6; cursor: pointer; }
+
+  .btn {
+    background: var(--card-bg);
+    color: var(--fg);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--card-bg-2); }
+
+  /* STUDIO PINBOARD WALL */
+  .wall {
+    padding: 18px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Auto-fitting responsive grid of project lanes driven by --col-min density slider */
+  .lanes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min)), 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .lane {
+    --accent: #8b5cf6;
+    background: var(--lane-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: opacity 0.22s ease, filter 0.22s ease, transform 0.18s ease, border-color 0.18s;
+  }
+  /* Colored masking-tape strip pinned at top center of each studio lane */
+  .lane::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: 24px;
+    width: 68px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+    opacity: 0.92;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.22);
+    pointer-events: none;
+  }
+  .lane.dimmed {
+    opacity: 0.26;
+    filter: grayscale(0.7);
+  }
+  .lane.dimmed:hover {
+    opacity: 0.9;
+    filter: grayscale(0);
+  }
+  .lane.drop-before { outline: 2px dashed var(--accent); outline-offset: 4px; }
+
+  .lane-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 2px 2px;
+    cursor: grab;
+  }
+  .lane-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .lane-sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .lane-tools { display: flex; gap: 4px; }
+  .chip-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 3px 7px;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+  }
+  .chip-btn:hover { color: var(--fg); border-color: var(--accent); }
+
+  /* Modular Blocks Stack inside each Lane */
+  .blocks-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pin-block {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 11px;
+    position: relative;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s;
+  }
+  .pin-block:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+  }
+  .pin-block.block-dragging { opacity: 0.35; }
+  .pin-block.block-drop-target { box-shadow: 0 -3px 0 0 var(--accent); }
+
+  .block-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: grab;
+  }
+  .drag-grip { opacity: 0.45; font-size: 12px; }
+  .pin-block:hover .drag-grip { opacity: 1; }
+
+  /* Polaroid / Visual Frame Block */
+  .polaroid-block {
+    padding: 7px 7px 10px;
+    background: var(--card-bg);
+  }
+  .polaroid-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .polaroid-grid.two-up { grid-template-columns: 1.35fr 0.85fr; }
+  .polaroid-img {
+    width: 100%;
+    height: 136px;
+    object-fit: cover;
+    border-radius: 9px;
+    display: block;
+    cursor: zoom-in;
+  }
+  .polaroid-caption {
+    margin-top: 7px;
+    padding: 0 4px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Tactile Sticky Note Block ("Where I Left Off") */
+  .sticky-block {
+    background: color-mix(in srgb, var(--accent) 13%, var(--sticky-bg));
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+  }
+  .sticky-prose {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--fg);
+  }
+  .sticky-prose[contenteditable="true"]:focus {
+    outline: 1px dashed var(--accent);
+    border-radius: 4px;
+  }
+
+  /* Checklist Card Block */
+  .pin-todos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .pin-todo {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.6px;
+    line-height: 1.38;
+  }
+  .pin-todo input[type="checkbox"] {
+    accent-color: var(--accent);
+    margin-top: 2px;
+    cursor: pointer;
+  }
+  .pin-todo.done span { text-decoration: line-through; color: var(--muted); opacity: 0.7; }
+  .inline-add {
+    margin-top: 8px;
+    width: 100%;
+    background: var(--card-bg-2);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 5px 8px;
+    color: var(--fg);
+    font-size: 12px;
+    font-family: inherit;
+  }
+
+  /* Color & Material Swatches Block */
+  .swatch-strip {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .swatch-chip {
+    flex: 1;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .swatch-chip:hover { transform: scale(1.06); }
+
+  /* Git / Metric Pill Block */
+  .telemetry-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card-bg-2);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  /* Add-Block Footer inside Lane */
+  .add-block-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+  }
+  .add-blk-btn {
+    flex: 1;
+    background: transparent;
+    border: 1px dashed var(--line-strong);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 5px 6px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .add-blk-btn:hover { border-color: var(--accent); color: var(--fg); background: var(--card-bg); }
+
+  /* PARKED POSTCARDS PIN-RAIL */
+  .parked-rail {
+    background: var(--lane-bg);
+    border: 1px dashed var(--line-strong);
+    border-radius: 20px;
+    padding: 16px 18px 20px;
+  }
+  .parked-rail.drag-over {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.08);
+  }
+  .rail-title {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .postcards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .postcard {
+    --accent: #38bdf8;
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 9px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    cursor: grab;
+    transition: transform 0.18s ease, border-color 0.18s;
+  }
+  /* Subtle studio pinboard tilt alternating across parked postcards */
+  .postcard:nth-child(odd) { transform: rotate(-0.7deg); }
+  .postcard:nth-child(even) { transform: rotate(0.7deg); }
+  .postcard:hover {
+    transform: rotate(0deg) translateY(-3px);
+    border-color: var(--accent);
+  }
+  /* Push-pin visual dot at top center */
+  .postcard::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  }
+  .postcard-img {
+    width: 100%;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 9px;
+    filter: saturate(0.78);
+  }
+  .postcard:hover .postcard-img { filter: saturate(1); }
+  .postcard-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .postcard-title { font-size: 13.5px; font-weight: 700; margin: 0; }
+  .postcard-note {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.38;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 12, 0.84);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    padding: 18px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 92vw; max-height: 86vh; border-radius: 14px; }
+
+  @media (max-width: 720px) {
+    .topbar { padding: 10px 12px; }
+    .density-control { display: none; }
+    .wall { padding: 12px; }
+    .lanes-grid { grid-template-columns: 1fr; }
+    .postcard:nth-child(odd), .postcard:nth-child(even) { transform: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="01-stage-and-shelf.html">A · Stage &amp; Shelf</a>
+        <a href="02-spotlight-cabinet.html">B · Spotlight &amp; Spines</a>
+        <a href="03-studio-pinboard.html" class="active">C · Studio Pinboard</a>
+      </nav>
+
+      <div class="lens-bar" role="tablist" aria-label="Category spotlight lens">
+        <button class="lens-btn active" data-lens="all" type="button">All Streams</button>
+        <button class="lens-btn" data-lens="code" type="button">💻 Code</button>
+        <button class="lens-btn" data-lens="irl" type="button">🏠 IRL / House</button>
+        <button class="lens-btn" data-lens="biz" type="button">💡 Biz &amp; Art</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label class="density-control" title="Adjust column width density on your 27-inch screen">
+        <span>Density</span>
+        <input id="densityRange" type="range" min="240" max="430" value="305">
+      </label>
+      <button class="btn" id="btnTheme" type="button">☀️ Cork / Paper</button>
+      <button class="btn" id="btnReset" type="button">↺ Reset</button>
+    </div>
+  </header>
+
+  <main class="wall">
+    <section class="lanes-grid" id="lanesGrid" aria-label="Active studio project lanes"></section>
+
+    <section class="parked-rail" id="parkedRail" aria-label="Parked project postcards">
+      <div class="rail-title">
+        <span>📌 Parked Pin-Rail · Drag any lane here to shelve, or unpin a postcard back onto the wall</span>
+        <span id="parkedCount"></span>
+      </div>
+      <div class="postcards-grid" id="postcardsGrid"></div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Enlarged studio visual"></div>
+
+<script type="module">
+  import { loadProjects, saveProjects, resetProjects, uid } from './projects-data.js';
+
+  let projects = loadProjects();
+  let activeLens = 'all';
+  let draggedLaneId = null;
+  let draggedBlock = null; // { projectId, blockIndex }
+
+  const lanesGridEl = document.getElementById('lanesGrid');
+  const postcardsGridEl = document.getElementById('postcardsGrid');
+  const parkedRailEl = document.getElementById('parkedRail');
+
+  function escapeHtml(s = '') {
+    return String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  }
+
+  // Build heterogeneous default modular block order per project if not yet customized
+  function ensureBlocks(p) {
+    if (Array.isArray(p.pinBlocks) && p.pinBlocks.length > 0) return;
+    const blocks = [
+      { id: uid('blk'), type: 'polaroid' },
+      { id: uid('blk'), type: 'sticky' },
+      { id: uid('blk'), type: 'checklist' }
+    ];
+    if (p.github) blocks.push({ id: uid('blk'), type: 'git' });
+    else if (p.metric) blocks.push({ id: uid('blk'), type: 'metric' });
+    if (p.swatches && p.swatches.length) blocks.push({ id: uid('blk'), type: 'swatches' });
+    if (p.notes) blocks.push({ id: uid('blk'), type: 'note', text: p.notes });
+    p.pinBlocks = blocks;
+  }
+
+  function renderBlock(p, blk, idx) {
+    if (blk.type === 'polaroid') {
+      const extras = p.extraImages || [];
+      return `
+        <div class="pin-block polaroid-block" draggable="true" data-blk="${p.id}|${idx}">
+          <div class="polaroid-grid ${extras.length ? 'two-up' : ''}">
+            <img class="polaroid-img" src="${escapeHtml(p.cover)}" data-zoom="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+            ${extras.map(img => `<img class="polaroid-img" src="${escapeHtml(img)}" data-zoom="${escapeHtml(img)}" alt="Detail">`).join('')}
+          </div>
+          <div class="polaroid-caption">
+            <span>${escapeHtml(p.tagline)}</span>
+            <span class="drag-grip" title="Drag block to reorder within lane">⠿</span>
+          </div>
+        </div>
+      `;
+    }
+
+    if (blk.type === 'sticky') {
+      return `
+        <div class="pin-block sticky-block" draggable="true" data-blk="${p.id}|${idx}">
+          <div class="block-bar">
+            <span>📍 Where I Left Off · ${escapeHtml(p.updatedLabel || `${p.daysSinceUpdate}d ago`)}</span>
+            <span class="drag-grip">⠿</span>
+          </div>
+          <p class="sticky-prose" contenteditable="true" spellcheck="false" data-edit-status="${p.id}">${escapeHtml(p.status)}</p>
+        </div>
+      `;
+    }
+
+    if (blk.type === 'checklist') {
+      const todos = p.todos || [];
+      return `
+        <div class="pin-block" draggable="true" data-blk="${p.id}|${idx}">
+          <div class="block-bar">
+            <span>⚡ Next Actions (${todos.filter(t => t.done).length}/${todos.length})</span>
+            <span class="drag-grip">⠿</span>
+          </div>
+          <ul class="pin-todos">
+            ${todos.map(t => `
+              <li class="pin-todo ${t.done ? 'done' : ''}">
+                <input type="checkbox" ${t.done ? 'checked' : ''} data-todo="${p.id}|${t.id}">
+                <span>${escapeHtml(t.text)}</span>
+              </li>
+            `).join('')}
+          </ul>
+          <form data-todo-form="${p.id}">
+            <input class="inline-add" type="text" placeholder="+ Pin a task...">
+          </form>
+        </div>
+      `;
+    }
+
+    if (blk.type === 'git' && p.github) {
+      return `
+        <div class="pin-block" draggable="true" data-blk="${p.id}|${idx}">
+          <div class="block-bar">
+            <span>🐙 Git &amp; LLM Pulse</span>
+            <span class="drag-grip">⠿</span>
+          </div>
+          <div class="telemetry-pill">
+            <span>${escapeHtml(p.github.repo)} · ${p.github.commitsRecent}c</span>
+            <button class="chip-btn" type="button" data-llm="${p.id}">✨ Summarize</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (blk.type === 'metric' && p.metric) {
+      return `
+        <div class="pin-block" draggable="true" data-blk="${p.id}|${idx}">
+          <div class="block-bar">
+            <span>📊 ${escapeHtml(p.metric.label)}</span>
+            <span class="drag-grip">⠿</span>
+          </div>
+          <div class="telemetry-pill">
+            <strong style="font-size:13px;">${escapeHtml(p.metric.value)}</strong>
+            <span style="color:var(--muted);">${escapeHtml(p.metric.sub || '')}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    if (blk.type === 'swatches') {
+      const swatches = p.swatches || [p.accent, '#f59e0b', '#10b981', '#38bdf8'];
+      return `
+        <div class="pin-block" draggable="true" data-blk="${p.id}|${idx}">
+          <div class="block-bar">
+            <span>🎨 Palette / Material Swatches (Click to tint lane)</span>
+            <span class="drag-grip">⠿</span>
+          </div>
+          <div class="swatch-strip">
+            ${swatches.map(c => `<span class="swatch-chip" style="background:${escapeHtml(c)}" data-set-accent="${p.id}|${escapeHtml(c)}" title="Set lane tape color to ${escapeHtml(c)}"></span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="pin-block" draggable="true" data-blk="${p.id}|${idx}">
+        <div class="block-bar">
+          <span>📝 Scratch Note</span>
+          <span class="drag-grip">⠿</span>
+        </div>
+        <p class="sticky-prose" contenteditable="true" spellcheck="false" data-edit-note="${p.id}|${idx}" style="font-size:12.2px;color:var(--muted);">${escapeHtml(blk.text || p.notes || 'Click to jot specs, measurements, or links...')}</p>
+      </div>
+    `;
+  }
+
+  function render() {
+    projects.forEach(ensureBlocks);
+    const active = projects.filter(p => p.state === 'active');
+    const parked = projects.filter(p => p.state !== 'active');
+
+    document.getElementById('parkedCount').textContent = `${parked.length} postcards pinned`;
+
+    lanesGridEl.innerHTML = active.map(p => {
+      const dimmed = activeLens !== 'all' && p.category !== activeLens;
+      return `
+        <article class="lane ${dimmed ? 'dimmed' : ''}" data-lane-id="${p.id}" style="--accent:${p.accent}">
+          <div class="lane-header" draggable="true" data-lane-handle="${p.id}" title="Drag header to reorder project lane or drop onto Parked Rail">
+            <div>
+              <h2 class="lane-title">${escapeHtml(p.name)}</h2>
+              <div class="lane-sub">${escapeHtml(p.categoryLabel)} · ${escapeHtml(p.modeBadge || 'Active')}</div>
+            </div>
+            <div class="lane-tools">
+              <button class="chip-btn" type="button" data-park="${p.id}" title="Pin to Parked Rail">📌 Park</button>
+            </div>
+          </div>
+
+          <div class="blocks-stack">
+            ${p.pinBlocks.map((blk, i) => renderBlock(p, blk, i)).join('')}
+          </div>
+
+          <div class="add-block-row">
+            <button class="add-blk-btn" type="button" data-add-blk="${p.id}|note">+ Note Card</button>
+            <button class="add-blk-btn" type="button" data-add-blk="${p.id}|swatches">+ Swatches</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    postcardsGridEl.innerHTML = parked.map(p => `
+      <div class="postcard" draggable="true" data-postcard-id="${p.id}" style="--accent:${p.accent}">
+        <img class="postcard-img" src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+        <div class="postcard-head">
+          <h3 class="postcard-title">${escapeHtml(p.name)}</h3>
+          <button class="chip-btn" type="button" data-unpark="${p.id}">↑ Wall</button>
+        </div>
+        <p class="postcard-note">“${escapeHtml(p.parkedReason || p.status)}”</p>
+      </div>
+    `).join('');
+
+    bindDragAndEdit();
+  }
+
+  function bindDragAndEdit() {
+    // 1. Whole-lane dragging from lane-header or parked postcard
+    document.querySelectorAll('[data-lane-handle], [data-postcard-id]').forEach(el => {
+      el.addEventListener('dragstart', e => {
+        if (e.target.closest('button')) { e.preventDefault(); return; }
+        e.stopPropagation();
+        draggedBlock = null;
+        draggedLaneId = el.dataset.laneHandle || el.dataset.postcardId;
+        e.dataTransfer.setData('text/plain', draggedLaneId);
+      });
+      el.addEventListener('dragend', () => {
+        draggedLaneId = null;
+        document.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before'));
+        parkedRailEl.classList.remove('drag-over');
+      });
+    });
+
+    document.querySelectorAll('.lane').forEach(lane => {
+      lane.addEventListener('dragover', e => {
+        if (!draggedLaneId || draggedLaneId === lane.dataset.laneId) return;
+        e.preventDefault();
+        document.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before'));
+        lane.classList.add('drop-before');
+      });
+      lane.addEventListener('dragleave', () => lane.classList.remove('drop-before'));
+      lane.addEventListener('drop', e => {
+        if (!draggedLaneId || draggedLaneId === lane.dataset.laneId) return;
+        e.preventDefault();
+        lane.classList.remove('drop-before');
+        const srcIdx = projects.findIndex(p => p.id === draggedLaneId);
+        const [moved] = projects.splice(srcIdx, 1);
+        moved.state = 'active';
+        const tgtIdx = projects.findIndex(p => p.id === lane.dataset.laneId);
+        projects.splice(tgtIdx, 0, moved);
+        saveProjects(projects);
+        render();
+      });
+    });
+
+    // 2. Intra-lane modular block dragging (reordering cards vertically inside a project!)
+    document.querySelectorAll('[data-blk]').forEach(blkEl => {
+      blkEl.addEventListener('dragstart', e => {
+        if (e.target.closest('[contenteditable="true"], input, button')) {
+          e.preventDefault();
+          return;
+        }
+        e.stopPropagation();
+        const [projectId, idxStr] = blkEl.dataset.blk.split('|');
+        draggedLaneId = null;
+        draggedBlock = { projectId, index: Number(idxStr) };
+        blkEl.classList.add('block-dragging');
+        e.dataTransfer.setData('text/plain', blkEl.dataset.blk);
+      });
+      blkEl.addEventListener('dragend', () => {
+        draggedBlock = null;
+        blkEl.classList.remove('block-dragging');
+        document.querySelectorAll('.block-drop-target').forEach(x => x.classList.remove('block-drop-target'));
+      });
+      blkEl.addEventListener('dragover', e => {
+        if (!draggedBlock) return;
+        const [pid, idxStr] = blkEl.dataset.blk.split('|');
+        if (pid !== draggedBlock.projectId || Number(idxStr) === draggedBlock.index) return;
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('.block-drop-target').forEach(x => x.classList.remove('block-drop-target'));
+        blkEl.classList.add('block-drop-target');
+      });
+      blkEl.addEventListener('dragleave', () => blkEl.classList.remove('block-drop-target'));
+      blkEl.addEventListener('drop', e => {
+        if (!draggedBlock) return;
+        const [pid, idxStr] = blkEl.dataset.blk.split('|');
+        const tgtIdx = Number(idxStr);
+        if (pid !== draggedBlock.projectId || tgtIdx === draggedBlock.index) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const p = projects.find(x => x.id === pid);
+        if (p && p.pinBlocks) {
+          const [moved] = p.pinBlocks.splice(draggedBlock.index, 1);
+          p.pinBlocks.splice(tgtIdx, 0, moved);
+          saveProjects(projects);
+          render();
+        }
+      });
+    });
+
+    // Inline editing for status & note blocks
+    document.querySelectorAll('[data-edit-status]').forEach(el => {
+      el.addEventListener('blur', () => {
+        const p = projects.find(x => x.id === el.dataset.editStatus);
+        const text = el.textContent.trim();
+        if (p && text && text !== p.status) {
+          p.status = text;
+          p.updatedLabel = 'Just now';
+          p.daysSinceUpdate = 0;
+          saveProjects(projects);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-edit-note]').forEach(el => {
+      el.addEventListener('blur', () => {
+        const [pid, idxStr] = el.dataset.editNote.split('|');
+        const p = projects.find(x => x.id === pid);
+        const blk = p?.pinBlocks?.[Number(idxStr)];
+        if (blk) {
+          blk.text = el.textContent.trim();
+          saveProjects(projects);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-todo-form]').forEach(form => {
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = form.querySelector('input');
+        const val = inp.value.trim();
+        if (!val) return;
+        const p = projects.find(x => x.id === form.dataset.todoForm);
+        if (p) {
+          p.todos = p.todos || [];
+          p.todos.push({ id: uid('t'), text: val, done: false });
+          saveProjects(projects);
+          render();
+        }
+      });
+    });
+  }
+
+  // Parked rail drop target
+  parkedRailEl.addEventListener('dragover', e => {
+    if (!draggedLaneId) return;
+    e.preventDefault();
+    parkedRailEl.classList.add('drag-over');
+  });
+  parkedRailEl.addEventListener('dragleave', e => {
+    if (!parkedRailEl.contains(e.relatedTarget)) parkedRailEl.classList.remove('drag-over');
+  });
+  parkedRailEl.addEventListener('drop', e => {
+    if (!draggedLaneId) return;
+    e.preventDefault();
+    parkedRailEl.classList.remove('drag-over');
+    const p = projects.find(x => x.id === draggedLaneId);
+    if (p && p.state === 'active') {
+      p.state = 'parked';
+      p.parkedReason = p.parkedReason || p.status;
+      saveProjects(projects);
+      render();
+    }
+  });
+
+  // Delegated clicks
+  document.addEventListener('click', e => {
+    const lens = e.target.closest('[data-lens]');
+    if (lens) {
+      activeLens = lens.dataset.lens;
+      document.querySelectorAll('[data-lens]').forEach(b => b.classList.toggle('active', b === lens));
+      render();
+      return;
+    }
+
+    const park = e.target.closest('[data-park]');
+    if (park) {
+      const p = projects.find(x => x.id === park.dataset.park);
+      if (p) { p.state = 'parked'; p.parkedReason = p.parkedReason || p.status; saveProjects(projects); render(); }
+      return;
+    }
+
+    const unpark = e.target.closest('[data-unpark]');
+    if (unpark) {
+      const p = projects.find(x => x.id === unpark.dataset.unpark);
+      if (p) { p.state = 'active'; saveProjects(projects); render(); }
+      return;
+    }
+
+    const todo = e.target.closest('[data-todo]');
+    if (todo) {
+      const [pid, tid] = todo.dataset.todo.split('|');
+      const p = projects.find(x => x.id === pid);
+      const t = p?.todos?.find(x => x.id === tid);
+      if (t) { t.done = !t.done; saveProjects(projects); render(); }
+      return;
+    }
+
+    const swatch = e.target.closest('[data-set-accent]');
+    if (swatch) {
+      const [pid, color] = swatch.dataset.setAccent.split('|');
+      const p = projects.find(x => x.id === pid);
+      if (p) { p.accent = color; saveProjects(projects); render(); }
+      return;
+    }
+
+    const addBlk = e.target.closest('[data-add-blk]');
+    if (addBlk) {
+      const [pid, type] = addBlk.dataset.addBlk.split('|');
+      const p = projects.find(x => x.id === pid);
+      if (p) {
+        ensureBlocks(p);
+        p.pinBlocks.push({ id: uid('blk'), type, text: type === 'note' ? 'New studio pin note — click to edit...' : undefined });
+        saveProjects(projects);
+        render();
+      }
+      return;
+    }
+
+    const llm = e.target.closest('[data-llm]');
+    if (llm) {
+      const p = projects.find(x => x.id === llm.dataset.llm);
+      if (p && p.github) {
+        p.status = p.github.llmDraft;
+        p.updatedLabel = 'LLM synced';
+        saveProjects(projects);
+        render();
+      }
+      return;
+    }
+
+    const zoom = e.target.closest('[data-zoom]');
+    if (zoom) {
+      document.getElementById('lightboxImg').src = zoom.dataset.zoom;
+      document.getElementById('lightbox').classList.add('open');
+    }
+  });
+
+  document.getElementById('densityRange').addEventListener('input', e => {
+    document.documentElement.style.setProperty('--col-min', `${e.target.value}px`);
+  });
+
+  document.getElementById('btnTheme').addEventListener('click', e => {
+    const html = document.documentElement;
+    const next = html.dataset.theme === 'dark' ? 'light' : 'dark';
+    html.dataset.theme = next;
+    e.currentTarget.textContent = next === 'dark' ? '☀️ Cork / Paper' : '🌙 Dark Slate';
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    projects = resetProjects();
+    render();
+  });
+
+  document.getElementById('lightbox').addEventListener('click', e => e.currentTarget.classList.remove('open'));
+
+  render();
+</script>
+</body>
+</html>
