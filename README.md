@@ -2,6 +2,8 @@
 
 Zero-build HTML/CSS/ES-module exploration prototypes for a **column-per-project** personal overview dashboard (non-Kanban), targeting a **27" widescreen monitor** and scaling fluidly down to phones on the go.
 
+> **Start here for future development:** Read **[DESIGN.md](./DESIGN.md)** for the complete specification of all settled UI/UX design decisions and open backend/integration questions.
+
 ## Round 10 — Converged Prototype Z (`26-converged-v2.html`)
 
 - **[Prototype Z — Converged v2 (`26-converged-v2.html`)](./26-converged-v2.html)**
