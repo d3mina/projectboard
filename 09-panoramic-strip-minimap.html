@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype I · Panoramic Strip + Sticky Minimap &amp; Gutters — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<style>
+  :root {
+    --sticky-top: 81px; /* Topbar (43px) + Sticky Minimap Bar (38px) */
+  }
+
+  /* Sticky Sublime-inspired Horizontal Minimap Bar:
+     solves "horizontal scrollbar is hidden at bottom of tall page" & preserves 100% bird's-eye overview! */
+  .minimap-bar {
+    position: sticky;
+    top: 43px;
+    z-index: 28;
+    height: 38px;
+    background: #20242A;
+    border-bottom: 1px solid #2F363F;
+    padding: 5px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .minimap-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--st-selection-border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .minimap-track {
+    position: relative;
+    flex: 1;
+    height: 26px;
+    background: var(--st-recessed);
+    border: 1px solid #323942;
+    border-radius: 5px;
+    display: flex;
+    overflow: hidden;
+    user-select: none;
+    touch-action: none;
+    cursor: pointer;
+  }
+  .mm-seg {
+    --accent: #99C794;
+    height: 100%;
+    border-right: 1px solid #2A3038;
+    border-top: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 7px;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--st-muted);
+    overflow: hidden;
+  }
+  .mm-seg:last-of-type { border-right: none; }
+  .mm-seg:hover { background: rgba(255, 255, 255, 0.04); color: var(--st-heading); }
+  .mm-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .mm-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Sliding orange viewport window lens over the minimap */
+  .mm-lens {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    border: 1.5px solid var(--st-caret);
+    border-radius: 4px;
+    background: rgba(249, 174, 88, 0.11);
+    pointer-events: none;
+  }
+
+  .shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100dvh - 81px);
+  }
+
+  .pano-scroller {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 16px 16px 76px;
+    cursor: default;
+  }
+  .pano-scroller.is-panning { cursor: grabbing; user-select: none; }
+
+  .pano-row {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    min-width: 100%;
+  }
+
+  .pcol {
+    flex: 0 0 auto;
+    width: var(--col-w, 330px);
+    min-width: 190px;
+    max-width: 780px;
+  }
+
+  .col-gutter {
+    flex: 0 0 14px;
+    width: 14px;
+    align-self: stretch;
+    cursor: col-resize;
+    position: relative;
+    user-select: none;
+    touch-action: none;
+  }
+  .col-gutter::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: transparent;
+  }
+  .col-gutter:hover::before,
+  .col-gutter.is-resizing::before {
+    background: var(--st-caret);
+  }
+
+  @media (max-width: 640px) {
+    .quiet-hint, .minimap-label { display: none; }
+    .minimap-bar { padding: 5px 10px; }
+    .pano-scroller { padding: 12px 10px 64px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="07-resizable-gutters.html">G · Resizable Gutters</a>
+        <a href="08-elastic-squeeze.html">H · Elastic Squeeze</a>
+        <a href="09-panoramic-strip-minimap.html" class="active">I · Panoramic + Minimap</a>
+      </nav>
+      <span class="quiet-hint">Comfortable column widths + Sticky Minimap lens · Drag minimap, gutters, or empty background</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn" id="btnOpen7" type="button">Open 7 Projects</button>
+      <button class="st-btn" id="btnOpenAll" type="button">Open All (9)</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="minimap-bar">
+    <span class="minimap-label">Row Map</span>
+    <div class="minimap-track" id="minimapTrack" title="Click or drag anywhere on the minimap to pan horizontally across columns">
+      <div id="minimapSegs" style="display:flex;width:100%;height:100%;"></div>
+      <div class="mm-lens" id="minimapLens"></div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <main class="pano-scroller" id="scroller">
+      <section class="pano-row" id="panoRow" aria-label="Panoramic single-row columns"></section>
+    </main>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV3Projects, saveV3Projects, resetV3Projects,
+    renderProjectColumnInner, renderShelfHtml, escapeHtml
+  } from './v3-shared.js';
+  import { attachCommonV3Handlers } from './v3-interactions.js';
+
+  const state = {
+    projects: loadV3Projects(),
+    shelfWide: false,
+    editingKey: null
+  };
+
+  const rowEl = document.getElementById('panoRow');
+  const scrollerEl = document.getElementById('scroller');
+  const shelfEl = document.getElementById('shelf');
+  const trackEl = document.getElementById('minimapTrack');
+  const segsEl = document.getElementById('minimapSegs');
+  const lensEl = document.getElementById('minimapLens');
+  const lightboxEl = document.getElementById('lightbox');
+  const lightboxImgEl = document.getElementById('lightboxImg');
+
+  const common = attachCommonV3Handlers({
+    getState: () => state,
+    onRender: render,
+    shelfEl,
+    lightboxEl,
+    lightboxImgEl
+  });
+
+  function syncMinimapLens() {
+    const total = Math.max(1, scrollerEl.scrollWidth);
+    const view = scrollerEl.clientWidth;
+    const leftPct = (scrollerEl.scrollLeft / total) * 100;
+    const widthPct = Math.min(100, (view / total) * 100);
+    lensEl.style.left = `${leftPct.toFixed(2)}%`;
+    lensEl.style.width = `${widthPct.toFixed(2)}%`;
+  }
+
+  function renderMinimap() {
+    const openCols = state.projects.filter(p => !p.shelved);
+    const totalW = openCols.reduce((s, p) => s + (Number(p.widthPx) || 330) + 14, 0) || 1;
+    segsEl.innerHTML = openCols.map((p, i) => {
+      const w = (Number(p.widthPx) || 330) + 14;
+      const pct = (w / totalW) * 100;
+      return `
+        <div class="mm-seg" style="--accent:${p.accent}; width:${pct.toFixed(3)}%;" data-mm-col="${p.id}" title="${i + 1}. ${escapeHtml(p.name)}">
+          <i class="mm-dot"></i>
+          <span class="mm-name">${escapeHtml(p.name.split('·')[0].trim())}</span>
+        </div>
+      `;
+    }).join('');
+    requestAnimationFrame(syncMinimapLens);
+  }
+
+  function render(opts = {}) {
+    const openCols = state.projects.filter(p => !p.shelved);
+    const shelvedCols = state.projects.filter(p => p.shelved);
+
+    rowEl.innerHTML = openCols.map((p, idx) => {
+      const w = Math.max(190, Math.min(780, Number(p.widthPx) || 330));
+      return `
+        <article class="pcol" id="col-${p.id}" data-col-id="${p.id}" style="--accent:${p.accent}; --col-w:${w}px;">
+          ${renderProjectColumnInner(p, {
+            editingKey: state.editingKey,
+            index: idx,
+            totalOpen: openCols.length
+          })}
+        </article>
+        <div class="col-gutter" data-gutter="${p.id}" title="Drag to resize ${escapeHtml(p.name)} · Double-click to reset"></div>
+      `;
+    }).join('');
+
+    shelfEl.classList.toggle('is-wide', state.shelfWide);
+    shelfEl.innerHTML = renderShelfHtml(shelvedCols, state.shelfWide);
+
+    common.bindDynamicDom(rowEl);
+    bindGutters();
+    renderMinimap();
+
+    if (opts.newlyOpenedId) {
+      const el = document.getElementById(`col-${opts.newlyOpenedId}`);
+      el?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+  }
+
+  function bindGutters() {
+    rowEl.querySelectorAll('[data-gutter]').forEach(gutter => {
+      const pid = gutter.dataset.gutter;
+      const colEl = document.getElementById(`col-${pid}`);
+      let active = false;
+      let startX = 0;
+      let startW = 330;
+
+      const onMove = e => {
+        if (!active) return;
+        const nextW = Math.max(190, Math.min(780, Math.round(startW + (e.clientX - startX))));
+        colEl.style.setProperty('--col-w', `${nextW}px`);
+        const p = state.projects.find(x => x.id === pid);
+        if (p) p.widthPx = nextW;
+        renderMinimap();
+      };
+
+      const finish = () => {
+        if (!active) return;
+        active = false;
+        gutter.classList.remove('is-resizing');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', finish);
+        window.removeEventListener('pointercancel', finish);
+        saveV3Projects(state.projects);
+      };
+
+      gutter.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        active = true;
+        startX = e.clientX;
+        startW = colEl.getBoundingClientRect().width;
+        gutter.classList.add('is-resizing');
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', finish);
+        window.addEventListener('pointercancel', finish);
+      });
+
+      gutter.addEventListener('dblclick', () => {
+        const p = state.projects.find(x => x.id === pid);
+        if (p) { p.widthPx = 330; saveV3Projects(state.projects); render(); }
+      });
+    });
+  }
+
+  // Minimap click & drag scrubbing
+  let scrubbingMap = false;
+  function scrubToClientX(clientX) {
+    const rect = trackEl.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    const targetCenter = ratio * scrollerEl.scrollWidth;
+    scrollerEl.scrollLeft = targetCenter - scrollerEl.clientWidth / 2;
+    syncMinimapLens();
+  }
+
+  trackEl.addEventListener('pointerdown', e => {
+    scrubbingMap = true;
+    trackEl.setPointerCapture(e.pointerId);
+    scrubToClientX(e.clientX);
+  });
+  trackEl.addEventListener('pointermove', e => {
+    if (scrubbingMap) scrubToClientX(e.clientX);
+  });
+  trackEl.addEventListener('pointerup', () => { scrubbingMap = false; });
+  trackEl.addEventListener('pointercancel', () => { scrubbingMap = false; });
+
+  scrollerEl.addEventListener('scroll', syncMinimapLens, { passive: true });
+  window.addEventListener('resize', syncMinimapLens);
+
+  // Drag empty canvas background below shorter columns to pan horizontally
+  let bgPanning = false;
+  let panStartX = 0;
+  let panStartScroll = 0;
+  scrollerEl.addEventListener('pointerdown', e => {
+    if (e.target.closest('.pcol, .col-gutter, button, input, textarea')) return;
+    bgPanning = true;
+    panStartX = e.clientX;
+    panStartScroll = scrollerEl.scrollLeft;
+    scrollerEl.classList.add('is-panning');
+    scrollerEl.setPointerCapture(e.pointerId);
+  });
+  scrollerEl.addEventListener('pointermove', e => {
+    if (!bgPanning) return;
+    scrollerEl.scrollLeft = panStartScroll - (e.clientX - panStartX);
+  });
+  const stopBgPan = () => {
+    bgPanning = false;
+    scrollerEl.classList.remove('is-panning');
+  };
+  scrollerEl.addEventListener('pointerup', stopBgPan);
+  scrollerEl.addEventListener('pointercancel', stopBgPan);
+
+  document.getElementById('btnOpen7').addEventListener('click', () => {
+    state.projects.forEach((p, idx) => { p.shelved = idx >= 7; });
+    saveV3Projects(state.projects);
+    render();
+  });
+
+  document.getElementById('btnOpenAll').addEventListener('click', () => {
+    state.projects.forEach(p => { p.shelved = false; });
+    saveV3Projects(state.projects);
+    render();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.projects = resetV3Projects();
+    state.editingKey = null;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

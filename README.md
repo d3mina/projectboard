@@ -2,18 +2,19 @@
 
 Zero-build HTML/CSS/ES-module exploration prototypes for a **column-per-project** personal overview dashboard (non-Kanban), targeting a **27" widescreen monitor** and scaling fluidly down to tablets and phones.
 
-## Round 2 — Simplified `urza/editor` Mariana Prototypes (Natural Scroll + `.md/.txt/.html` Cards)
+## Round 3 — Single-Row Side-by-Side Columns, Picture Header + Thin Border, Direct-Open Shelf
 
-- **[Exploration Hub (`index.html`)](./index.html)**
-- **[Prototype D — Clean Card Lanes + Side Drawer (`04-card-lanes-drawer.html`)](./04-card-lanes-drawer.html)**
-  - Natural full-page scroll, Sublime Text 4 Mariana color theme, discrete draggable `.md` / `.txt` / `.html` cards, inline raw source editor, and sticky right-edge **Drawer**.
-- **[Prototype E — Seamless Doc Sheet + Buffer Shelf (`05-seamless-doc-shelf.html`)](./05-seamless-doc-shelf.html)**
-  - Continuous Mariana document sheet per column where `---` sections drag up/down, 1-click **📄 1-File** unified document editor, Seamless ↔ Spaced toggle, and `urza/editor`-style **Shelf** sidebar.
-- **[Prototype F — Desk Working Sets + Stash (`06-desk-presets-stash.html`)](./06-desk-presets-stash.html)**
-  - Folder-of-snippets model (`01.html`, `02.md`), saved 1-click **Desk Views** (*Current Focus*, *Code Only*, *House & Hardware*), per-column `1× / 2×` width toggle, and sticky right-edge **Stash**.
+All Round-3 prototypes lock in:
+- **Shelf / Shelve / Open** terminology
+- Narrow vertical-spine **Shelf** on the right edge where **clicking a spine opens that project directly** (only the top `⇤ / ⇥` icon widens/narrows the Shelf)
+- **Picture header + thin colored border** (from Prototype A) combined with `urza/editor` **Mariana** colors
+- Natural full-page vertical scroll + draggable `.md` / `.txt` / `.html` snippet cards
 
-## Round 1 Archive
+### Prototypes
+- **[Prototype G — Single-Row + Resizable Column Gutters (`07-resizable-gutters.html`)](./07-resizable-gutters.html)**
+- **[Prototype H — Single-Row Elastic Auto-Squeeze & Proportional Gutters (`08-elastic-squeeze.html`)](./08-elastic-squeeze.html)**
+- **[Prototype I — Panoramic Single-Row Strip + Sticky Row Minimap (`09-panoramic-strip-minimap.html`)](./09-panoramic-strip-minimap.html)**
 
-- **[Prototype A — Stage & Bottom Shelf (`01-stage-and-shelf.html`)](./01-stage-and-shelf.html)**
-- **[Prototype B — Asymmetric Spotlight & Spines (`02-spotlight-cabinet.html`)](./02-spotlight-cabinet.html)**
-- **[Prototype C — Studio Pinboard Lanes (`03-studio-pinboard.html`)](./03-studio-pinboard.html)**
+## Earlier Rounds
+- Round 2: [D (`04-card-lanes-drawer.html`)](./04-card-lanes-drawer.html) · [E (`05-seamless-doc-shelf.html`)](./05-seamless-doc-shelf.html) · [F (`06-desk-presets-stash.html`)](./06-desk-presets-stash.html)
+- Round 1: [A (`01-stage-and-shelf.html`)](./01-stage-and-shelf.html) · [B (`02-spotlight-cabinet.html`)](./02-spotlight-cabinet.html) · [C (`03-studio-pinboard.html`)](./03-studio-pinboard.html)

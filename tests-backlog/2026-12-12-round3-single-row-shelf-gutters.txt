@@ -1,0 +1,8 @@
+Change: Add Round 3 single-row side-by-side prototypes (G: Resizable Gutters, H: Elastic Auto-Squeeze, I: Panoramic Strip + Minimap) with Prototype A picture header + thin colored Mariana border and narrow Shelf direct-open behavior.
+Preconditions: Open index.html with clean seed state (or click Reset).
+User Flow:
+1. Open Prototype G (07-resizable-gutters.html). Click a shelved project spine in the narrow right-edge Shelf and confirm the project immediately opens onto the single-row board while the Shelf remains narrow. Click the top Shelf toggle icon (⇤) to widen the Shelf, and click (⇥) to narrow it back. Drag a vertical gutter between columns to resize an individual column width, and click "Fit to Screen" / "Equalize (330px)".
+2. Open Prototype H (08-elastic-squeeze.html). Click "Open All (9)" and confirm all 9 columns stay side-by-side in one single row on desktop, compacting headers/cards via container queries. Drag a proportional gutter between two columns and click "⤢" to boost a column's flex ratio.
+3. Open Prototype I (09-panoramic-strip-minimap.html). Click "Open All (9)", click or drag across the sticky Row Map minimap bar to pan horizontally across the single row, and shelve a project via "Shelve →".
+4. Resize viewport across 2560x1440 (27" QHD), 1920x1080, and 390x844 (phone).
+Expected Result: Zero console/page/HTTP errors; zero root horizontal overflow on desktop or 390px phone; all open projects stay in one horizontal row without wrapping to a second row; clicking narrow Shelf spines directly opens projects while only the top Shelf button changes Shelf width.

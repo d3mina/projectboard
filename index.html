@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProjectBoard — Mariana Snippet-Card Prototypes</title>
+<title>ProjectBoard — Round 3 Single-Row &amp; Shelf Prototypes</title>
 <link rel="stylesheet" href="v2-mariana.css">
 <style>
   .wrap {
@@ -29,7 +29,7 @@
   }
   .lede {
     margin: 0 0 32px;
-    max-width: 72ch;
+    max-width: 74ch;
     font-size: 15px;
     color: var(--st-muted);
     line-height: 1.6;
@@ -43,16 +43,15 @@
   .p-card {
     background: var(--st-background);
     border: 1px solid #3E4854;
-    border-radius: 7px;
+    border-radius: 9px;
     overflow: hidden;
     text-decoration: none;
     color: inherit;
     display: flex;
     flex-direction: column;
   }
-  .p-card:hover {
-    border-color: var(--st-caret);
-  }
+  .p-card:hover { border-color: var(--st-caret); }
+
   .preview {
     height: 176px;
     background: var(--st-recessed);
@@ -74,16 +73,8 @@
     font-size: 11px;
     color: var(--st-selection-border);
   }
-  .p-card h2 {
-    margin: 0;
-    font-size: 17px;
-    color: var(--st-heading);
-  }
-  .p-card p {
-    margin: 0;
-    font-size: 13.5px;
-    color: var(--st-muted);
-  }
+  .p-card h2 { margin: 0; font-size: 17px; color: var(--st-heading); }
+  .p-card p { margin: 0; font-size: 13.5px; color: var(--st-muted); }
   .p-list {
     margin: 4px 0 0;
     padding-left: 17px;
@@ -102,232 +93,160 @@
   }
 
   .sec-head {
-    margin: 46px 0 14px;
+    margin: 44px 0 14px;
     padding-top: 20px;
     border-top: 1px solid #323942;
-    font-size: 18px;
+    font-size: 17px;
     color: var(--st-heading);
   }
-
-  .tbl-wrap {
-    overflow-x: auto;
-    background: var(--st-background);
-    border: 1px solid #3E4854;
-    border-radius: 7px;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 620px;
-    font-size: 13.3px;
-  }
-  th, td {
-    text-align: left;
-    padding: 10px 14px;
-    border-bottom: 1px solid #3A434E;
-    vertical-align: top;
-  }
-  tr:last-child td { border-bottom: none; }
-  th {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    color: var(--st-muted);
-    background: var(--st-ui-bg);
-  }
-
-  .r1-links {
+  .archive-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 9px;
   }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">Round 2 · urza/editor Mariana Theme · Natural Scroll + Snippet Cards</div>
-    <h1>ProjectBoard — Simplified Card-Column Prototypes</h1>
+    <div class="eyebrow">Round 3 · Single-Row Side-by-Side · Picture Header + Thin Border · Direct-Open Shelf</div>
+    <h1>ProjectBoard — Single-Row Width &amp; Gutter Prototypes</h1>
     <p class="lede">
-      Three focused prototypes built around natural full-page vertical scrolling, Sublime Text 4 <strong>Mariana</strong> colors from <code>urza/editor</code>, draggable <code>.md</code> / <code>.txt</code> / <code>.html</code> snippet cards inside each project column, and a sticky right-edge side cabinet for temporarily clearing columns off your current desk.
+      All three Round-3 prototypes share your locked-in foundations: <strong>Shelf / Shelve / Open</strong> terminology, clicking any spine in the narrow right-edge <strong>Shelf</strong> opens that project directly (only the top <code>⇤/⇥</code> icon widens/narrows the Shelf), Prototype A’s <strong>picture header + thin colored border</strong> paired with <code>urza/editor</code> Mariana colors, natural vertical page scroll, and draggable <code>.md</code> / <code>.txt</code> / <code>.html</code> cards — exploring three ways to keep <strong>all open projects side-by-side in one single row</strong>.
     </p>
 
     <div class="grid">
-      <!-- PROTOTYPE D -->
-      <a class="p-card" href="04-card-lanes-drawer.html">
+      <!-- PROTOTYPE G -->
+      <a class="p-card" href="07-resizable-gutters.html">
         <div class="preview">
           <svg viewBox="0 0 420 176" xmlns="http://www.w3.org/2000/svg">
             <rect width="420" height="176" fill="#22262A"/>
-            <!-- 3 columns of discrete Mariana cards -->
-            <g transform="translate(14, 14)">
-              <rect x="0" y="0" width="110" height="148" rx="5" fill="#2E3238" stroke="#3B444E"/>
-              <rect x="0" y="0" width="110" height="3" fill="#99C794"/>
-              <rect x="8" y="24" width="94" height="38" rx="4" fill="#303841" stroke="#46515E"/>
-              <rect x="8" y="68" width="94" height="42" rx="4" fill="#303841" stroke="#46515E"/>
-              <rect x="8" y="116" width="94" height="24" rx="4" fill="#303841" stroke="#46515E"/>
+            <!-- Single-row columns with orange vertical drag gutters -->
+            <g transform="translate(12, 14)">
+              <rect x="0" y="0" width="94" height="146" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
+              <rect x="1" y="1" width="92" height="34" rx="5" fill="#99C794" fill-opacity="0.28"/>
+              <rect x="7" y="43" width="80" height="44" rx="4" fill="#303841"/>
+              <rect x="7" y="93" width="80" height="44" rx="4" fill="#303841"/>
 
-              <rect x="120" y="0" width="110" height="132" rx="5" fill="#2E3238" stroke="#3B444E"/>
-              <rect x="120" y="0" width="110" height="3" fill="#C695C6"/>
-              <rect x="128" y="24" width="94" height="38" rx="4" fill="#303841" stroke="#46515E"/>
-              <rect x="128" y="68" width="94" height="54" rx="4" fill="#303841" stroke="#46515E"/>
+              <!-- Active orange resize gutter -->
+              <line x1="101" y1="8" x2="101" y2="140" stroke="#F9AE58" stroke-width="2.5"/>
 
-              <rect x="240" y="0" width="110" height="154" rx="5" fill="#2E3238" stroke="#3B444E"/>
-              <rect x="240" y="0" width="110" height="3" fill="#F9AE58"/>
-              <rect x="248" y="24" width="94" height="34" rx="4" fill="#303841" stroke="#46515E"/>
-              <rect x="248" y="64" width="94" height="44" rx="4" fill="#303841" stroke="#46515E"/>
-              <rect x="248" y="114" width="94" height="32" rx="4" fill="#303841" stroke="#46515E"/>
+              <rect x="108" y="0" width="138" height="146" rx="6" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.7"/>
+              <rect x="109" y="1" width="136" height="34" rx="5" fill="#F9AE58" fill-opacity="0.28"/>
+              <rect x="115" y="43" width="124" height="44" rx="4" fill="#303841"/>
+              <rect x="115" y="93" width="124" height="44" rx="4" fill="#303841"/>
+
+              <line x1="253" y1="8" x2="253" y2="140" stroke="#46515E" stroke-width="2"/>
+
+              <rect x="260" y="0" width="96" height="146" rx="6" fill="#2E3238" stroke="#5FB4B4" stroke-opacity="0.7"/>
+              <rect x="261" y="1" width="94" height="34" rx="5" fill="#5FB4B4" fill-opacity="0.28"/>
+              <rect x="267" y="43" width="82" height="44" rx="4" fill="#303841"/>
             </g>
-            <!-- Right sticky Drawer -->
-            <rect x="382" y="0" width="38" height="176" fill="#1C2024"/>
-            <line x1="382" y1="0" x2="382" y2="176" stroke="#323942"/>
-            <rect x="390" y="20" width="22" height="36" rx="3" fill="#2E3238" stroke="#6699CC"/>
-            <rect x="390" y="62" width="22" height="36" rx="3" fill="#2E3238" stroke="#F97B58"/>
-            <rect x="390" y="104" width="22" height="36" rx="3" fill="#2E3238" stroke="#FAC761"/>
+            <!-- Narrow Shelf -->
+            <rect x="380" y="0" width="40" height="176" fill="#1C2024"/>
+            <rect x="388" y="10" width="24" height="18" rx="3" fill="#2E3238" stroke="#46515E"/>
+            <rect x="388" y="38" width="24" height="42" rx="4" fill="#2E3238" stroke="#6699CC"/>
+            <rect x="388" y="88" width="24" height="42" rx="4" fill="#2E3238" stroke="#FAC761"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE D</span><span>Discrete Cards + Drawer</span></div>
-          <h2>Clean Card Lanes + Side Drawer</h2>
-          <p>Purest distillation of columns of draggable <code>.md</code> / <code>.txt</code> / <code>.html</code> cards with a sticky right-edge <strong>Drawer</strong>.</p>
+          <div class="p-meta"><span>PROTOTYPE G</span><span>Independent Gutter Resize</span></div>
+          <h2>Single-Row + Resizable Gutters</h2>
+          <p>Drag the vertical gutter beside any project column to set its exact pixel width (`185px`–`780px`), with horizontal overflow when wider than screen.</p>
           <ul class="p-list">
-            <li>Drag cards up/down or across project columns</li>
-            <li>Double-click any card to edit raw <code>.md</code> / <code>.txt</code> / <code>.html</code></li>
-            <li>Interactive Markdown <code>- [ ]</code> checkboxes mutate raw source</li>
-            <li>Sticky vertical-spine <strong>Drawer</strong> expands on click or drag</li>
+            <li>Live width readout (`330px`) + double-click gutter to reset</li>
+            <li><strong>Fit to Screen</strong> &amp; <strong>Equalize (330px)</strong> 1-click actions</li>
+            <li><strong>Open All (9)</strong> stress-test button to feel 9 columns in 1 row</li>
           </ul>
-          <span class="p-cta">Open Prototype D →</span>
+          <span class="p-cta">Open Prototype G →</span>
         </div>
       </a>
 
-      <!-- PROTOTYPE E -->
-      <a class="p-card" href="05-seamless-doc-shelf.html">
+      <!-- PROTOTYPE H -->
+      <a class="p-card" href="08-elastic-squeeze.html">
         <div class="preview">
           <svg viewBox="0 0 420 176" xmlns="http://www.w3.org/2000/svg">
             <rect width="420" height="176" fill="#22262A"/>
-            <!-- Seamless Mariana sheets with hairline dividers -->
-            <g transform="translate(14, 14)">
-              <rect x="0" y="0" width="102" height="146" rx="5" fill="#303841" stroke="#46515E"/>
-              <rect x="0" y="0" width="102" height="24" fill="#293038"/>
-              <rect x="0" y="0" width="3" height="24" fill="#99C794"/>
-              <line x1="0" y1="68" x2="102" y2="68" stroke="#3F4954"/>
-              <line x1="0" y1="112" x2="102" y2="112" stroke="#3F4954"/>
+            <!-- 7 elastic squeezed columns + 1 boosted wider column all fitting 100% width -->
+            <g transform="translate(10, 14)">
+              <rect x="0" y="0" width="42" height="146" rx="5" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
+              <rect x="1" y="1" width="40" height="24" rx="4" fill="#99C794" fill-opacity="0.3"/>
+              <rect x="48" y="0" width="42" height="146" rx="5" fill="#2E3238" stroke="#C695C6" stroke-opacity="0.7"/>
+              <rect x="49" y="1" width="40" height="24" rx="4" fill="#C695C6" fill-opacity="0.3"/>
+              <!-- Boosted 2.2x column in middle -->
+              <rect x="96" y="0" width="112" height="146" rx="6" fill="#2E3238" stroke="#F9AE58"/>
+              <rect x="97" y="1" width="110" height="34" rx="5" fill="#F9AE58" fill-opacity="0.32"/>
+              <rect x="103" y="42" width="98" height="44" rx="4" fill="#303841"/>
+              <rect x="103" y="92" width="98" height="44" rx="4" fill="#303841"/>
 
-              <rect x="112" y="0" width="102" height="134" rx="5" fill="#303841" stroke="#46515E"/>
-              <rect x="112" y="0" width="102" height="24" fill="#293038"/>
-              <rect x="112" y="0" width="3" height="24" fill="#C695C6"/>
-              <line x1="112" y1="68" x2="214" y2="68" stroke="#3F4954"/>
-              <line x1="112" y1="104" x2="214" y2="104" stroke="#3F4954"/>
-
-              <rect x="224" y="0" width="96" height="150" rx="5" fill="#282F37" stroke="#F9AE58"/>
-              <text x="234" y="42" fill="#A6ACB9" font-family="monospace" font-size="9">### Status</text>
-              <text x="234" y="62" fill="#F9AE58" font-family="monospace" font-size="9">---</text>
-              <text x="234" y="82" fill="#A6ACB9" font-family="monospace" font-size="9">- [ ] Todo</text>
+              <rect x="214" y="0" width="42" height="146" rx="5" fill="#2E3238" stroke="#5FB4B4" stroke-opacity="0.7"/>
+              <rect x="215" y="1" width="40" height="24" rx="4" fill="#5FB4B4" fill-opacity="0.3"/>
+              <rect x="262" y="0" width="42" height="146" rx="5" fill="#2E3238" stroke="#F97B58" stroke-opacity="0.7"/>
+              <rect x="263" y="1" width="40" height="24" rx="4" fill="#F97B58" fill-opacity="0.3"/>
+              <rect x="310" y="0" width="48" height="146" rx="5" fill="#2E3238" stroke="#6699CC" stroke-opacity="0.7"/>
+              <rect x="311" y="1" width="46" height="24" rx="4" fill="#6699CC" fill-opacity="0.3"/>
             </g>
-            <!-- urza/editor style Shelf list on right -->
-            <rect x="334" y="0" width="86" height="176" fill="#1C2024"/>
-            <line x1="334" y1="0" x2="334" y2="176" stroke="#323942"/>
-            <rect x="335" y="24" width="85" height="18" fill="#393F46"/>
-            <rect x="335" y="24" width="3" height="18" fill="#99C794"/>
-            <rect x="335" y="45" width="85" height="18" fill="#393F46"/>
-            <rect x="335" y="45" width="3" height="18" fill="#C695C6"/>
-            <rect x="342" y="82" width="60" height="8" rx="2" fill="#303841"/>
-            <rect x="342" y="98" width="54" height="8" rx="2" fill="#303841"/>
+            <rect x="380" y="0" width="40" height="176" fill="#1C2024"/>
+            <rect x="388" y="38" width="24" height="42" rx="4" fill="#2E3238" stroke="#FAC761"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE E</span><span>1-File Sheet + Shelf</span></div>
-          <h2>Seamless Doc Sheet + Buffer Shelf</h2>
-          <p>Bridges <em>“1 file per project”</em> and <em>“list of cards”</em>: one clean Mariana sheet where <code>---</code> sections drag up &amp; down.</p>
+          <div class="p-meta"><span>PROTOTYPE H</span><span>Auto-Squeeze + Ratio Gutters</span></div>
+          <h2>Single-Row Elastic Auto-Squeeze</h2>
+          <p>Automatically narrows columns to fit 100% of your 27&Prime; screen without horizontal scroll, using container queries to compact narrow cards.</p>
           <ul class="p-list">
-            <li>Zero box-in-box clutter: hairline sections with left-gutter drag</li>
-            <li><strong>📄 1-File button</strong> edits the whole column as one <code>---</code> document</li>
-            <li>Toggle live between <strong>Seamless Sheet</strong> and <strong>Spaced Cards</strong></li>
-            <li><code>urza/editor</code>-style <strong>Shelf</strong> sidebar toggles columns in 1 click</li>
+            <li>Auto-compacts headers &amp; padding when a column narrows below <code>255px</code></li>
+            <li>Proportional gutters trade width ratio between neighbors cleanly</li>
+            <li>Click <code>⤢</code> (or enable <strong>Hover-Expand</strong>) to widen any column in place</li>
           </ul>
-          <span class="p-cta">Open Prototype E →</span>
+          <span class="p-cta">Open Prototype H →</span>
         </div>
       </a>
 
-      <!-- PROTOTYPE F -->
-      <a class="p-card" href="06-desk-presets-stash.html">
+      <!-- PROTOTYPE I -->
+      <a class="p-card" href="09-panoramic-strip-minimap.html">
         <div class="preview">
           <svg viewBox="0 0 420 176" xmlns="http://www.w3.org/2000/svg">
             <rect width="420" height="176" fill="#22262A"/>
-            <!-- Preset tab bar -->
-            <rect x="0" y="0" width="368" height="22" fill="#252A30"/>
-            <rect x="10" y="4" width="58" height="14" rx="3" fill="#303841" stroke="#F9AE58"/>
-            <rect x="74" y="4" width="52" height="14" rx="3" fill="#22262A" stroke="#363D47"/>
-            <rect x="132" y="4" width="62" height="14" rx="3" fill="#22262A" stroke="#363D47"/>
-            <!-- 1x + 2x wide columns -->
-            <rect x="12" y="32" width="96" height="132" rx="5" fill="#2E3238" stroke="#3B444E"/>
-            <rect x="18" y="54" width="84" height="46" rx="4" fill="#303841"/>
-            <rect x="18" y="106" width="84" height="48" rx="4" fill="#303841"/>
+            <!-- Sticky Minimap Bar with orange viewport lens -->
+            <rect x="0" y="0" width="380" height="26" fill="#1C2024"/>
+            <rect x="12" y="5" width="356" height="16" rx="3" fill="#282E36"/>
+            <rect x="92" y="4" width="142" height="18" rx="3" fill="#F9AE58" fill-opacity="0.16" stroke="#F9AE58" stroke-width="1.5"/>
 
-            <rect x="116" y="32" width="240" height="132" rx="5" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.6"/>
-            <rect x="124" y="54" width="224" height="44" rx="4" fill="#303841"/>
-            <rect x="124" y="104" width="109" height="52" rx="4" fill="#303841"/>
-            <rect x="239" y="104" width="109" height="52" rx="4" fill="#303841"/>
-
-            <!-- Right Stash -->
-            <rect x="368" y="0" width="52" height="176" fill="#1C2024"/>
-            <line x1="368" y1="0" x2="368" y2="176" stroke="#323942"/>
-            <rect x="378" y="26" width="32" height="40" rx="3" fill="#2E3238" stroke="#6699CC"/>
-            <rect x="378" y="74" width="32" height="40" rx="3" fill="#2E3238" stroke="#99C794"/>
+            <!-- Comfortable wide columns below -->
+            <g transform="translate(12, 36)">
+              <rect x="0" y="0" width="112" height="128" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
+              <rect x="1" y="1" width="110" height="30" rx="5" fill="#99C794" fill-opacity="0.28"/>
+              <rect x="122" y="0" width="112" height="128" rx="6" fill="#2E3238" stroke="#C695C6" stroke-opacity="0.7"/>
+              <rect x="123" y="1" width="110" height="30" rx="5" fill="#C695C6" fill-opacity="0.28"/>
+              <rect x="244" y="0" width="112" height="128" rx="6" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.7"/>
+              <rect x="245" y="1" width="110" height="30" rx="5" fill="#F9AE58" fill-opacity="0.28"/>
+            </g>
+            <rect x="380" y="0" width="40" height="176" fill="#1C2024"/>
+            <rect x="388" y="38" width="24" height="42" rx="4" fill="#2E3238" stroke="#6699CC"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE F</span><span>Folder Cards + Desk Views</span></div>
-          <h2>Desk Working Sets + Folder Snippets</h2>
-          <p>Models each project as a folder of ordered files (<code>01.html</code>, <code>02.md</code>) with saved <strong>Desk Views</strong> &amp; a <strong>Stash</strong>.</p>
+          <div class="p-meta"><span>PROTOTYPE I</span><span>Panoramic + Row Minimap</span></div>
+          <h2>Panoramic Strip + Sticky Minimap</h2>
+          <p>Keeps columns generously wide even with 7–9 projects open, adding a Sublime-style sticky <strong>Row Map</strong> so horizontal panning is effortless.</p>
           <ul class="p-list">
-            <li>1-click <strong>Desk Working Sets</strong> (<em>Code Only</em>, <em>House</em>, <em>+ Save View</em>)</li>
-            <li>Per-column <code>1× / 2×</code> width toggle within natural page scroll</li>
-            <li>Auto-numbered file tabs (<code>01-where-i-left.md</code>, <code>02-next-up.md</code>)</li>
-            <li>Sticky right-edge <strong>Stash</strong> for off-desk projects</li>
+            <li>Click or scrub the sticky <strong>Row Map</strong> lens from any scroll depth</li>
+            <li>Individual resizable column gutters update minimap proportions live</li>
+            <li>Grab-and-drag empty background space to glide left/right</li>
           </ul>
-          <span class="p-cta">Open Prototype F →</span>
+          <span class="p-cta">Open Prototype I →</span>
         </div>
       </a>
     </div>
 
-    <h2 class="sec-head">Round 2 Comparison: Naming &amp; Storage Metaphors</h2>
-    <div class="tbl-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Question Explored</th>
-            <th>D · Card Lanes + Drawer</th>
-            <th>E · Doc Sheet + Shelf</th>
-            <th>F · Desk Views + Stash</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Off-Desk Term</strong> (instead of “Parked”)</td>
-            <td><strong>Drawer</strong> (<em>On Desk</em> ↔ <em>Drawer</em>) — neutral physical desk metaphor</td>
-            <td><strong>Shelf</strong> (<em>Shown</em> ↔ <em>On Shelf</em>) — 1-click sidebar buffer toggle</td>
-            <td><strong>Stash</strong> + <strong>Saved Desk Views</strong> — instant context-switching sets</td>
-          </tr>
-          <tr>
-            <td><strong>Card / File Feel</strong></td>
-            <td>Spaced Mariana cards with quiet <code>.md</code> / <code>.txt</code> / <code>.html</code> tags</td>
-            <td>Single seamless sheet split on <code>---</code> (with <strong>1-File</strong> raw editor)</td>
-            <td>Folder-of-files tabs (<code>/attic/01-snippet.html</code>, <code>02-next-up.md</code>)</td>
-          </tr>
-          <tr>
-            <td><strong>Column Widths</strong></td>
-            <td>Global density cycle (Compact / Standard / Wide)</td>
-            <td>Uniform clean sheets</td>
-            <td>Per-project <code>1×</code> / <code>2×</code> width toggle</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2 class="sec-head">Round 1 Archive (Earlier Visual Explorations)</h2>
-    <div class="r1-links">
-      <a class="st-btn" href="01-stage-and-shelf.html">A · Stage &amp; Bottom Shelf (100vh)</a>
-      <a class="st-btn" href="02-spotlight-cabinet.html">B · Asymmetric Spotlight &amp; Hill Curves</a>
-      <a class="st-btn" href="03-studio-pinboard.html">C · Studio Pinboard Lanes</a>
+    <h2 class="sec-head">Earlier Exploration Rounds</h2>
+    <div class="archive-links">
+      <a class="st-btn" href="04-card-lanes-drawer.html">Round 2 · D (Multi-Row Card Lanes)</a>
+      <a class="st-btn" href="05-seamless-doc-shelf.html">Round 2 · E (1-File Sheet)</a>
+      <a class="st-btn" href="06-desk-presets-stash.html">Round 2 · F (Desk Presets)</a>
+      <a class="st-btn" href="01-stage-and-shelf.html">Round 1 · A (100vh Stage &amp; Bottom Shelf)</a>
+      <a class="st-btn" href="02-spotlight-cabinet.html">Round 1 · B (Spotlight &amp; Hill Curves)</a>
+      <a class="st-btn" href="03-studio-pinboard.html">Round 1 · C (Studio Pinboard)</a>
     </div>
   </div>
 </body>

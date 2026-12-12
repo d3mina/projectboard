@@ -1,0 +1,430 @@
+/* Shared Round-3 column chrome:
+   - Prototype A full-bleed Picture Header + Thin Colored Border around each project column
+   - urza/editor Mariana palette (#22262A / #2E3238 / #303841)
+   - Prototype D sticky right-edge Shelf where narrow spines directly Open projects on click,
+     and ONLY the top Shelf icon toggles narrow <-> wide width. */
+
+/* Project Column Outer Frame: Thin colored Mariana border + picture header */
+.pcol {
+  --accent: #99C794;
+  background: var(--st-ui-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, #38404A);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease;
+}
+.pcol:hover {
+  border-color: color-mix(in srgb, var(--accent) 78%, #546170);
+}
+.pcol.col-dragging { opacity: 0.42; }
+.pcol.col-drop-before {
+  box-shadow: -3px 0 0 0 var(--st-caret);
+}
+
+/* Prototype A Picture Header */
+.col-cover {
+  height: 122px;
+  position: relative;
+  overflow: hidden;
+  background: var(--st-recessed);
+  cursor: grab;
+  flex-shrink: 0;
+}
+.col-cover:active { cursor: grabbing; }
+.col-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Scrim fades picture smoothly into the Mariana column surface */
+.col-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 26, 31, 0.34) 0%,
+    rgba(28, 33, 39, 0.56) 56%,
+    var(--st-ui-bg) 100%
+  );
+  pointer-events: none; /* Keep drag events reaching .col-cover */
+}
+
+.col-cover-top {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  right: 9px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.col-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(24, 28, 33, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--st-foreground);
+  min-width: 0;
+  overflow: hidden;
+}
+.col-meta-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.col-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.col-top-btns {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.col-hdr-btn {
+  background: rgba(24, 28, 33, 0.82);
+  color: var(--st-foreground);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.col-hdr-btn:hover {
+  background: var(--st-selected);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.col-cover-bottom {
+  position: absolute;
+  bottom: 7px;
+  left: 11px;
+  right: 11px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+.col-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #F2F5FA;
+  line-height: 1.22;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.col-age {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--st-muted);
+  background: rgba(24, 28, 33, 0.72);
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* Draggable Snippet Cards Stack inside Column */
+.col-cards {
+  padding: 8px 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.snip-card {
+  background: var(--st-background);
+  border: 1px solid #3B444E;
+  border-radius: 6px;
+  padding: 9px 11px;
+}
+.snip-card:hover { border-color: #505D6B; }
+.snip-card.card-dragging { opacity: 0.38; }
+.snip-card.card-drop-above { box-shadow: 0 -2px 0 0 var(--st-caret); }
+
+.card-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--st-selection-border);
+}
+.card-grip {
+  cursor: grab;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  user-select: none;
+}
+.fmt-tag {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--st-muted);
+}
+.card-tools {
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0.35;
+}
+.snip-card:hover .card-tools,
+.snip-card:focus-within .card-tools { opacity: 1; }
+
+.tool-ico {
+  background: transparent;
+  border: none;
+  color: var(--st-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.tool-ico:hover { background: var(--st-selected); color: var(--st-heading); }
+
+.add-card-row {
+  display: flex;
+  gap: 5px;
+  margin-top: 1px;
+}
+.add-card-btn {
+  flex: 1;
+  background: transparent;
+  border: 1px dashed #3D4652;
+  color: var(--st-selection-border);
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.add-card-btn:hover {
+  border-color: var(--st-selection-border);
+  color: var(--st-foreground);
+}
+
+/* RIGHT-EDGE STICKY SHELF
+   - Narrow mode (54px): clicking a project spine directly OPENS that project!
+   - Top icon button (.shelf-width-btn) is the ONLY trigger that widens/narrows the Shelf. */
+.shelf {
+  position: sticky;
+  top: var(--sticky-top, 43px);
+  height: calc(100dvh - var(--sticky-top, 43px));
+  width: 54px;
+  flex-shrink: 0;
+  background: var(--st-recessed);
+  border-left: 1px solid #2D333B;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.15s ease;
+  overflow: hidden;
+  z-index: 25;
+}
+.shelf.is-wide { width: 288px; }
+.shelf.drag-over {
+  box-shadow: inset 2px 0 0 0 var(--st-caret);
+  background: #23282E;
+}
+
+.shelf-top {
+  padding: 8px;
+  border-bottom: 1px solid #2D333B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.shelf.is-wide .shelf-top {
+  justify-content: space-between;
+  padding: 8px 11px;
+}
+.shelf-heading {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--st-muted);
+  white-space: nowrap;
+}
+.shelf.is-wide .shelf-heading { display: inline; }
+
+.shelf-width-btn {
+  width: 34px;
+  height: 28px;
+  background: var(--st-ui-bg);
+  border: 1px solid #3A424D;
+  color: var(--st-foreground);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.shelf-width-btn:hover {
+  background: var(--st-selected);
+  border-color: var(--st-caret);
+}
+
+/* Narrow Spines: each spine is a direct "Open Project" button */
+.shelf-spines {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+.shelf.is-wide .shelf-spines { display: none; }
+
+.shelf-empty-v {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--st-selection-border);
+  margin-top: 16px;
+}
+
+.spine-btn {
+  --accent: #6699CC;
+  width: 38px;
+  padding: 6px 4px 9px;
+  background: var(--st-ui-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, #363D47);
+  border-top: 3px solid var(--accent);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--st-foreground);
+}
+.spine-btn:hover {
+  background: var(--st-selected);
+  border-color: var(--accent);
+}
+.spine-thumb {
+  width: 26px;
+  height: 22px;
+  border-radius: 3px;
+  object-fit: cover;
+  display: block;
+}
+.spine-text {
+  writing-mode: vertical-rl;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--st-muted);
+  max-height: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spine-btn:hover .spine-text { color: var(--st-heading); }
+
+/* Wide Shelf Details List */
+.shelf-wide-list {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  flex-direction: column;
+  gap: 8px;
+}
+.shelf.is-wide .shelf-wide-list { display: flex; }
+
+.shelf-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--st-selection-border);
+  line-height: 1.45;
+  padding-bottom: 3px;
+}
+
+.shelf-card {
+  --accent: #6699CC;
+  background: var(--st-ui-bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, #363D47);
+  border-radius: 7px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: grab;
+}
+.shelf-card:hover { background: var(--st-selected); border-color: var(--accent); }
+.shelf-card-thumb {
+  width: 48px;
+  height: 40px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.shelf-card-body { flex: 1; min-width: 0; }
+.shelf-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.shelf-card-name {
+  font-size: 12.8px;
+  font-weight: 600;
+  color: var(--st-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf-card-note {
+  font-size: 11.5px;
+  color: var(--st-muted);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .card-tools { opacity: 1; }
+  /* Keep narrow 46px Shelf rail accessible on phone, or overlay when widened */
+  .shelf { width: 46px; }
+  .spine-btn { width: 32px; }
+  .shelf.is-wide {
+    position: fixed;
+    right: 0;
+    top: var(--sticky-top, 43px);
+    width: min(88vw, 290px);
+    box-shadow: -14px 0 36px rgba(0, 0, 0, 0.55);
+  }
+}

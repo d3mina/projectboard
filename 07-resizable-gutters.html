@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype G · Single-Row Resizable Gutters — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<style>
+  /* Outer shell: natural vertical page height (long columns grow down freely; whole page scrolls).
+     .row-scroller owns horizontal overflow only, keeping .shelf sticky on the right edge. */
+  .shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100dvh - 43px);
+  }
+
+  .row-scroller {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 16px 16px 72px;
+  }
+
+  /* Strict single horizontal row — never wraps to a second row */
+  .single-row {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    min-width: 100%;
+  }
+
+  .pcol {
+    flex: 0 0 auto;
+    width: var(--col-w, 330px);
+    min-width: 185px;
+    max-width: 780px;
+  }
+
+  /* Interactive Vertical Resize Gutter after each project column */
+  .col-gutter {
+    flex: 0 0 14px;
+    width: 14px;
+    align-self: stretch;
+    cursor: col-resize;
+    position: relative;
+    user-select: none;
+    touch-action: none;
+  }
+  .col-gutter::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: transparent;
+    transition: background 0.12s ease;
+  }
+  .col-gutter:hover::before,
+  .col-gutter.is-resizing::before {
+    background: var(--st-caret);
+  }
+
+  /* Live width pill shown on column header while dragging its gutter */
+  .width-readout {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--st-selection-border);
+    background: rgba(24, 28, 33, 0.78);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  @media (max-width: 640px) {
+    .quiet-hint { display: none; }
+    .row-scroller { padding: 12px 10px 64px; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="07-resizable-gutters.html" class="active">G · Resizable Gutters</a>
+        <a href="08-elastic-squeeze.html">H · Elastic Squeeze</a>
+        <a href="09-panoramic-strip-minimap.html">I · Panoramic + Minimap</a>
+      </nav>
+      <span class="quiet-hint">1 single row · Drag vertical gutters between columns to resize individually (double-click gutter to reset)</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn" id="btnFitScreen" type="button" title="Resize all open columns proportionally so they fit inside current screen width">Fit to Screen</button>
+      <button class="st-btn" id="btnEqualize" type="button" title="Set all open columns to uniform 330px width">Equalize (330px)</button>
+      <button class="st-btn" id="btnOpenAll" type="button" title="Open all 9 projects to test many columns in one row">Open All (9)</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <main class="row-scroller" id="rowScroller">
+      <section class="single-row" id="singleRow" aria-label="Single-row project columns"></section>
+    </main>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV3Projects, saveV3Projects, resetV3Projects,
+    renderProjectColumnInner, renderShelfHtml
+  } from './v3-shared.js';
+  import { attachCommonV3Handlers } from './v3-interactions.js';
+
+  const state = {
+    projects: loadV3Projects(),
+    shelfWide: false,
+    editingKey: null
+  };
+
+  const rowEl = document.getElementById('singleRow');
+  const scrollerEl = document.getElementById('rowScroller');
+  const shelfEl = document.getElementById('shelf');
+  const lightboxEl = document.getElementById('lightbox');
+  const lightboxImgEl = document.getElementById('lightboxImg');
+
+  const common = attachCommonV3Handlers({
+    getState: () => state,
+    onRender: render,
+    shelfEl,
+    lightboxEl,
+    lightboxImgEl
+  });
+
+  function render(opts = {}) {
+    const openCols = state.projects.filter(p => !p.shelved);
+    const shelvedCols = state.projects.filter(p => p.shelved);
+
+    rowEl.innerHTML = openCols.map((p, idx) => {
+      const w = Math.max(185, Math.min(780, Number(p.widthPx) || 330));
+      return `
+        <article class="pcol" id="col-${p.id}" data-col-id="${p.id}" style="--accent:${p.accent}; --col-w:${w}px;">
+          ${renderProjectColumnInner(p, {
+            editingKey: state.editingKey,
+            index: idx,
+            totalOpen: openCols.length,
+            extraHeaderBtnHtml: `<span class="width-readout" data-w-label="${p.id}">${Math.round(w)}px</span>`
+          })}
+        </article>
+        <div class="col-gutter" data-gutter-for="${p.id}" title="Drag to resize ${p.name} width · Double-click to reset to 330px"></div>
+      `;
+    }).join('');
+
+    shelfEl.classList.toggle('is-wide', state.shelfWide);
+    shelfEl.innerHTML = renderShelfHtml(shelvedCols, state.shelfWide);
+
+    common.bindDynamicDom(rowEl);
+    bindGutters();
+
+    if (opts.newlyOpenedId) {
+      const el = document.getElementById(`col-${opts.newlyOpenedId}`);
+      el?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+  }
+
+  function bindGutters() {
+    rowEl.querySelectorAll('[data-gutter-for]').forEach(gutter => {
+      const pid = gutter.dataset.gutterFor;
+      const colEl = document.getElementById(`col-${pid}`);
+      const labelEl = rowEl.querySelector(`[data-w-label="${pid}"]`);
+
+      let active = false;
+      let startX = 0;
+      let startW = 330;
+
+      const onMove = e => {
+        if (!active) return;
+        const nextW = Math.max(185, Math.min(780, Math.round(startW + (e.clientX - startX))));
+        colEl.style.setProperty('--col-w', `${nextW}px`);
+        if (labelEl) labelEl.textContent = `${nextW}px`;
+        const p = state.projects.find(x => x.id === pid);
+        if (p) p.widthPx = nextW;
+      };
+
+      const finish = () => {
+        if (!active) return;
+        active = false;
+        gutter.classList.remove('is-resizing');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', finish);
+        window.removeEventListener('pointercancel', finish);
+        saveV3Projects(state.projects);
+      };
+
+      gutter.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        active = true;
+        startX = e.clientX;
+        startW = colEl.getBoundingClientRect().width;
+        gutter.classList.add('is-resizing');
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', finish);
+        window.addEventListener('pointercancel', finish);
+      });
+
+      gutter.addEventListener('dblclick', () => {
+        const p = state.projects.find(x => x.id === pid);
+        if (p) {
+          p.widthPx = 330;
+          saveV3Projects(state.projects);
+          render();
+        }
+      });
+    });
+  }
+
+  document.getElementById('btnFitScreen').addEventListener('click', () => {
+    const openCols = state.projects.filter(p => !p.shelved);
+    if (!openCols.length) return;
+    const avail = scrollerEl.clientWidth - 32 - (openCols.length * 14);
+    const each = Math.max(185, Math.floor(avail / openCols.length));
+    openCols.forEach(p => { p.widthPx = each; });
+    saveV3Projects(state.projects);
+    render();
+  });
+
+  document.getElementById('btnEqualize').addEventListener('click', () => {
+    state.projects.forEach(p => { p.widthPx = 330; });
+    saveV3Projects(state.projects);
+    render();
+  });
+
+  document.getElementById('btnOpenAll').addEventListener('click', () => {
+    state.projects.forEach(p => { p.shelved = false; });
+    saveV3Projects(state.projects);
+    render();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.projects = resetV3Projects();
+    state.editingKey = null;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

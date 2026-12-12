@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype H · Single-Row Elastic Squeeze &amp; Proportional Gutters — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<style>
+  /* Single-row elastic layout: all open columns squeeze proportionally to fit 100% of screen width
+     down to --floor-w (default 175px), using CSS container queries to compact chrome when narrow. */
+  .shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100dvh - 43px);
+  }
+
+  .elastic-viewport {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 16px 14px 72px;
+  }
+
+  .elastic-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    width: 100%;
+    min-width: max-content; /* Falls back to horizontal scroll only once columns hit --floor-w */
+  }
+  /* Stretch row to 100% viewport width when total min-widths fit on screen */
+  .elastic-row.fits-screen {
+    min-width: 100%;
+  }
+
+  .pcol {
+    /* container-type lets each column adapt its own typography/padding to its squeezed width */
+    container-type: inline-size;
+    flex: var(--flex-w, 1) 1 0%;
+    min-width: var(--floor-w, 175px);
+    transition: flex-grow 0.18s ease, border-color 0.15s ease;
+  }
+
+  /* Optional hover-expand mode when many narrow columns are open */
+  .elastic-row.hover-accordion .pcol:hover {
+    flex-grow: calc(var(--flex-w, 1) * 1.85);
+  }
+
+  /* Proportional Gutter between elastic columns: trades flex weight between left & right neighbors
+     while keeping the entire row fitted inside the screen! */
+  .prop-gutter {
+    flex: 0 0 10px;
+    width: 10px;
+    align-self: stretch;
+    cursor: col-resize;
+    position: relative;
+    user-select: none;
+    touch-action: none;
+  }
+  .prop-gutter::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    bottom: 14px;
+    left: 4px;
+    width: 2px;
+    border-radius: 2px;
+    background: transparent;
+  }
+  .prop-gutter:hover::before,
+  .prop-gutter.active::before {
+    background: var(--st-caret);
+  }
+  .prop-gutter:last-child { display: none; }
+
+  /* Container-Query Auto-Compaction when a column squeezes narrow (< 255px) */
+  @container (max-width: 255px) {
+    .col-cover { height: 84px; }
+    .col-meta-pill { display: none; }
+    .col-title { font-size: 13.3px; }
+    .col-age { display: none; }
+    .col-cards { padding: 6px 7px 9px; gap: 6px; }
+    .snip-card { padding: 7px 8px; }
+    .md-p, .md-task label, .md-bullets { font-size: 12.2px; line-height: 1.42; }
+    .snip-txt { font-size: 11px; }
+    .add-card-btn { padding: 3px 4px; font-size: 10px; }
+  }
+
+  /* Phone (< 560px): snap comfortably one column at a time (~84vw) so text isn't tiny on mobile */
+  @media (max-width: 560px) {
+    .quiet-hint { display: none; }
+    .elastic-viewport { scroll-snap-type: x mandatory; padding: 10px 8px 60px; }
+    .pcol { min-width: 80vw; scroll-snap-align: start; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="07-resizable-gutters.html">G · Resizable Gutters</a>
+        <a href="08-elastic-squeeze.html" class="active">H · Elastic Squeeze</a>
+        <a href="09-panoramic-strip-minimap.html">I · Panoramic + Minimap</a>
+      </nav>
+      <span class="quiet-hint">All columns auto-squeeze to fit 1 screen · Drag gutters to trade ratio · Click ⤢ to widen focus</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn" id="btnHoverAcc" type="button" title="Gently widen narrow columns while hovering over them">Hover-Expand: Off</button>
+      <button class="st-btn" id="btnOpenAll" type="button">Open All (9)</button>
+      <button class="st-btn" id="btnEqualWeights" type="button">Equal Ratio</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <main class="elastic-viewport" id="viewport">
+      <section class="elastic-row fits-screen" id="elasticRow" aria-label="Elastic single-row columns"></section>
+    </main>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV3Projects, saveV3Projects, resetV3Projects,
+    renderProjectColumnInner, renderShelfHtml
+  } from './v3-shared.js';
+  import { attachCommonV3Handlers } from './v3-interactions.js';
+
+  const state = {
+    projects: loadV3Projects(),
+    shelfWide: false,
+    editingKey: null,
+    hoverAccordion: false
+  };
+
+  // Initialize proportional flex weights (1.0 default)
+  state.projects.forEach(p => { if (!p.flexWeight) p.flexWeight = 1; });
+
+  const rowEl = document.getElementById('elasticRow');
+  const viewportEl = document.getElementById('viewport');
+  const shelfEl = document.getElementById('shelf');
+  const lightboxEl = document.getElementById('lightbox');
+  const lightboxImgEl = document.getElementById('lightboxImg');
+
+  const common = attachCommonV3Handlers({
+    getState: () => state,
+    onRender: render,
+    shelfEl,
+    lightboxEl,
+    lightboxImgEl
+  });
+
+  function updateFitsClass() {
+    const openCount = state.projects.filter(p => !p.shelved).length;
+    const minNeeded = openCount * 175 + Math.max(0, openCount - 1) * 10;
+    rowEl.classList.toggle('fits-screen', viewportEl.clientWidth >= minNeeded);
+  }
+
+  function render() {
+    const openCols = state.projects.filter(p => !p.shelved);
+    const shelvedCols = state.projects.filter(p => p.shelved);
+
+    rowEl.innerHTML = openCols.map((p, idx) => {
+      const fw = Number(p.flexWeight) || 1;
+      const isExpanded = fw > 1.5;
+      return `
+        <article class="pcol" id="col-${p.id}" data-col-id="${p.id}" style="--accent:${p.accent}; --flex-w:${fw.toFixed(2)};">
+          ${renderProjectColumnInner(p, {
+            editingKey: state.editingKey,
+            index: idx,
+            totalOpen: openCols.length,
+            extraHeaderBtnHtml: `<button class="col-hdr-btn" type="button" data-flex-boost="${p.id}" title="Toggle 2.2x wider ratio vs 1x">${isExpanded ? '⤡ 1×' : '⤢'}</button>`
+          })}
+        </article>
+        <div class="prop-gutter" data-pair="${p.id}|${openCols[idx + 1]?.id || ''}" title="Drag to trade width between adjacent columns"></div>
+      `;
+    }).join('');
+
+    shelfEl.classList.toggle('is-wide', state.shelfWide);
+    shelfEl.innerHTML = renderShelfHtml(shelvedCols, state.shelfWide);
+
+    updateFitsClass();
+    common.bindDynamicDom(rowEl);
+    bindProportionalGutters();
+  }
+
+  function bindProportionalGutters() {
+    rowEl.querySelectorAll('[data-pair]').forEach(g => {
+      const [leftId, rightId] = g.dataset.pair.split('|');
+      if (!leftId || !rightId) return;
+      const leftEl = document.getElementById(`col-${leftId}`);
+      const rightEl = document.getElementById(`col-${rightId}`);
+      const leftP = state.projects.find(p => p.id === leftId);
+      const rightP = state.projects.find(p => p.id === rightId);
+      if (!leftEl || !rightEl || !leftP || !rightP) return;
+
+      let dragging = false;
+      let startX = 0;
+      let sumFlex = 2;
+      let startLeftPx = 0;
+      let sumPx = 1;
+
+      const onMove = e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const nextLeftPx = Math.max(175, Math.min(sumPx - 175, startLeftPx + dx));
+        const ratio = nextLeftPx / sumPx;
+        leftP.flexWeight = Math.max(0.45, sumFlex * ratio);
+        rightP.flexWeight = Math.max(0.45, sumFlex * (1 - ratio));
+        leftEl.style.setProperty('--flex-w', leftP.flexWeight.toFixed(3));
+        rightEl.style.setProperty('--flex-w', rightP.flexWeight.toFixed(3));
+      };
+
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        g.classList.remove('active');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        saveV3Projects(state.projects);
+      };
+
+      g.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        dragging = true;
+        startX = e.clientX;
+        const lRect = leftEl.getBoundingClientRect();
+        const rRect = rightEl.getBoundingClientRect();
+        startLeftPx = lRect.width;
+        sumPx = Math.max(1, lRect.width + rRect.width);
+        sumFlex = (Number(leftP.flexWeight) || 1) + (Number(rightP.flexWeight) || 1);
+        g.classList.add('active');
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
+      });
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const boost = e.target.closest('[data-flex-boost]');
+    if (boost) {
+      const p = state.projects.find(x => x.id === boost.dataset.flexBoost);
+      if (p) {
+        p.flexWeight = (Number(p.flexWeight) || 1) > 1.5 ? 1 : 2.25;
+        saveV3Projects(state.projects);
+        render();
+      }
+    }
+  });
+
+  document.getElementById('btnHoverAcc').addEventListener('click', e => {
+    state.hoverAccordion = !state.hoverAccordion;
+    rowEl.classList.toggle('hover-accordion', state.hoverAccordion);
+    e.currentTarget.classList.toggle('is-active', state.hoverAccordion);
+    e.currentTarget.textContent = state.hoverAccordion ? 'Hover-Expand: On' : 'Hover-Expand: Off';
+  });
+
+  document.getElementById('btnOpenAll').addEventListener('click', () => {
+    state.projects.forEach(p => { p.shelved = false; });
+    saveV3Projects(state.projects);
+    render();
+  });
+
+  document.getElementById('btnEqualWeights').addEventListener('click', () => {
+    state.projects.forEach(p => { p.flexWeight = 1; });
+    saveV3Projects(state.projects);
+    render();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.projects = resetV3Projects();
+    state.projects.forEach(p => { p.flexWeight = 1; });
+    state.editingKey = null;
+    render();
+  });
+
+  window.addEventListener('resize', updateFitsClass);
+  render();
+</script>
+</body>
+</html>
