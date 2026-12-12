@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype N · Under-Header Git Drawer &amp; Dropdown Resize — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<style>
+  /* Git Option 2: Slim 28px Docked Git Strip + 14-Day Commit Sparkbar directly beneath Picture Header */
+  .git-seam {
+    background: #232830;
+    border-top: 1px solid #343C46;
+    border-bottom: 1px solid #343C46;
+  }
+  .git-seam-bar {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--st-muted);
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align: left;
+  }
+  .git-seam-bar:hover {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--st-heading);
+  }
+  .git-seam-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .git-seam-branch {
+    color: var(--st-teal);
+    flex-shrink: 0;
+  }
+  .git-seam-latest {
+    color: var(--st-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 14-day miniature commit cadence sparkbar */
+  .sparkbars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 1.5px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+  .spark-col {
+    width: 2.5px;
+    background: #39424E;
+    border-radius: 1px;
+  }
+  .spark-col.has-c {
+    background: var(--accent, var(--st-green));
+  }
+
+  /* Slide-down commits tray */
+  .git-drawer {
+    display: none;
+    padding: 6px 10px 9px;
+    border-top: 1px solid #2E353F;
+    background: #1E232A;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .git-seam.open .git-drawer { display: flex; }
+
+  .gd-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--st-selection-border);
+    margin-bottom: 2px;
+  }
+  .gd-commit {
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    align-items: baseline;
+    gap: 7px;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+  .gd-sha {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--st-blue);
+  }
+  .gd-msg {
+    color: var(--st-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gd-age {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--st-selection-border);
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="13-git-card-workspaces.html">M · Git Card + Icon Resize</a>
+        <a href="14-git-drawer-header.html" class="active">N · Header Git Drawer + Dropdown</a>
+        <a href="15-git-timeline-diff.html">O · Working-Tree Git + Timeline</a>
+      </nav>
+      <span class="quiet-hint">Docked Git sparkbar under header (keeps manual notes separate) · Ultra-compact Layout Dropdown</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog" aria-label="Workspace settings"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <!-- Ultra-compact Single Dropdown Button on left of Minimap -->
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Quick column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Roll mouse wheel here to scroll horizontally · Drag bottom edge to resize Minimap height">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-wrap" id="searchWrap">
+          <input class="mm-search-input" id="searchInput" type="text" placeholder="/ Search" aria-label="Filter projects, cards, and commits">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag up/down to resize Minimap height · Double-click to reset"></div>
+      </div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import { loadV5State, resetV5State, saveV5State, RESIZE_ICONS, escapeHtml } from './v5-shared.js';
+  import { mountV5Prototype } from './v5-engine.js';
+
+  let appState = loadV5State();
+  // Open vrtti's docked Git drawer initially so both open & collapsed states are visible side-by-side
+  const openGitDrawers = new Set(['vrtti']);
+  let ddOpen = false;
+
+  const ddBtn = document.getElementById('resizeDdBtn');
+  const ddMenu = document.getElementById('resizeDdMenu');
+  ddBtn.innerHTML = `${RESIZE_ICONS.equal} <span>▾</span>`;
+  ddMenu.innerHTML = `
+    <button class="resize-dd-item" type="button" data-dd-variant="fit">${RESIZE_ICONS.fit} Fit to Screen</button>
+    <button class="resize-dd-item" type="button" data-dd-variant="equal">${RESIZE_ICONS.equal} Equalize (340px)</button>
+    <button class="resize-dd-item" type="button" data-dd-variant="compact">${RESIZE_ICONS.compact} Compact (235px)</button>
+    <button class="resize-dd-item" type="button" data-dd-variant="wide">${RESIZE_ICONS.wide} Wide (445px)</button>
+  `;
+
+  function renderDockedGitSeam(p) {
+    if (!p.git) return '';
+    const g = p.git;
+    const isOpen = openGitDrawers.has(p.id);
+    const latest = g.commits[0];
+    const maxAct = Math.max(1, ...(g.activity14d || [1]));
+    const sparkHtml = (g.activity14d || []).map(v => {
+      const h = v === 0 ? 2 : Math.max(4, Math.round((v / maxAct) * 13));
+      return `<i class="spark-col ${v > 0 ? 'has-c' : ''}" style="height:${h}px"></i>`;
+    }).join('');
+
+    return `
+      <div class="git-seam ${isOpen ? 'open' : ''}">
+        <button class="git-seam-bar" type="button" data-toggle-git-seam="${p.id}" title="Click to ${isOpen ? 'collapse' : 'expand'} recent commits (${escapeHtml(g.repo)})">
+          <span class="git-seam-left">
+            <span class="git-seam-branch">⎇ ${escapeHtml(g.branch)}</span>
+            <span class="git-seam-latest">${escapeHtml(latest?.msg || '')}</span>
+          </span>
+          <span class="sparkbars" title="14-day commit cadence">${sparkHtml}</span>
+          <span>${isOpen ? '▴' : '▾'}</span>
+        </button>
+        <div class="git-drawer">
+          <div class="gd-top">
+            <span>${escapeHtml(g.repo)} · last ${g.commits.length} commits</span>
+            <button class="tool-ico" type="button" data-seed-status="${p.id}" title="Draft Where I left off from latest commit">↳ To Status</button>
+          </div>
+          ${g.commits.map(cm => `
+            <div class="gd-commit" title="${escapeHtml(cm.msg)} (+${cm.plus} -${cm.minus})">
+              <span class="gd-sha">${escapeHtml(cm.sha)}</span>
+              <span class="gd-msg">${escapeHtml(cm.msg)}</span>
+              <span class="gd-age">${escapeHtml(cm.age)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  mountV5Prototype({
+    getAppState: () => appState,
+    resetAppState: () => {
+      appState = resetV5State();
+      openGitDrawers.clear();
+      openGitDrawers.add('vrtti');
+    },
+    els: {
+      wsRailEl: document.getElementById('wsRail'),
+      wsPopoverEl: document.getElementById('wsPopover'),
+      minimapRowEl: document.getElementById('minimapRow'),
+      minimapTrackEl: document.getElementById('minimapTrack'),
+      minimapSegsEl: document.getElementById('minimapSegs'),
+      minimapLensEl: document.getElementById('minimapLens'),
+      mmHeightResizerEl: document.getElementById('mmHeightResizer'),
+      searchWrapEl: document.getElementById('searchWrap'),
+      searchInputEl: document.getElementById('searchInput'),
+      scrollerEl: document.getElementById('rowScroller'),
+      rowEl: document.getElementById('singleRow'),
+      shelfEl: document.getElementById('shelf'),
+      lightboxEl: document.getElementById('lightbox'),
+      lightboxImgEl: document.getElementById('lightboxImg')
+    },
+    renderProjectAfterCoverHtml: renderDockedGitSeam,
+    onExtraClick: (e, { render, applyQuickResize }) => {
+      if (e.target.closest('#resizeDdBtn')) {
+        ddOpen = !ddOpen;
+        ddMenu.classList.toggle('open', ddOpen);
+        return true;
+      }
+      const ddv = e.target.closest('[data-dd-variant]');
+      if (ddv) {
+        ddOpen = false;
+        ddMenu.classList.remove('open');
+        applyQuickResize(ddv.dataset.ddVariant);
+        return true;
+      }
+      if (ddOpen && !e.target.closest('#resizeDdWrap')) {
+        ddOpen = false;
+        ddMenu.classList.remove('open');
+      }
+
+      const seam = e.target.closest('[data-toggle-git-seam]');
+      if (seam) {
+        const id = seam.dataset.toggleGitSeam;
+        if (openGitDrawers.has(id)) openGitDrawers.delete(id);
+        else openGitDrawers.add(id);
+        render();
+        return true;
+      }
+
+      const seed = e.target.closest('[data-seed-status]');
+      if (seed) {
+        const p = appState.projects[seed.dataset.seedStatus];
+        const latest = p?.git?.commits?.[0];
+        if (p && latest) {
+          const stCard = p.cards.find(c => /where i left off/i.test(c.raw));
+          const line = `Latest on \`${p.git.branch}\` (${latest.sha}): ${latest.msg}.`;
+          if (stCard) stCard.raw = `### Where I left off\n${line}`;
+          else p.cards.unshift({ id: 'st_' + Date.now(), format: 'md', raw: `### Where I left off\n${line}` });
+          p.updated = 'Just now';
+          saveV5State(appState);
+          render();
+        }
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

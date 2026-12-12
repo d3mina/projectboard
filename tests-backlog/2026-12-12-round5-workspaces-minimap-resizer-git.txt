@@ -1,0 +1,9 @@
+Change: Add Round 5 prototypes (M, N, O) featuring Discord-style left virtual Workspaces rail (many-to-many project membership with per-workspace widths & shelved state), height-resizable wheel-scrollable Minimap row, compact left resize icons/dropdown (Fit, Equal, Compact, Wide), expand-on-focus right search input, dropped project types/Today Strip/foldable cards, and three Git commit integration views.
+Preconditions: Open index.html with clean seed state (or click Reset).
+User Flow:
+1. Open Prototype M (13-git-card-workspaces.html). Click Workspaces on the left Discord-style rail ("ALL", "DEV", "IRL", "NEXT") and verify each workspace displays its own project subset and remembers independent column widths (e.g. vrtti appears in ALL, DEV, and NEXT with distinct widths, while checking off a todo in vrtti updates vrtti across all workspaces).
+2. Drag the bottom border of the Minimap row downward to make the Minimap taller, and roll the mouse wheel over the Minimap to scroll horizontally.
+3. Click the right-side "/ Search" input and confirm it widens smoothly on focus; press Escape to collapse it back to compact width.
+4. Click a commit row in Prototype M's Git Commit Card to expand SHA/author/diffstat; open Prototype N (14-git-drawer-header.html) to toggle the under-header Git sparkbar drawer and test the compact resize dropdown; open Prototype O (15-git-timeline-diff.html) to toggle uncommitted dirty working-tree filenames.
+5. Resize viewport across 1920x1080 and 390x844 (phone).
+Expected Result: Zero console/page/HTTP errors; zero root horizontal overflow on desktop or 390px phone; no project type labels, Focus 1st, Today Strip, or foldable card controls present.

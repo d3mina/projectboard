@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype M · Git Commit Card + Discord Workspaces — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<style>
+  /* Git Option 1: Clean Mariana Commit-Stream Card inside the project's card stack */
+  .git-card {
+    background: #2B323B;
+    border: 1px solid #3B444E;
+    border-radius: 6px;
+    padding: 9px 11px;
+  }
+  .git-card.search-hit {
+    border-color: #FAC761;
+    box-shadow: 0 0 0 1px rgba(250, 199, 97, 0.35);
+  }
+  .git-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+  .git-branch-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--st-recessed);
+    border: 1px solid #38414C;
+    color: var(--st-teal);
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .git-repo-name {
+    color: var(--st-selection-border);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .commit-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  /* Subtle vertical commit-graph line running down the left gutter */
+  .commit-list::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: #424C58;
+  }
+
+  .commit-row {
+    position: relative;
+    padding: 4px 2px 4px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .commit-row:hover { background: rgba(255, 255, 255, 0.035); }
+  .commit-node {
+    position: absolute;
+    left: 1.5px;
+    top: 9px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--st-background);
+    border: 1.5px solid var(--accent, var(--st-blue));
+  }
+  .commit-row:first-child .commit-node {
+    background: var(--accent, var(--st-blue));
+  }
+
+  .commit-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .commit-msg {
+    font-size: 12.4px;
+    color: var(--st-foreground);
+    line-height: 1.38;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+  .commit-row.expanded .commit-msg {
+    white-space: normal;
+  }
+  .commit-age {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--st-selection-border);
+    flex-shrink: 0;
+  }
+
+  .commit-detail {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--st-muted);
+  }
+  .commit-row.expanded .commit-detail { display: flex; }
+  .sha-tag { color: var(--st-blue); }
+  .diff-plus { color: var(--st-green); }
+  .diff-minus { color: var(--st-danger); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="13-git-card-workspaces.html" class="active">M · Git Card + Icon Resize</a>
+        <a href="14-git-drawer-header.html">N · Header Git Drawer + Dropdown</a>
+        <a href="15-git-timeline-diff.html">O · Working-Tree Git + Timeline</a>
+      </nav>
+      <span class="quiet-hint">Left: Discord-style Virtual Workspaces (Alt+1..4) · Drag Minimap bottom border to resize height</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <!-- Left Discord-style Workspaces Rail -->
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog" aria-label="Workspace settings"></div>
+
+    <!-- Center Board -->
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <!-- Compact 4-icon Quick Resize Strip on left of Minimap -->
+        <div class="resize-icons" id="resizeIcons" role="group" aria-label="Quick column width presets"></div>
+
+        <!-- Taller Simple Minimap with wheel-scroll + bottom height drag-resizer -->
+        <div class="minimap-track" id="minimapTrack" title="Roll mouse wheel here to scroll horizontally · Drag bottom edge to resize Minimap height">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <!-- Small search box on right that widens when tapped/focused -->
+        <div class="mm-search-wrap" id="searchWrap">
+          <input class="mm-search-input" id="searchInput" type="text" placeholder="/ Search" aria-label="Filter projects, cards, and commits">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag up/down to resize Minimap height · Double-click to reset"></div>
+      </div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <!-- Right Narrow Direct-Open Shelf -->
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import { loadV5State, resetV5State, saveV5State, RESIZE_ICONS, escapeHtml } from './v5-shared.js';
+  import { mountV5Prototype } from './v5-engine.js';
+
+  let appState = loadV5State();
+  const expandedCommits = new Set(); // "projectId|sha"
+
+  document.getElementById('resizeIcons').innerHTML = `
+    <button class="ri-btn" type="button" data-resize-variant="fit" title="Fit open columns to screen">${RESIZE_ICONS.fit}</button>
+    <button class="ri-btn" type="button" data-resize-variant="equal" title="Equalize widths (340px)">${RESIZE_ICONS.equal}</button>
+    <button class="ri-btn" type="button" data-resize-variant="compact" title="Compact widths (235px)">${RESIZE_ICONS.compact}</button>
+    <button class="ri-btn" type="button" data-resize-variant="wide" title="Wide columns (445px)">${RESIZE_ICONS.wide}</button>
+  `;
+
+  function renderGitCommitCard(p, term) {
+    if (!p.git) return '';
+    const g = p.git;
+    const hit = term && (g.branch.toLowerCase().includes(term) || g.commits.some(c => c.msg.toLowerCase().includes(term)));
+    return `
+      <div class="git-card ${hit ? 'search-hit' : ''}">
+        <div class="git-card-head">
+          <span class="git-branch-pill">⎇ ${escapeHtml(g.branch)}</span>
+          <span class="git-repo-name">${escapeHtml(g.repo)}</span>
+        </div>
+        <ul class="commit-list">
+          ${g.commits.slice(0, 4).map(cm => {
+            const cKey = `${p.id}|${cm.sha}`;
+            const isExp = expandedCommits.has(cKey);
+            return `
+              <li class="commit-row ${isExp ? 'expanded' : ''}" data-toggle-commit="${cKey}" title="Click to inspect commit details">
+                <i class="commit-node"></i>
+                <div class="commit-main">
+                  <span class="commit-msg">${escapeHtml(cm.msg)}</span>
+                  <span class="commit-age">${escapeHtml(cm.age)}</span>
+                </div>
+                <div class="commit-detail">
+                  <span><span class="sha-tag">${escapeHtml(cm.sha)}</span> · ${escapeHtml(cm.author)}</span>
+                  <span><span class="diff-plus">+${cm.plus}</span> <span class="diff-minus">-${cm.minus}</span></span>
+                </div>
+              </li>
+            `;
+          }).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
+  mountV5Prototype({
+    getAppState: () => appState,
+    resetAppState: () => { appState = resetV5State(); expandedCommits.clear(); },
+    els: {
+      wsRailEl: document.getElementById('wsRail'),
+      wsPopoverEl: document.getElementById('wsPopover'),
+      minimapRowEl: document.getElementById('minimapRow'),
+      minimapTrackEl: document.getElementById('minimapTrack'),
+      minimapSegsEl: document.getElementById('minimapSegs'),
+      minimapLensEl: document.getElementById('minimapLens'),
+      mmHeightResizerEl: document.getElementById('mmHeightResizer'),
+      searchWrapEl: document.getElementById('searchWrap'),
+      searchInputEl: document.getElementById('searchInput'),
+      scrollerEl: document.getElementById('rowScroller'),
+      rowEl: document.getElementById('singleRow'),
+      shelfEl: document.getElementById('shelf'),
+      lightboxEl: document.getElementById('lightbox'),
+      lightboxImgEl: document.getElementById('lightboxImg')
+    },
+    renderProjectExtraCardsHtml: renderGitCommitCard,
+    onExtraClick: (e, { render }) => {
+      const row = e.target.closest('[data-toggle-commit]');
+      if (row) {
+        const k = row.dataset.toggleCommit;
+        if (expandedCommits.has(k)) expandedCommits.delete(k);
+        else expandedCommits.add(k);
+        render();
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>
