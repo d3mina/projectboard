@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype R · Phone Discord Dual-Rail Drawer — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<style>
+  html.in-sim-iframe .topbar { display: none; }
+  html.in-sim-iframe { --topbar-h: 0px; }
+
+  .mob-discord-shell, .mob-drawer-backdrop, .mob-quick-modal { display: none; }
+
+  @media (max-width: 768px) {
+    .app-body { display: none !important; }
+
+    .mob-discord-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - var(--topbar-h));
+      padding-bottom: 72px;
+    }
+
+    /* Sticky Mobile Header: [☰ Dual Drawer] + [Project Pill Tabs] + [🔍 Icon Search] */
+    .mob-top-strip {
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 30;
+      background: #181B20;
+      border-bottom: 1px solid #2E353F;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .mob-menu-btn {
+      height: 34px;
+      padding: 0 9px;
+      background: var(--st-ui-bg);
+      border: 1px solid #373F4A;
+      border-radius: 7px;
+      color: var(--st-heading);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mob-proj-tabs {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mob-proj-tab {
+      --accent: #99C794;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      background: var(--st-ui-bg);
+      border: 1px solid #343C46;
+      color: var(--st-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mob-proj-tab.active {
+      background: var(--st-selected);
+      color: var(--st-heading);
+      border-color: var(--accent);
+    }
+
+    .mob-icon-search {
+      width: 34px;
+      height: 34px;
+      background: var(--st-recessed);
+      border: 1px solid #323942;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: width 0.16s ease;
+    }
+    .mob-icon-search.open {
+      width: 150px;
+      border-color: var(--st-caret);
+    }
+    .mob-icon-search button {
+      width: 32px;
+      height: 100%;
+      background: none;
+      border: none;
+      color: var(--st-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .mob-icon-search input {
+      width: 100%;
+      height: 100%;
+      background: none;
+      border: none;
+      color: var(--st-foreground);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding-right: 6px;
+    }
+    .mob-icon-search input:focus { outline: none; }
+
+    /* Focused Single-Project Reader/Editor (100% phone width, zero accidental horizontal swipes) */
+    .mob-focus-stage {
+      padding: 10px;
+    }
+    .mob-focus-stage .pcol {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    /* DISCORD-STYLE DUAL-RAIL SLIDE-OVER DRAWER:
+       [58px Workspaces Rail] | [235px Projects & Shelf List] */
+    .mob-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.72);
+      z-index: 80;
+    }
+    .mob-drawer-backdrop.open { display: flex; }
+
+    .mob-dual-drawer {
+      width: min(86vw, 304px);
+      height: 100%;
+      background: var(--st-ui-bg);
+      border-right: 1px solid #434E5C;
+      display: flex;
+      box-shadow: 16px 0 42px rgba(0, 0, 0, 0.6);
+    }
+    .mob-dd-ws-rail {
+      width: 58px;
+      background: #15181C;
+      border-right: 1px solid #282E36;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .mob-dd-channels {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 12px 10px;
+      gap: 4px;
+    }
+    .dd-ws-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--st-heading);
+      padding: 0 4px 8px;
+      border-bottom: 1px solid #353D47;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dd-sec-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--st-selection-border);
+      padding: 8px 4px 3px;
+    }
+    .dd-proj-row {
+      --accent: #99C794;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      color: var(--st-muted);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .dd-proj-row:hover { background: rgba(255, 255, 255, 0.04); color: var(--st-foreground); }
+    .dd-proj-row.active {
+      background: var(--st-selected);
+      color: var(--st-heading);
+      font-weight: 600;
+    }
+
+    /* Floating On-the-Go Quick Capture FAB */
+    .mob-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 99px;
+      background: var(--st-caret);
+      color: #171A1E;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      z-index: 45;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mob-quick-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.76);
+      z-index: 90;
+      align-items: flex-end;
+    }
+    .mob-quick-modal.open { display: flex; }
+    .mob-quick-sheet {
+      width: 100%;
+      background: var(--st-ui-bg);
+      border-top: 1px solid #45505E;
+      border-radius: 14px 14px 0 0;
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="16-mobile-snap-carousel.html">P · Phone Snap Pager</a>
+        <a href="17-mobile-accordion-list.html">Q · Phone Accordion Stack</a>
+        <a href="18-mobile-discord-drawer.html" class="active">R · Phone Discord Drawer</a>
+      </nav>
+      <span class="quiet-hint">Resize &le;768px, open on phone, or click 📱 Phone Preview →</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <!-- Converged Desktop Shell (>768px) -->
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <!-- Phone Discord Dual-Rail Shell (<=768px) -->
+  <div class="mob-discord-shell">
+    <div class="mob-top-strip">
+      <button class="mob-menu-btn" type="button" id="mobDrawerOpenBtn" aria-label="Open Workspaces and Projects drawer"></button>
+      <div class="mob-proj-tabs" id="mobProjTabs"></div>
+      <div class="mob-icon-search" id="mobSearchBox">
+        <button type="button" id="mobSearchIconBtn" aria-label="Search"></button>
+        <input type="text" id="mobSearchField" placeholder="Filter...">
+      </div>
+    </div>
+
+    <div class="mob-focus-stage" id="mobFocusStage"></div>
+
+    <button class="mob-fab" type="button" id="mobFabBtn">＋ Quick Note</button>
+  </div>
+
+  <!-- Discord Dual-Rail Slide-Over Drawer -->
+  <div class="mob-drawer-backdrop" id="mobDrawerBackdrop">
+    <aside class="mob-dual-drawer" aria-label="Workspaces and projects navigation">
+      <div class="mob-dd-ws-rail" id="mobDdWsRail"></div>
+      <div class="mob-dd-channels" id="mobDdChannels"></div>
+    </aside>
+  </div>
+
+  <!-- Mobile Quick Note / Todo Capture Bottom Sheet -->
+  <div class="mob-quick-modal" id="mobQuickModal">
+    <form class="mob-quick-sheet" id="mobQuickForm">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;color:var(--st-caret);">
+        <span id="mobQuickTitle">Quick Add</span>
+        <button class="tool-ico" type="button" id="mobQuickClose">✕</button>
+      </div>
+      <select id="mobQuickType" class="mm-search-input" style="width:100%;">
+        <option value="todo">Append "- [ ]" Next Up Todo</option>
+        <option value="status">Update "Where I left off" Status</option>
+      </select>
+      <input id="mobQuickText" class="mm-search-input" type="text" placeholder="Type todo or status breadcrumb..." style="width:100%;" required>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="st-btn is-active" type="submit">Save to Project</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Desktop 390x844 Phone Simulator Modal -->
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>Interactive 390×844 Phone Preview (Prototype R · Discord Dual Drawer)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV6State, resetV6State, saveV6State, getWorkspaceLists,
+    escapeHtml, SEARCH_SVG, renderGitSeamHtml
+  } from './v6-shared.js';
+  import { mountV6App } from './v6-desktop-mount.js';
+
+  let appState = loadV6State();
+  let focusedProjId = 'vrtti';
+  let drawerOpen = false;
+  let mobSearch = '';
+
+  const mobMenuBtnEl = document.getElementById('mobDrawerOpenBtn');
+  const mobProjTabsEl = document.getElementById('mobProjTabs');
+  const mobStageEl = document.getElementById('mobFocusStage');
+  const mobBackdropEl = document.getElementById('mobDrawerBackdrop');
+  const mobDdWsRailEl = document.getElementById('mobDdWsRail');
+  const mobDdChannelsEl = document.getElementById('mobDdChannels');
+  const mobSearchBoxEl = document.getElementById('mobSearchBox');
+  const mobSearchIconBtnEl = document.getElementById('mobSearchIconBtn');
+  const mobSearchFieldEl = document.getElementById('mobSearchField');
+  const mobQuickModalEl = document.getElementById('mobQuickModal');
+  mobSearchIconBtnEl.innerHTML = SEARCH_SVG;
+
+  let latestRenderCards = null;
+  let latestGitSeams = null;
+
+  function renderMobileDiscordShell() {
+    if (!latestRenderCards) return;
+    const { ws, openProjects, shelvedProjects } = getWorkspaceLists(appState);
+    const term = mobSearch.trim().toLowerCase();
+    const gitMode = appState.gitMode || 'seam';
+
+    if (!openProjects.some(p => p.id === focusedProjId)) {
+      focusedProjId = openProjects[0]?.id || null;
+    }
+    const activeProj = openProjects.find(p => p.id === focusedProjId);
+
+    mobMenuBtnEl.innerHTML = `
+      <span>☰</span>
+      <span style="width:7px;height:7px;border-radius:50%;background:${ws.accent};"></span>
+      <span>${escapeHtml(ws.short)}</span>
+    `;
+
+    mobProjTabsEl.innerHTML = openProjects.map(p => `
+      <button class="mob-proj-tab ${p.id === focusedProjId ? 'active' : ''}" style="--accent:${p.accent}" type="button" data-mob-focus="${p.id}">
+        <i class="col-dot"></i>
+        <span>${escapeHtml(p.name)}</span>
+      </button>
+    `).join('');
+
+    if (!activeProj) {
+      mobStageEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--st-muted);">All projects in ${escapeHtml(ws.name)} are shelved. Tap ☰ to open one from the Shelf.</div>`;
+    } else {
+      mobStageEl.innerHTML = `
+        <article class="pcol" style="--accent:${activeProj.accent}">
+          <div class="col-cover">
+            <img class="col-cover-img" src="${escapeHtml(activeProj.cover)}" alt="${escapeHtml(activeProj.name)}">
+            <div class="col-cover-top">
+              <div class="col-top-btns">
+                <button class="col-hdr-btn" type="button" data-shelve="${activeProj.id}">Shelve →</button>
+              </div>
+            </div>
+            <div class="col-cover-bottom">
+              <h2 class="col-title">${escapeHtml(activeProj.name)}</h2>
+              <span class="col-age">${escapeHtml(activeProj.updated)}</span>
+            </div>
+          </div>
+          ${gitMode === 'seam' ? renderGitSeamHtml(activeProj, latestGitSeams.has(activeProj.id)) : ''}
+          <div class="col-cards">
+            ${latestRenderCards(activeProj, term, gitMode)}
+          </div>
+        </article>
+      `;
+    }
+
+    // Discord Dual-Rail Slide-Over Drawer
+    mobBackdropEl.classList.toggle('open', drawerOpen);
+    mobDdWsRailEl.innerHTML = appState.workspaces.map(w => `
+      <div class="ws-item ${w.id === ws.id ? 'active' : ''}">
+        <span class="ws-pill" style="--ws-accent:${w.accent}"></span>
+        <button class="ws-btn" type="button" style="--ws-accent:${w.accent}" data-dd-ws="${w.id}">
+          <span>${escapeHtml(w.short)}</span>
+        </button>
+      </div>
+    `).join('');
+
+    mobDdChannelsEl.innerHTML = `
+      <div class="dd-ws-title">
+        <span>${escapeHtml(ws.name)}</span>
+        <button class="tool-ico" type="button" data-dd-close>✕</button>
+      </div>
+      <div class="dd-sec-label">Open (${openProjects.length})</div>
+      ${openProjects.map(p => `
+        <div class="dd-proj-row ${p.id === focusedProjId ? 'active' : ''}" data-dd-pick-open="${p.id}">
+          <span class="ws-chk-dot" style="background:${p.accent}"></span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--st-selection-border);">${escapeHtml(p.updated)}</span>
+        </div>
+      `).join('')}
+
+      <div class="dd-sec-label" style="margin-top:8px;">Shelf (${shelvedProjects.length}) — Tap to Open</div>
+      ${shelvedProjects.map(p => `
+        <div class="dd-proj-row" data-dd-open-shelved="${p.id}">
+          <span class="ws-chk-dot" style="background:${p.accent};opacity:0.55;"></span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--st-caret);">Open</span>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  mobMenuBtnEl.addEventListener('click', () => { drawerOpen = true; renderMobileDiscordShell(); });
+  mobSearchIconBtnEl.addEventListener('click', () => {
+    const next = !mobSearchBoxEl.classList.contains('open');
+    mobSearchBoxEl.classList.toggle('open', next || mobSearch.length > 0);
+    if (next) setTimeout(() => mobSearchFieldEl.focus(), 20);
+  });
+  mobSearchFieldEl.addEventListener('input', () => { mobSearch = mobSearchFieldEl.value; renderMobileDiscordShell(); });
+  mobSearchFieldEl.addEventListener('blur', () => { if (!mobSearch.trim()) mobSearchBoxEl.classList.remove('open'); });
+
+  document.getElementById('mobFabBtn').addEventListener('click', () => {
+    const p = appState.projects[focusedProjId];
+    if (!p) return;
+    document.getElementById('mobQuickTitle').textContent = `Quick Add → ${p.name}`;
+    mobQuickModalEl.classList.add('open');
+    setTimeout(() => document.getElementById('mobQuickText').focus(), 20);
+  });
+  document.getElementById('mobQuickClose').addEventListener('click', () => mobQuickModalEl.classList.remove('open'));
+
+  mountV6App({
+    getAppState: () => appState,
+    resetAppState: () => { appState = resetV6State(); focusedProjId = 'vrtti'; drawerOpen = false; mobSearch = ''; },
+    onAfterRender: ({ renderColumnCardStackHtml, openGitSeams }) => {
+      latestRenderCards = renderColumnCardStackHtml;
+      latestGitSeams = openGitSeams;
+      renderMobileDiscordShell();
+    },
+    onMobileExtraClick: (e, { render }) => {
+      const fTab = e.target.closest('[data-mob-focus]');
+      if (fTab) { focusedProjId = fTab.dataset.mobFocus; renderMobileDiscordShell(); return true; }
+
+      if (e.target.closest('[data-dd-close]') || e.target === mobBackdropEl) {
+        drawerOpen = false;
+        renderMobileDiscordShell();
+        return true;
+      }
+
+      const ddWs = e.target.closest('[data-dd-ws]');
+      if (ddWs) {
+        appState.activeWorkspaceId = ddWs.dataset.ddWs;
+        saveV6State(appState);
+        render();
+        return true;
+      }
+
+      const pickOpen = e.target.closest('[data-dd-pick-open]');
+      if (pickOpen) {
+        focusedProjId = pickOpen.dataset.ddPickOpen;
+        drawerOpen = false;
+        renderMobileDiscordShell();
+        return true;
+      }
+
+      const openShelved = e.target.closest('[data-dd-open-shelved]');
+      if (openShelved) {
+        const pid = openShelved.dataset.ddOpenShelved;
+        const { ws } = getWorkspaceLists(appState);
+        ws.shelvedIds = (ws.shelvedIds || []).filter(id => id !== pid);
+        focusedProjId = pid;
+        drawerOpen = false;
+        saveV6State(appState);
+        render();
+        return true;
+      }
+      return false;
+    }
+  });
+
+  document.getElementById('mobQuickForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = appState.projects[focusedProjId];
+    const txt = document.getElementById('mobQuickText').value.trim();
+    const kind = document.getElementById('mobQuickType').value;
+    if (!p || !txt) return;
+    if (kind === 'todo') {
+      const todoCard = p.cards.find(c => c.format === 'md' && /^[-*]\s+\[[ xX]\]/m.test(c.raw));
+      if (todoCard) todoCard.raw += `\n- [ ] ${txt}`;
+      else p.cards.push({ id: 'q_' + Date.now(), format: 'md', raw: `### Next up\n- [ ] ${txt}` });
+    } else {
+      const stCard = p.cards.find(c => /where i left off/i.test(c.raw));
+      if (stCard) stCard.raw = `### Where I left off\n${txt}`;
+      else p.cards.unshift({ id: 's_' + Date.now(), format: 'md', raw: `### Where I left off\n${txt}` });
+    }
+    p.updated = 'Just now';
+    document.getElementById('mobQuickText').value = '';
+    mobQuickModalEl.classList.remove('open');
+    saveV6State(appState);
+    // Trigger full desktop+mobile re-render via clicking no-op or calling renderMobileDiscordShell
+    renderMobileDiscordShell();
+  });
+</script>
+</body>
+</html>

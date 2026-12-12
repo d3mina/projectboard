@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype Q · Phone Vertical Project Accordion — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<style>
+  html.in-sim-iframe .topbar { display: none; }
+  html.in-sim-iframe { --topbar-h: 0px; }
+
+  /* Mobile-only Vertical Accordion UI (hidden on >768px desktop) */
+  .mob-acc-shell { display: none; }
+
+  @media (max-width: 768px) {
+    .app-body { display: none !important; }
+
+    .mob-acc-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100dvh - var(--topbar-h));
+      padding-bottom: 36px;
+    }
+
+    /* Sticky Mobile Top Bar: Workspace Squircles + Icon-Only Expandable Search */
+    .mob-ws-header {
+      position: sticky;
+      top: var(--topbar-h);
+      z-index: 30;
+      background: #181B20;
+      border-bottom: 1px solid #2E353F;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .mob-ws-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .mob-ws-pill {
+      --ws-accent: #F9AE58;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      background: var(--st-ui-bg);
+      border: 1px solid #363E48;
+      color: var(--st-muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mob-ws-pill.active {
+      color: var(--st-heading);
+      border-color: var(--ws-accent);
+      background: color-mix(in srgb, var(--ws-accent) 20%, var(--st-ui-bg));
+    }
+
+    .mob-search {
+      width: 34px;
+      height: 32px;
+      background: var(--st-recessed);
+      border: 1px solid #323942;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: width 0.16s ease;
+    }
+    .mob-search.open {
+      width: 155px;
+      border-color: var(--st-caret);
+    }
+    .mob-search button {
+      width: 32px;
+      height: 100%;
+      background: none;
+      border: none;
+      color: var(--st-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+    }
+    .mob-search input {
+      width: 100%;
+      height: 100%;
+      background: none;
+      border: none;
+      color: var(--st-foreground);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding-right: 6px;
+    }
+    .mob-search input:focus { outline: none; }
+
+    /* Vertical Accordion Stack: see all projects on 1 phone screen */
+    .acc-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .acc-item {
+      --accent: #99C794;
+      background: var(--st-ui-bg);
+      border: 1px solid color-mix(in srgb, var(--accent) 48%, #38404A);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    /* Picture-backed Compact Banner Header */
+    .acc-banner {
+      position: relative;
+      min-height: 68px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .acc-banner-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.34;
+      pointer-events: none;
+    }
+    .acc-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(28, 33, 40, 0.88) 0%, rgba(28, 33, 40, 0.55) 100%);
+      pointer-events: none;
+    }
+    .acc-top-line, .acc-preview-line {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .acc-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #F2F5FA;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .acc-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--st-muted);
+      flex-shrink: 0;
+    }
+    .acc-todo-pill {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 1px 6px;
+      border-radius: 99px;
+      color: var(--st-foreground);
+    }
+    .acc-preview-txt {
+      font-size: 12px;
+      color: var(--st-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .acc-item.expanded .acc-preview-line {
+      display: none;
+    }
+    .acc-item.expanded .acc-banner {
+      min-height: 84px;
+    }
+    .acc-item.expanded .acc-banner-bg {
+      opacity: 0.62;
+    }
+
+    .acc-body {
+      display: none;
+      border-top: 1px solid #363E48;
+    }
+    .acc-item.expanded .acc-body {
+      display: block;
+    }
+    .acc-actions-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: #252A31;
+      border-bottom: 1px solid #323942;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--st-selection-border);
+    }
+
+    /* Inline Mobile Shelf Section at bottom of vertical stack */
+    .mob-shelf-box {
+      margin: 6px 10px 0;
+      background: var(--st-recessed);
+      border: 1px solid #313842;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .mob-shelf-hdr {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--st-muted);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .mob-shelf-rows {
+      display: none;
+      padding: 0 10px 10px;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .mob-shelf-box.open .mob-shelf-rows { display: flex; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="16-mobile-snap-carousel.html">P · Phone Snap Pager</a>
+        <a href="17-mobile-accordion-list.html" class="active">Q · Phone Accordion Stack</a>
+        <a href="18-mobile-discord-drawer.html">R · Phone Discord Drawer</a>
+      </nav>
+      <span class="quiet-hint">Resize &le;768px, open on phone, or click 📱 Phone Preview →</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <!-- Converged Desktop Shell (>768px) -->
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <!-- Phone Vertical Accordion Shell (<=768px) -->
+  <div class="mob-acc-shell" id="mobAccShell">
+    <div class="mob-ws-header">
+      <div class="mob-ws-pills" id="mobWsPills"></div>
+      <button class="col-hdr-btn" type="button" id="mobFoldAllBtn" style="height:32px;">Unfold All</button>
+      <div class="mob-search" id="mobSearchWrap">
+        <button type="button" id="mobSearchBtn" aria-label="Search"></button>
+        <input type="text" id="mobSearchInput" placeholder="Filter...">
+      </div>
+    </div>
+    <div class="acc-list" id="mobAccList"></div>
+    <div class="mob-shelf-box" id="mobShelfBox">
+      <button class="mob-shelf-hdr" type="button" id="mobShelfToggle"></button>
+      <div class="mob-shelf-rows" id="mobShelfRows"></div>
+    </div>
+  </div>
+
+  <!-- Desktop 390x844 Phone Simulator Modal -->
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>Interactive 390×844 Phone Preview (Prototype Q · Vertical Accordion)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV6State, resetV6State, saveV6State, getWorkspaceLists,
+    escapeHtml, SEARCH_SVG, firstLinePreview, countOpenTodos, renderGitSeamHtml
+  } from './v6-shared.js';
+  import { mountV6App } from './v6-desktop-mount.js';
+
+  let appState = loadV6State();
+  // Start folded on mobile so all open project banners + 1-line status previews fit on 1 phone screen at a glance
+  const expandedMobileIds = new Set();
+  let mobShelfOpen = false;
+  let mobQuery = '';
+
+  const mobWsPillsEl = document.getElementById('mobWsPills');
+  const mobAccListEl = document.getElementById('mobAccList');
+  const mobShelfBoxEl = document.getElementById('mobShelfBox');
+  const mobShelfToggleEl = document.getElementById('mobShelfToggle');
+  const mobShelfRowsEl = document.getElementById('mobShelfRows');
+  const mobSearchWrapEl = document.getElementById('mobSearchWrap');
+  const mobSearchBtnEl = document.getElementById('mobSearchBtn');
+  const mobSearchInputEl = document.getElementById('mobSearchInput');
+  mobSearchBtnEl.innerHTML = SEARCH_SVG;
+
+  let latestRenderCardStack = null;
+  let latestOpenGitSeams = null;
+
+  function renderMobileAccordion() {
+    if (!latestRenderCardStack) return;
+    const { ws, openProjects, shelvedProjects } = getWorkspaceLists(appState);
+    const term = mobQuery.trim().toLowerCase();
+    const gitMode = appState.gitMode || 'seam';
+
+    mobWsPillsEl.innerHTML = appState.workspaces.map(w => `
+      <button class="mob-ws-pill ${w.id === ws.id ? 'active' : ''}" style="--ws-accent:${w.accent}" type="button" data-mob-ws="${w.id}">
+        <span style="width:7px;height:7px;border-radius:50%;background:${w.accent};"></span>
+        <span>${escapeHtml(w.short)}</span>
+      </button>
+    `).join('');
+
+    const filteredOpen = term
+      ? openProjects.filter(p => p.name.toLowerCase().includes(term) || (p.cards || []).some(c => c.raw.toLowerCase().includes(term)))
+      : openProjects;
+
+    const allExpanded = filteredOpen.length > 0 && filteredOpen.every(p => expandedMobileIds.has(p.id));
+    document.getElementById('mobFoldAllBtn').textContent = allExpanded ? 'Fold All' : 'Unfold All';
+
+    mobAccListEl.innerHTML = filteredOpen.map(p => {
+      const isExp = expandedMobileIds.has(p.id);
+      const openTodos = countOpenTodos(p);
+      return `
+        <article class="acc-item ${isExp ? 'expanded' : ''}" style="--accent:${p.accent}">
+          <div class="acc-banner" data-acc-toggle="${p.id}">
+            <img class="acc-banner-bg" src="${escapeHtml(p.cover)}" alt="">
+            <div class="acc-top-line">
+              <span class="acc-title">
+                <i class="col-dot"></i>
+                <span>${escapeHtml(p.name)}</span>
+              </span>
+              <span class="acc-badges">
+                ${p.git ? `<span style="color:var(--st-teal);">⎇ ${escapeHtml(p.git.branch)}</span>` : ''}
+                ${openTodos ? `<span class="acc-todo-pill">${openTodos} todo</span>` : ''}
+                <span>${isExp ? '▴' : '▾'}</span>
+              </span>
+            </div>
+            <div class="acc-preview-line">
+              <span class="acc-preview-txt">${escapeHtml(firstLinePreview(p))}</span>
+              <span style="font-family:var(--font-mono);font-size:10px;color:var(--st-selection-border);">${escapeHtml(p.updated)}</span>
+            </div>
+          </div>
+
+          <div class="acc-body">
+            <div class="acc-actions-strip">
+              <span>Updated ${escapeHtml(p.updated)}</span>
+              <button class="col-hdr-btn" type="button" data-shelve="${p.id}">Shelve →</button>
+            </div>
+            ${gitMode === 'seam' ? renderGitSeamHtml(p, latestOpenGitSeams.has(p.id)) : ''}
+            <div class="col-cards">
+              ${latestRenderCardStack(p, term, gitMode)}
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    mobShelfBoxEl.classList.toggle('open', mobShelfOpen);
+    mobShelfToggleEl.innerHTML = `<span>Shelf (${shelvedProjects.length} shelved in ${escapeHtml(ws.short)})</span><span>${mobShelfOpen ? '▴' : '▾'}</span>`;
+    mobShelfRowsEl.innerHTML = shelvedProjects.map(p => `
+      <div class="shelf-card" style="--accent:${p.accent}">
+        <img class="shelf-card-thumb" src="${escapeHtml(p.cover)}" alt="">
+        <div class="shelf-card-body">
+          <div class="shelf-card-top">
+            <span class="shelf-card-name">${escapeHtml(p.name)}</span>
+            <button class="col-hdr-btn" type="button" data-open-proj="${p.id}">↑ Open</button>
+          </div>
+          <div class="shelf-card-note">${escapeHtml(p.shelfNote || '')}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  mobSearchBtnEl.addEventListener('click', () => {
+    const willOpen = !mobSearchWrapEl.classList.contains('open');
+    mobSearchWrapEl.classList.toggle('open', willOpen || mobQuery.length > 0);
+    if (willOpen) setTimeout(() => mobSearchInputEl.focus(), 20);
+  });
+  mobSearchInputEl.addEventListener('input', () => {
+    mobQuery = mobSearchInputEl.value;
+    renderMobileAccordion();
+  });
+  mobSearchInputEl.addEventListener('blur', () => {
+    if (!mobQuery.trim()) mobSearchWrapEl.classList.remove('open');
+  });
+
+  document.getElementById('mobFoldAllBtn').addEventListener('click', () => {
+    const { openProjects } = getWorkspaceLists(appState);
+    const allExp = openProjects.every(p => expandedMobileIds.has(p.id));
+    if (allExp) expandedMobileIds.clear();
+    else openProjects.forEach(p => expandedMobileIds.add(p.id));
+    renderMobileAccordion();
+  });
+
+  mobShelfToggleEl.addEventListener('click', () => {
+    mobShelfOpen = !mobShelfOpen;
+    renderMobileAccordion();
+  });
+
+  mountV6App({
+    getAppState: () => appState,
+    resetAppState: () => {
+      appState = resetV6State();
+      expandedMobileIds.clear();
+      expandedMobileIds.add('vrtti');
+      mobQuery = '';
+      mobSearchInputEl.value = '';
+    },
+    onAfterRender: ({ renderColumnCardStackHtml, openGitSeams }) => {
+      latestRenderCardStack = renderColumnCardStackHtml;
+      latestOpenGitSeams = openGitSeams;
+      renderMobileAccordion();
+    },
+    onMobileExtraClick: (e, { render }) => {
+      const acc = e.target.closest('[data-acc-toggle]');
+      if (acc) {
+        const id = acc.dataset.accToggle;
+        if (expandedMobileIds.has(id)) expandedMobileIds.delete(id);
+        else expandedMobileIds.add(id);
+        renderMobileAccordion();
+        return true;
+      }
+      const mws = e.target.closest('[data-mob-ws]');
+      if (mws) {
+        appState.activeWorkspaceId = mws.dataset.mobWs;
+        saveV6State(appState);
+        render();
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

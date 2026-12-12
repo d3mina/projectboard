@@ -1,0 +1,241 @@
+/* Shared Round-6 Desktop & Git M+N styles (urza/editor Mariana palette):
+   - Left Resize Dropdown AND Right Icon-Only Search are FULL Minimap-row height (var(--mm-track-h))
+   - Search is a minimal 38px icon button at rest, expanding smoothly on click/focus */
+
+.minimap-row {
+  padding: 5px 10px 7px;
+  gap: 7px;
+  align-items: stretch;
+}
+
+/* Left Resize Dropdown: Full Row Height */
+.resize-dropdown-wrap {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+}
+.resize-dd-trigger {
+  height: var(--mm-track-h, 42px);
+  min-width: 44px;
+  background: var(--st-recessed);
+  border: 1px solid #323942;
+  color: var(--st-muted);
+  border-radius: 5px;
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.resize-dd-trigger:hover {
+  color: var(--st-heading);
+  border-color: #4A5564;
+}
+
+/* Right Search: Just an icon button (38px wide, full row height) until clicked/focused! */
+.mm-search-box {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: var(--mm-track-h, 42px);
+  background: var(--st-recessed);
+  border: 1px solid #323942;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  transition: width 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.15s;
+}
+.mm-search-box:hover {
+  border-color: #4A5564;
+}
+.mm-search-box.is-expanded {
+  width: 228px;
+  border-color: var(--st-caret);
+}
+.mm-search-btn {
+  width: 36px;
+  height: 100%;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--st-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.mm-search-box:hover .mm-search-btn,
+.mm-search-box.is-expanded .mm-search-btn {
+  color: var(--st-heading);
+}
+.mm-search-field {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  border: none;
+  color: var(--st-foreground);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0 8px 0 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.mm-search-box.is-expanded .mm-search-field {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mm-search-field:focus { outline: none; }
+
+/* Both Git styles kept available: Option N (Under-Header Seam) & Option M (In-Stack Card) */
+.git-seam {
+  background: #232830;
+  border-top: 1px solid #343C46;
+  border-bottom: 1px solid #343C46;
+}
+.git-seam-bar {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--st-muted);
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: left;
+}
+.git-seam-bar:hover { background: rgba(255, 255, 255, 0.03); color: var(--st-heading); }
+.git-seam-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.git-seam-branch { color: var(--st-teal); flex-shrink: 0; }
+.git-seam-latest { color: var(--st-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sparkbars { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 13px; flex-shrink: 0; }
+.spark-col { width: 2.5px; background: #39424E; border-radius: 1px; }
+.spark-col.has-c { background: var(--accent, var(--st-green)); }
+
+.git-drawer {
+  display: none;
+  padding: 6px 10px 9px;
+  border-top: 1px solid #2E353F;
+  background: #1E232A;
+  flex-direction: column;
+  gap: 5px;
+}
+.git-seam.open .git-drawer { display: flex; }
+.gd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--st-selection-border);
+}
+.gd-commit {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: baseline;
+  gap: 7px;
+  font-size: 12px;
+}
+.gd-sha { font-family: var(--font-mono); font-size: 10.5px; color: var(--st-blue); }
+.gd-msg { color: var(--st-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gd-age { font-family: var(--font-mono); font-size: 10px; color: var(--st-selection-border); }
+
+/* Option M Git Card */
+.git-card {
+  background: #2B323B;
+  border: 1px solid #3B444E;
+  border-radius: 6px;
+  padding: 9px 11px;
+}
+.git-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+.git-branch-pill {
+  background: var(--st-recessed);
+  border: 1px solid #38414C;
+  color: var(--st-teal);
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+.git-repo-name { color: var(--st-selection-border); }
+.commit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.commit-list::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  background: #424C58;
+}
+.commit-row { position: relative; padding: 3px 2px 3px 15px; }
+.commit-node {
+  position: absolute;
+  left: 1.5px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--st-background);
+  border: 1.5px solid var(--accent, var(--st-blue));
+}
+.commit-row:first-child .commit-node { background: var(--accent, var(--st-blue)); }
+.commit-main { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.commit-msg { font-size: 12.2px; color: var(--st-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.commit-age { font-family: var(--font-mono); font-size: 10px; color: var(--st-selection-border); flex-shrink: 0; }
+
+/* Desktop Phone Simulator Overlay (hidden when already inside an iframe or on mobile screens) */
+.phone-sim-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 17, 21, 0.86);
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+.phone-sim-backdrop.open { display: flex; }
+.phone-bezel {
+  width: 390px;
+  height: min(844px, 86dvh);
+  border-radius: 28px;
+  border: 6px solid #353D47;
+  background: #171A1E;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+}
+.phone-bezel iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+@media (max-width: 768px) {
+  .desktop-phone-sim-btn { display: none; }
+}

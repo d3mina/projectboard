@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype P · Phone Snap Pager &amp; Bottom Bar — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<style>
+  html.in-sim-iframe .topbar { display: none; }
+  html.in-sim-iframe { --topbar-h: 0px; }
+
+  /* Mobile-only Bottom Thumb Bar & Bottom Sheets (hidden on >768px desktop) */
+  .mob-dock, .mob-sheet-backdrop { display: none; }
+
+  @media (max-width: 768px) {
+    /* Reclaim 100% of phone screen width by hiding both permanent side rails */
+    .ws-rail, .shelf, .resize-dropdown-wrap, .col-gutter, .mm-height-resizer {
+      display: none !important;
+    }
+
+    .minimap-row {
+      padding: 6px 10px;
+      --mm-track-h: 34px !important;
+    }
+    .mm-search-box.is-expanded {
+      width: 175px;
+    }
+
+    /* Full-width Horizontal CSS Scroll-Snap Carousel with subtle neighbor peek */
+    .row-scroller {
+      padding: 10px 14px 82px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .single-row {
+      gap: 10px;
+    }
+    .pcol {
+      width: calc(100vw - 32px) !important;
+      min-width: calc(100vw - 32px) !important;
+      max-width: calc(100vw - 32px) !important;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+
+    /* Fixed Bottom Thumb Bar */
+    .mob-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 52px;
+      background: #171A1E;
+      border-top: 1px solid #303741;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 8px;
+      z-index: 50;
+    }
+    .dock-btn {
+      height: 36px;
+      background: var(--st-ui-bg);
+      border: 1px solid #38404B;
+      color: var(--st-foreground);
+      border-radius: 7px;
+      padding: 0 11px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dock-btn.center-pill {
+      flex: 1;
+      min-width: 0;
+      justify-content: center;
+      background: transparent;
+      border-color: transparent;
+      color: var(--st-heading);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Mariana Bottom Sheet for Workspaces, Quick-Jump & Shelf */
+    .mob-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.72);
+      z-index: 80;
+      align-items: flex-end;
+    }
+    .mob-sheet-backdrop.open { display: flex; }
+    .mob-sheet {
+      width: 100%;
+      max-height: 76dvh;
+      background: var(--st-ui-bg);
+      border-top: 1px solid #45505E;
+      border-radius: 14px 14px 0 0;
+      padding: 14px 14px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .sheet-bar {
+      width: 36px;
+      height: 4px;
+      border-radius: 2px;
+      background: #4A5564;
+      margin: 0 auto 2px;
+    }
+    .sheet-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--st-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--st-background);
+      border: 1px solid #3B444E;
+      border-radius: 8px;
+      color: var(--st-foreground);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .sheet-row.is-current {
+      border-color: var(--st-caret);
+      background: var(--st-selected);
+    }
+    .sheet-thumb {
+      width: 44px;
+      height: 36px;
+      border-radius: 5px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="16-mobile-snap-carousel.html" class="active">P · Phone Snap Pager</a>
+        <a href="17-mobile-accordion-list.html">Q · Phone Accordion Stack</a>
+        <a href="18-mobile-discord-drawer.html">R · Phone Discord Drawer</a>
+      </nav>
+      <span class="quiet-hint">Resize window &le;768px, open on phone, or click 📱 Phone Preview →</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <!-- Full-height Resize Dropdown on left -->
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <!-- Taller Resizable Minimap Track -->
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <!-- Full-height Icon-Only Search on right (expands on click/focus) -->
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <!-- Phone Bottom Thumb Dock (<=768px) -->
+  <nav class="mob-dock" id="mobDock" aria-label="Mobile workspace and shelf bar"></nav>
+
+  <!-- Phone Bottom Sheet (Workspaces / Project Jump / Shelf) -->
+  <div class="mob-sheet-backdrop" id="mobSheetBackdrop">
+    <div class="mob-sheet" id="mobSheet" role="dialog"></div>
+  </div>
+
+  <!-- Desktop 390x844 Phone Simulator Modal -->
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>Interactive 390×844 Phone Preview (Prototype P · Snap Pager)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import { loadV6State, resetV6State, saveV6State, getWorkspaceLists, escapeHtml } from './v6-shared.js';
+  import { mountV6App } from './v6-desktop-mount.js';
+
+  let appState = loadV6State();
+  let sheetMode = null; // 'ws' | 'jump' | 'shelf' | null
+  let currentSnapIdx = 0;
+
+  const scrollerEl = document.getElementById('rowScroller');
+  const mobDockEl = document.getElementById('mobDock');
+  const sheetBackdropEl = document.getElementById('mobSheetBackdrop');
+  const sheetEl = document.getElementById('mobSheet');
+
+  function updateMobileDock() {
+    const { ws, openProjects, shelvedProjects } = getWorkspaceLists(appState);
+    const clampedIdx = Math.max(0, Math.min(openProjects.length - 1, currentSnapIdx));
+    const cur = openProjects[clampedIdx];
+
+    mobDockEl.innerHTML = `
+      <button class="dock-btn" type="button" data-mob-sheet="ws">
+        <span style="width:8px;height:8px;border-radius:50%;background:${ws.accent};"></span>
+        <span>${escapeHtml(ws.short)} ▾</span>
+      </button>
+      <button class="dock-btn center-pill" type="button" data-mob-sheet="jump">
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          ${cur ? `${clampedIdx + 1}/${openProjects.length} · ${escapeHtml(cur.name)}` : 'No open projects'}
+        </span>
+      </button>
+      <button class="dock-btn" type="button" data-mob-sheet="shelf">
+        <span>Shelf (${shelvedProjects.length})</span>
+      </button>
+    `;
+
+    sheetBackdropEl.classList.toggle('open', !!sheetMode);
+    if (!sheetMode) { sheetEl.innerHTML = ''; return; }
+
+    if (sheetMode === 'ws') {
+      sheetEl.innerHTML = `
+        <div class="sheet-bar"></div>
+        <div class="sheet-title"><span>Switch Workspace</span><button class="tool-ico" type="button" data-close-mob-sheet>✕</button></div>
+        ${appState.workspaces.map(w => `
+          <button class="sheet-row ${w.id === ws.id ? 'is-current' : ''}" type="button" data-mob-pick-ws="${w.id}">
+            <span style="width:10px;height:10px;border-radius:3px;background:${w.accent};"></span>
+            <strong style="flex:1;">${escapeHtml(w.name)}</strong>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-muted);">${w.projectIds.length} projects</span>
+          </button>
+        `).join('')}
+      `;
+    } else if (sheetMode === 'jump') {
+      sheetEl.innerHTML = `
+        <div class="sheet-bar"></div>
+        <div class="sheet-title"><span>Open in ${escapeHtml(ws.name)}</span><button class="tool-ico" type="button" data-close-mob-sheet>✕</button></div>
+        ${openProjects.map((p, idx) => `
+          <button class="sheet-row ${idx === clampedIdx ? 'is-current' : ''}" type="button" data-mob-snap-to="${p.id}">
+            <img class="sheet-thumb" src="${escapeHtml(p.cover)}" alt="">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+              <div style="font-size:11.5px;color:var(--st-muted);">${escapeHtml(p.updated)}</div>
+            </div>
+          </button>
+        `).join('')}
+      `;
+    } else if (sheetMode === 'shelf') {
+      sheetEl.innerHTML = `
+        <div class="sheet-bar"></div>
+        <div class="sheet-title"><span>Shelf (${shelvedProjects.length}) — Tap to Open</span><button class="tool-ico" type="button" data-close-mob-sheet>✕</button></div>
+        ${shelvedProjects.length === 0
+          ? `<div style="font-size:13px;color:var(--st-muted);padding:10px 4px;">No shelved projects in ${escapeHtml(ws.name)}.</div>`
+          : shelvedProjects.map(p => `
+            <button class="sheet-row" type="button" data-mob-unshelve="${p.id}">
+              <img class="sheet-thumb" src="${escapeHtml(p.cover)}" alt="">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;">${escapeHtml(p.name)}</div>
+                <div style="font-size:11.5px;color:var(--st-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.shelfNote || '')}</div>
+              </div>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-caret);">← Open</span>
+            </button>
+          `).join('')}
+      `;
+    }
+  }
+
+  scrollerEl.addEventListener('scroll', () => {
+    if (window.innerWidth > 768) return;
+    const colW = Math.max(1, window.innerWidth - 22);
+    const nextIdx = Math.round(scrollerEl.scrollLeft / colW);
+    if (nextIdx !== currentSnapIdx) {
+      currentSnapIdx = nextIdx;
+      updateMobileDock();
+    }
+  }, { passive: true });
+
+  mountV6App({
+    getAppState: () => appState,
+    resetAppState: () => { appState = resetV6State(); sheetMode = null; currentSnapIdx = 0; },
+    onAfterRender: () => updateMobileDock(),
+    onMobileExtraClick: (e, { render }) => {
+      const openSh = e.target.closest('[data-mob-sheet]');
+      if (openSh) {
+        sheetMode = sheetMode === openSh.dataset.mobSheet ? null : openSh.dataset.mobSheet;
+        updateMobileDock();
+        return true;
+      }
+      if (e.target.closest('[data-close-mob-sheet]') || e.target === sheetBackdropEl) {
+        sheetMode = null;
+        updateMobileDock();
+        return true;
+      }
+      const pickWs = e.target.closest('[data-mob-pick-ws]');
+      if (pickWs) {
+        appState.activeWorkspaceId = pickWs.dataset.mobPickWs;
+        sheetMode = null;
+        currentSnapIdx = 0;
+        scrollerEl.scrollLeft = 0;
+        saveV6State(appState);
+        render();
+        return true;
+      }
+      const snapTo = e.target.closest('[data-mob-snap-to]');
+      if (snapTo) {
+        sheetMode = null;
+        updateMobileDock();
+        document.getElementById(`col-${snapTo.dataset.mobSnapTo}`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        return true;
+      }
+      const unshelve = e.target.closest('[data-mob-unshelve]');
+      if (unshelve) {
+        const pid = unshelve.dataset.mobUnshelve;
+        const { ws } = getWorkspaceLists(appState);
+        ws.shelvedIds = (ws.shelvedIds || []).filter(id => id !== pid);
+        sheetMode = null;
+        saveV6State(appState);
+        render({ newlyOpenedId: pid });
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

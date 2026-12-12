@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProjectBoard — Round 5 Workspaces, Resizable Minimap &amp; Git Commits</title>
+<title>ProjectBoard — Round 6 Phone / Small-Screen &amp; Desktop Prototypes</title>
 <link rel="stylesheet" href="v2-mariana.css">
 <style>
   .wrap {
@@ -29,7 +29,7 @@
   }
   .lede {
     margin: 0 0 32px;
-    max-width: 75ch;
+    max-width: 76ch;
     font-size: 15px;
     color: var(--st-muted);
     line-height: 1.6;
@@ -53,7 +53,7 @@
   .p-card:hover { border-color: var(--st-caret); }
 
   .preview {
-    height: 180px;
+    height: 192px;
     background: var(--st-recessed);
     border-bottom: 1px solid #38414C;
   }
@@ -108,153 +108,127 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">Round 5 · Discord-Style Virtual Workspaces · Height-Resizable Minimap · Git Commit Explorations</div>
-    <h1>ProjectBoard — Workspaces &amp; Git Integration</h1>
+    <div class="eyebrow">Round 6 · Phone &amp; Small-Screen On-the-Go UX + Converged 27&Prime; Desktop Shell</div>
+    <h1>ProjectBoard — Desktop + Mobile Responsive Explorations</h1>
     <p class="lede">
-      Converged shell across all three Round-5 prototypes: narrow Discord-inspired left <strong>Workspaces</strong> rail (virtual desktops where one project can live in multiple workspaces, each remembering its own column widths &amp; shelved state), taller wheel-scrollable <strong>Minimap with a draggable bottom height resizer</strong>, compact left resize icons/dropdown (<code>Fit · Equal · Compact · Wide</code>), small right search box that widens on focus, project-type badges removed, and three ways to visualize <strong>recent Git commits</strong>.
+      All three Round-6 prototypes share the refined 27&Prime; desktop shell — <strong>full-row-height Resize Dropdown</strong> on the left of the Minimap, <strong>full-row-height Icon-Only Search</strong> on the right (expanding only when clicked), both <strong>Git M &amp; N views</strong> kept switchable (`⇄`), and clean structural <strong>Workspaces</strong> (`ALL`, `DEV`, `HOME`) — while exploring three distinct <strong>Phone / Small-Screen (&le;768px)</strong> designs. Open directly on your phone, resize your window, or click <strong>📱 Phone Preview</strong> on desktop!
     </p>
 
     <div class="grid">
-      <!-- PROTOTYPE M -->
-      <a class="p-card" href="13-git-card-workspaces.html">
+      <!-- PROTOTYPE P -->
+      <a class="p-card" href="16-mobile-snap-carousel.html">
         <div class="preview">
-          <svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="180" fill="#22262A"/>
-            <!-- Left Discord Workspaces Rail -->
-            <rect x="0" y="0" width="36" height="180" fill="#171A1E"/>
-            <rect x="0" y="16" width="3" height="22" rx="1.5" fill="#F9AE58"/>
-            <rect x="8" y="14" width="20" height="20" rx="6" fill="#3B352C" stroke="#F9AE58"/>
-            <circle cx="18" cy="50" r="10" fill="#2E3238" stroke="#3C444F"/>
-            <circle cx="18" cy="76" r="10" fill="#2E3238" stroke="#3C444F"/>
-            <circle cx="18" cy="102" r="10" fill="#2E3238" stroke="#3C444F"/>
-
-            <!-- Taller Minimap Row: compact 4-icon strip left + wide minimap + tiny search right -->
-            <rect x="36" y="0" width="348" height="36" fill="#1E2228"/>
-            <rect x="44" y="8" width="52" height="20" rx="3" fill="#171A1E"/>
-            <rect x="102" y="6" width="232" height="24" rx="4" fill="#171A1E"/>
-            <rect x="102" y="6" width="128" height="24" rx="4" fill="#F9AE58" fill-opacity="0.14" stroke="#F9AE58" stroke-width="1.4"/>
-            <rect x="340" y="8" width="36" height="20" rx="3" fill="#171A1E"/>
-
-            <!-- Columns with Commit-Graph Card -->
-            <rect x="46" y="46" width="110" height="124" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
-            <rect x="47" y="47" width="108" height="28" rx="5" fill="#99C794" fill-opacity="0.28"/>
-            <rect x="52" y="80" width="98" height="36" rx="4" fill="#303841"/>
-            <rect x="52" y="120" width="98" height="44" rx="4" fill="#2A313A" stroke="#46515E"/>
-            <circle cx="59" cy="132" r="2.5" fill="#99C794"/>
-            <circle cx="59" cy="144" r="2.5" fill="#6699CC"/>
-            <circle cx="59" cy="155" r="2.5" fill="#6699CC"/>
-
-            <rect x="166" y="46" width="106" height="124" rx="6" fill="#2E3238" stroke="#C695C6" stroke-opacity="0.7"/>
-            <rect x="282" y="46" width="94" height="124" rx="6" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.7"/>
-            <rect x="384" y="0" width="36" height="180" fill="#1C2024"/>
+          <svg viewBox="0 0 420 192" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="192" fill="#22262A"/>
+            <!-- Phone Bezel Preview Centered -->
+            <rect x="135" y="10" width="150" height="172" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
+            <!-- Top Scrubbable Minimap + Icon Search -->
+            <rect x="143" y="20" width="108" height="18" rx="3" fill="#242931"/>
+            <rect x="143" y="20" width="36" height="18" rx="3" fill="#F9AE58" fill-opacity="0.2" stroke="#F9AE58"/>
+            <rect x="255" y="20" width="22" height="18" rx="3" fill="#242931"/>
+            <!-- Full-bleed snapped project card + neighbor edge peek -->
+            <rect x="143" y="44" width="124" height="108" rx="6" fill="#2E3238" stroke="#99C794"/>
+            <rect x="144" y="45" width="122" height="28" rx="5" fill="#99C794" fill-opacity="0.32"/>
+            <rect x="149" y="79" width="112" height="32" rx="4" fill="#303841"/>
+            <rect x="149" y="115" width="112" height="30" rx="4" fill="#303841"/>
+            <rect x="271" y="44" width="12" height="108" rx="4" fill="#2E3238" stroke="#C695C6" opacity="0.6"/>
+            <!-- Thumb Bottom Dock -->
+            <rect x="137" y="158" width="146" height="22" rx="4" fill="#171A1E"/>
+            <rect x="143" y="162" width="34" height="14" rx="3" fill="#2E3238"/>
+            <rect x="184" y="164" width="52" height="10" rx="3" fill="#39414C"/>
+            <rect x="243" y="162" width="34" height="14" rx="3" fill="#2E3238"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE M</span><span>Commit Card + 4-Icon Resize</span></div>
-          <h2>In-Stack Git Commit Card + Icon Strip</h2>
-          <p>Renders recent commits as a clean Mariana commit-graph card inside the column stack, with a compact 4-icon resize strip on the Minimap row.</p>
+          <div class="p-meta"><span>PROTOTYPE P</span><span>Full-Width Snap Pager</span></div>
+          <h2>Horizontal Snap Pager + Bottom Bar</h2>
+          <p>Hides side rails on phone so each project gets 100% width; swipe horizontally or thumb-scrub the top Minimap.</p>
           <ul class="p-list">
-            <li>Branch pill (<code>⎇ feat/...</code>) + vertical commit graph nodes</li>
-            <li>Click any commit row to expand SHA, author &amp; <code>+42 -11</code> diffstat</li>
-            <li>Compact 4-icon resize strip (<code>Fit · Equal · Compact · Wide</code>)</li>
+            <li>Preserves exact left-to-right spatial order from desktop</li>
+            <li>Top Minimap works as an iOS-Photos-style fast thumb scrubber</li>
+            <li>Thumb-zone bottom bar opens <strong>Workspaces</strong>, <strong>Jump</strong> &amp; <strong>Shelf</strong> bottom sheets</li>
           </ul>
-          <span class="p-cta">Open Prototype M →</span>
+          <span class="p-cta">Open Prototype P →</span>
         </div>
       </a>
 
-      <!-- PROTOTYPE N -->
-      <a class="p-card" href="14-git-drawer-header.html">
+      <!-- PROTOTYPE Q -->
+      <a class="p-card" href="17-mobile-accordion-list.html">
         <div class="preview">
-          <svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="180" fill="#22262A"/>
-            <rect x="0" y="0" width="36" height="180" fill="#171A1E"/>
-            <rect x="0" y="42" width="3" height="22" rx="1.5" fill="#99C794"/>
-            <circle cx="18" cy="24" r="10" fill="#2E3238" stroke="#3C444F"/>
-            <rect x="8" y="42" width="20" height="20" rx="6" fill="#29382E" stroke="#99C794"/>
+          <svg viewBox="0 0 420 192" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="192" fill="#22262A"/>
+            <rect x="135" y="10" width="150" height="172" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
+            <!-- Top Workspace Squircles + Icon Search -->
+            <rect x="143" y="18" width="30" height="16" rx="4" fill="#3B352C" stroke="#F9AE58"/>
+            <rect x="177" y="18" width="30" height="16" rx="4" fill="#2E3238"/>
+            <rect x="211" y="18" width="34" height="16" rx="4" fill="#2E3238"/>
+            <rect x="257" y="18" width="20" height="16" rx="4" fill="#242931"/>
+            <!-- Vertical Accordion Stack of Picture-Backed Project Banners -->
+            <rect x="143" y="40" width="134" height="62" rx="6" fill="#2E3238" stroke="#99C794"/>
+            <rect x="144" y="41" width="132" height="22" rx="5" fill="#99C794" fill-opacity="0.28"/>
+            <rect x="149" y="67" width="122" height="28" rx="4" fill="#303841"/>
 
-            <!-- Minimap Row with single compact dropdown button -->
-            <rect x="36" y="0" width="348" height="36" fill="#1E2228"/>
-            <rect x="44" y="8" width="28" height="20" rx="3" fill="#171A1E"/>
-            <rect x="78" y="6" width="256" height="24" rx="4" fill="#171A1E"/>
-            <rect x="78" y="6" width="144" height="24" rx="4" fill="#F9AE58" fill-opacity="0.14" stroke="#F9AE58" stroke-width="1.4"/>
-            <rect x="340" y="8" width="36" height="20" rx="3" fill="#171A1E"/>
-
-            <!-- Columns with Docked Under-Header Git Seam + Sparkbars -->
-            <rect x="46" y="46" width="114" height="124" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
-            <rect x="47" y="47" width="112" height="28" rx="5" fill="#99C794" fill-opacity="0.28"/>
-            <rect x="47" y="75" width="112" height="38" fill="#1E232A"/>
-            <rect x="134" y="79" width="2" height="6" fill="#99C794"/>
-            <rect x="138" y="77" width="2" height="8" fill="#99C794"/>
-            <rect x="142" y="81" width="2" height="4" fill="#99C794"/>
-            <rect x="146" y="76" width="2" height="9" fill="#99C794"/>
-            <rect x="52" y="120" width="102" height="42" rx="4" fill="#303841"/>
-
-            <rect x="168" y="46" width="110" height="124" rx="6" fill="#2E3238" stroke="#C695C6" stroke-opacity="0.7"/>
-            <rect x="169" y="47" width="108" height="28" rx="5" fill="#C695C6" fill-opacity="0.28"/>
-            <rect x="169" y="75" width="108" height="14" fill="#232830"/>
-            <rect x="384" y="0" width="36" height="180" fill="#1C2024"/>
+            <rect x="143" y="107" width="134" height="22" rx="5" fill="#2E3238" stroke="#C695C6"/>
+            <rect x="143" y="133" width="134" height="22" rx="5" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="143" y="159" width="134" height="17" rx="4" fill="#22262C" stroke="#363E48"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE N</span><span>Docked Git Drawer + Dropdown</span></div>
-          <h2>Under-Header Git Seam + Sparkbar</h2>
-          <p>Separates machine Git history from your manual cards via a slim <code>28px</code> under-header strip with a 14-day commit sparkbar that unfolds on click.</p>
+          <div class="p-meta"><span>PROTOTYPE Q</span><span>Vertical Overview Accordion</span></div>
+          <h2>Vertical Project Accordion Stack</h2>
+          <p>Transforms horizontal columns into a single-axis vertical stack of picture-backed project banners on phone.</p>
           <ul class="p-list">
-            <li>14-day commit cadence sparkbar visible at a glance</li>
-            <li><code>↳ To Status</code> seeds <em>Where I left off</em> from latest commit</li>
-            <li>Single compact <strong>Resize Dropdown</strong> maximizes Minimap width</li>
+            <li>See <strong>all open projects at once</strong> on 1 phone screen (title, todo count, branch &amp; status preview)</li>
+            <li>Tap any project banner to unfold its full cards &amp; Git commits inline</li>
+            <li>Inline collapsible <strong>Shelf</strong> tray at bottom — zero side drawers</li>
           </ul>
-          <span class="p-cta">Open Prototype N →</span>
+          <span class="p-cta">Open Prototype Q →</span>
         </div>
       </a>
 
-      <!-- PROTOTYPE O -->
-      <a class="p-card" href="15-git-timeline-diff.html">
+      <!-- PROTOTYPE R -->
+      <a class="p-card" href="18-mobile-discord-drawer.html">
         <div class="preview">
-          <svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="180" fill="#22262A"/>
-            <rect x="0" y="0" width="36" height="180" fill="#171A1E"/>
-            <rect x="0" y="16" width="3" height="22" rx="1.5" fill="#F9AE58"/>
-            <rect x="8" y="14" width="20" height="20" rx="6" fill="#3B352C" stroke="#F9AE58"/>
-            <circle cx="18" cy="50" r="10" fill="#2E3238" stroke="#3C444F"/>
+          <svg viewBox="0 0 420 192" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="192" fill="#22262A"/>
+            <rect x="135" y="10" width="150" height="172" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
+            <!-- Slide-over Discord Dual-Rail Drawer open over left 75% -->
+            <rect x="137" y="12" width="28" height="168" rx="10" fill="#14171B"/>
+            <rect x="143" y="22" width="16" height="16" rx="5" fill="#3B352C" stroke="#F9AE58"/>
+            <circle cx="151" cy="50" r="8" fill="#2E3238"/>
+            <circle cx="151" cy="72" r="8" fill="#2E3238"/>
 
-            <rect x="36" y="0" width="348" height="36" fill="#1E2228"/>
-            <rect x="44" y="8" width="52" height="20" rx="3" fill="#171A1E"/>
-            <rect x="102" y="6" width="232" height="24" rx="4" fill="#171A1E"/>
-            <rect x="340" y="8" width="36" height="20" rx="3" fill="#171A1E"/>
-
-            <!-- Working-Tree Dirty Badge + Agent/Human Timeline & Diff Bars -->
-            <rect x="46" y="46" width="124" height="124" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
-            <rect x="47" y="47" width="122" height="28" rx="5" fill="#99C794" fill-opacity="0.28"/>
-            <rect x="52" y="80" width="112" height="84" rx="4" fill="#2A313A" stroke="#46515E"/>
-            <rect x="114" y="85" width="44" height="10" rx="2" fill="#F9AE58" fill-opacity="0.24" stroke="#F9AE58"/>
-            <rect x="128" y="124" width="20" height="4" rx="1" fill="#99C794"/>
-            <rect x="148" y="124" width="8" height="4" rx="1" fill="#EC5F67"/>
-
-            <rect x="180" y="46" width="110" height="124" rx="6" fill="#2E3238" stroke="#C695C6" stroke-opacity="0.7"/>
-            <rect x="298" y="46" width="78" height="124" rx="6" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.7"/>
-            <rect x="384" y="0" width="36" height="180" fill="#1C2024"/>
+            <rect x="165" y="12" width="84" height="168" fill="#282E36"/>
+            <rect x="171" y="36" width="72" height="14" rx="3" fill="#39414C"/>
+            <rect x="171" y="54" width="66" height="12" rx="3" fill="#303841"/>
+            <rect x="171" y="70" width="66" height="12" rx="3" fill="#303841"/>
+            <rect x="171" y="106" width="66" height="12" rx="3" fill="#232830"/>
+            <!-- Dimmed background project + Quick Note FAB -->
+            <circle cx="268" cy="164" r="10" fill="#F9AE58"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE O</span><span>Dirty Tree + Agent/Human Diffs</span></div>
-          <h2>Working-Tree State &amp; Diff Timeline</h2>
-          <p>Answers <em>“Did I leave uncommitted files or unpushed commits?”</em> alongside recent commits tagged by human vs. agent author.</p>
+          <div class="p-meta"><span>PROTOTYPE R</span><span>Discord Dual-Rail Drawer</span></div>
+          <h2>Discord Slide-Over + Project Tabs</h2>
+          <p>Models phone navigation on Discord Mobile: a dual-rail slide-over drawer (`Workspaces` + `Open/Shelf` list) paired with a focused single-project reader.</p>
           <ul class="p-list">
-            <li><code>● 2 modified</code> pill expands dirty working-tree filenames + <code>↑2</code> ahead</li>
-            <li>Distinguishes human vs. <code>agent</code> commits + green/red diff meters</li>
-            <li>Drag any project onto left Workspace icons to add to that desktop</li>
+            <li>Zero accidental horizontal swipes while editing or checking todos</li>
+            <li>Sticky top <strong>Project Pill Tabs</strong> + <code>☰</code> Discord dual-rail drawer</li>
+            <li>Floating <strong><code>＋ Quick Note</code></strong> button for 2-second on-the-go todo/status capture</li>
           </ul>
-          <span class="p-cta">Open Prototype O →</span>
+          <span class="p-cta">Open Prototype R →</span>
         </div>
       </a>
     </div>
 
     <h2 class="sec-head">Earlier Exploration Rounds</h2>
     <div class="archive-links">
-      <a class="st-btn" href="10-rich-minimap-radar.html">Round 4 · J (2D Minimap)</a>
-      <a class="st-btn" href="11-cross-pulse-xray.html">Round 4 · K (X-Ray)</a>
-      <a class="st-btn" href="12-split-peek-snapshots.html">Round 4 · L (Snapshots)</a>
+      <a class="st-btn" href="13-git-card-workspaces.html">Round 5 · M (Git Card)</a>
+      <a class="st-btn" href="14-git-drawer-header.html">Round 5 · N (Header Git Seam)</a>
+      <a class="st-btn" href="15-git-timeline-diff.html">Round 5 · O (Dirty Tree Git)</a>
+      <a class="st-btn" href="10-rich-minimap-radar.html">Round 4 · J</a>
+      <a class="st-btn" href="11-cross-pulse-xray.html">Round 4 · K</a>
+      <a class="st-btn" href="12-split-peek-snapshots.html">Round 4 · L</a>
       <a class="st-btn" href="07-resizable-gutters.html">Round 3 · G</a>
       <a class="st-btn" href="08-elastic-squeeze.html">Round 3 · H</a>
       <a class="st-btn" href="09-panoramic-strip-minimap.html">Round 3 · I</a>

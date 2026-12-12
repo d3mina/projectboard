@@ -1,0 +1,9 @@
+Change: Add Round 6 desktop refinements (full-row-height Resize Dropdown on left, full-row-height icon-only expandable Search on right, both Git M & N views switchable, structural Workspaces without Daily Focus) and three Phone / Small-Screen (<=768px) responsive UX prototypes (P: Snap Pager + Bottom Bar, Q: Vertical Project Accordion Stack, R: Discord Dual-Rail Slide-Over Drawer + Project Tabs).
+Preconditions: Open index.html on desktop (1920x1080) and phone (390x844) with clean seed state.
+User Flow:
+1. On 1920x1080 desktop, open Prototype P (16-mobile-snap-carousel.html). Verify Left Resize Dropdown trigger, Minimap track, and Right Search icon box all match full Minimap row height (even after dragging Minimap bottom height resizer). Click the Right Search icon and confirm it expands into an input; blur empty to collapse back to icon-only. Click "⇄ Card View" inside a Git drawer to toggle between Git Option N (under-header seam) and Option M (in-stack commit card).
+2. Switch viewport to 390x844 phone across P, Q, and R:
+   - Prototype P: Swipe/snap full-width columns, open Workspaces and Shelf bottom sheets from the bottom thumb bar, and open a shelved project.
+   - Prototype Q: View all open project banners stacked vertically on one screen, tap a banner to unfold its cards inline, switch Workspace pills at top, and expand the bottom Shelf tray.
+   - Prototype R: Tap top Project Pill Tabs to switch focused project, open the "☰" Discord dual-rail slide-over drawer to switch Workspaces or open a shelved project, and add a todo via the "+ Quick Note" floating button.
+Expected Result: Zero console/page/HTTP errors; zero root horizontal overflow on 390px phone or desktop; dropdown & search stay full row height on desktop; all 3 mobile interaction models work smoothly with one thumb.
