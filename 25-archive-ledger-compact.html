@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype Y · Footnote Archive Ledger, Compact Disclosures &amp; Strip Gallery — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<link rel="stylesheet" href="v9-features.css">
+<style>
+  /* Prototype Y Archive Idea: Zero icons in any rail/bar — whisper-quiet 1-line footnote at bottom of page */
+  .arch-footnote-wrap {
+    margin: 12px 14px 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 8px;
+  }
+  @media (max-width: 768px) {
+    .arch-footnote-wrap { margin: 6px 2px 12px; }
+  }
+  .arch-footnote-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .arch-footnote-toggle {
+    background: none;
+    border: none;
+    color: var(--st-selection-border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 3px 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .arch-footnote-toggle:hover { color: var(--st-foreground); }
+  .arch-ledger-grid {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 8px;
+  }
+
+  /* Prototype Y GitHub Idea: Active-First Compact Card with 1-line disclosures for Merged PRs & Extra Open Issues */
+  .gh-more-toggle {
+    background: none;
+    border: none;
+    color: var(--st-selection-border);
+    font-family: var(--font-mono);
+    font-size: 10.2px;
+    cursor: pointer;
+    padding: 2px 0;
+    text-align: left;
+  }
+  .gh-more-toggle:hover { color: var(--st-muted); }
+
+  /* Prototype Y AI Idea: Ultra-Dense Monospace Stream */
+  .ai-stream-row {
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+  }
+  .ai-stream-row:last-child { border-bottom: none; }
+  .ai-stream-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 4px 2px;
+    display: grid;
+    grid-template-columns: 36px 9px 1fr auto;
+    align-items: center;
+    gap: 5px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--st-foreground);
+  }
+  .ai-stream-btn:hover { color: #fff; }
+  .ai-stream-age {
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+    color: var(--st-selection-border);
+  }
+  .ai-stream-title {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ai-stream-turns {
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+    color: var(--st-selection-border);
+  }
+  .ai-stream-sum {
+    display: none;
+    padding: 2px 4px 6px 50px;
+    font-size: 11.5px;
+    color: var(--st-muted);
+    line-height: 1.42;
+  }
+  .ai-stream-row.open .ai-stream-sum { display: block; }
+
+  /* Prototype Y Gallery Idea: Horizontal Snap Filmstrip Carousel (ultra-compact height) */
+  .gal-y-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 3px;
+    scrollbar-width: thin;
+  }
+  .gal-y-card {
+    flex: 0 0 124px;
+    height: 92px;
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+    scroll-snap-align: start;
+    cursor: zoom-in;
+    background: var(--st-recessed);
+    border: 1px solid #38414C;
+  }
+  .gal-y-card:hover { border-color: var(--st-caret); }
+  .gal-y-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gal-y-lbl {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(18, 21, 26, 0.82);
+    color: var(--st-foreground);
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="23-archive-vault-pocket.html">W · Shelf Vault + Split</a>
+        <a href="24-archive-rail-handoff.html">X · Rail Vault + Seam Tabs</a>
+        <a href="25-archive-ledger-compact.html" class="active">Y · Bottom Ledger + Compact</a>
+        <a href="22-converged-clean.html">V · Base</a>
+      </nav>
+      <span class="quiet-hint">Page-bottom Archive footnote · Active-only PRs/Pinned Issues + disclosure · Dense AI stream · Strip gallery</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <div id="centerNotice"></div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+
+      <div id="pageBottomSlot"></div>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <main class="mob-shell" id="mobShell"></main>
+  <nav class="mob-bar" id="mobBar" aria-label="Mobile controls"></nav>
+
+  <div class="mob-sheet-backdrop" id="mobSheetBackdrop">
+    <div class="mob-sheet" id="mobSheet" role="dialog"></div>
+  </div>
+
+  <div class="arch-modal-backdrop" id="archModalBackdrop"></div>
+  <div class="gal-lightbox" id="galLightbox" role="dialog" aria-label="Photo Gallery"></div>
+
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>390×844 Phone Preview (Prototype Y)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV9State, resetV9State, saveV9State, escapeHtml, V9_ICONS
+  } from './v9-shared.js';
+  import { mountV9App } from './v9-mount.js';
+
+  const KEY = 'projectboard_v9_proto_y_v1';
+  let appState = loadV9State(KEY);
+  let ledgerOpen = false;
+  const expandedGhMore = new Set(); // `${pid}|merged` or `${pid}|issues`
+
+  function renderStripGalleryY(p) {
+    const gal = p.gallery;
+    if (!gal?.photos?.length) return '';
+    return `
+      <div class="spec-card" data-gallery-card="${p.id}">
+        <div class="spec-head">
+          <span class="spec-title">${V9_ICONS.photo} ${escapeHtml(gal.title || 'Photos')}</span>
+          <span>${gal.photos.length} · scroll ↔</span>
+        </div>
+        <div class="gal-y-strip">
+          ${gal.photos.map((ph, i) => `
+            <div class="gal-y-card" data-open-gallery="${p.id}|${i}" title="${escapeHtml(ph.caption)}">
+              <img src="${escapeHtml(ph.src)}" alt="${escapeHtml(ph.label)}">
+              <span class="gal-y-lbl">${escapeHtml(ph.label)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCompactGitHubY(p) {
+    const gh = p.github;
+    if (!gh) return '';
+    const openPrs = (gh.prs || []).filter(x => x.state !== 'merged');
+    const mergedPrs = (gh.prs || []).filter(x => x.state === 'merged');
+    const pinnedIss = (gh.issues || []).filter(x => x.pinned);
+    const otherIss = (gh.issues || []).filter(x => !x.pinned);
+
+    const showMerged = expandedGhMore.has(`${p.id}|merged`);
+    const showOtherIss = expandedGhMore.has(`${p.id}|issues`);
+
+    return `
+      <div class="spec-card" data-gh-card="${p.id}">
+        <div class="spec-head">
+          <span class="spec-title">${V9_ICONS.pr} Active PRs &amp; Pinned Issues</span>
+          <span>${escapeHtml(gh.repo.split('/')[1] || gh.repo)}</span>
+        </div>
+
+        ${openPrs.map(pr => `
+          <div class="gh-line">
+            <span class="gh-pill ${pr.state === 'draft' ? 'pr-draft' : 'pr-open'}">⑂ #${pr.num}</span>
+            <span class="gh-line-title">${escapeHtml(pr.title)}</span>
+            <span class="gh-line-stat">${pr.ci === 'pass' ? '<span style="color:var(--st-green);">✓</span>' : '…'}</span>
+          </div>
+        `).join('')}
+
+        ${pinnedIss.map(is => `
+          <div class="gh-line">
+            <span class="gh-pill iss-pin">${V9_ICONS.pin}#${is.num}</span>
+            <span class="gh-line-title">${escapeHtml(is.title)}</span>
+            <span class="gh-line-stat">${escapeHtml(is.label)}</span>
+          </div>
+        `).join('')}
+
+        ${showMerged ? mergedPrs.map(pr => `
+          <div class="gh-line is-merged">
+            <span class="gh-pill pr-merged">✓ #${pr.num}</span>
+            <span class="gh-line-title">${escapeHtml(pr.title)}</span>
+            <span class="gh-line-stat">${escapeHtml(pr.age)}</span>
+          </div>
+        `).join('') : ''}
+
+        ${showOtherIss ? otherIss.map(is => `
+          <div class="gh-line">
+            <span class="gh-pill iss-open">#${is.num}</span>
+            <span class="gh-line-title">${escapeHtml(is.title)}</span>
+            <span class="gh-line-stat">${escapeHtml(is.age)}</span>
+          </div>
+        `).join('') : ''}
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          ${mergedPrs.length ? `
+            <button class="gh-more-toggle" type="button" data-toggle-gh-more="${p.id}|merged">
+              ${showMerged ? '▴ hide merged' : `▾ +${mergedPrs.length} merged`}
+            </button>
+          ` : ''}
+          ${otherIss.length ? `
+            <button class="gh-more-toggle" type="button" data-toggle-gh-more="${p.id}|issues">
+              ${showOtherIss ? '▴ hide open issues' : `▾ +${otherIss.length} open issues`}
+            </button>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDenseAiStreamY(p, expandedAiIds) {
+    const list = p.aiSessions;
+    if (!list?.length) return '';
+    return `
+      <div class="spec-card" data-ai-card="${p.id}">
+        <div class="spec-head">
+          <span class="spec-title">${V9_ICONS.spark} Agent Log</span>
+          <span>last ${list.length}</span>
+        </div>
+        <div>
+          ${list.map(s => `
+            <div class="ai-stream-row ${expandedAiIds.has(s.id) ? 'open' : ''}">
+              <button class="ai-stream-btn" type="button" data-toggle-ai="${s.id}">
+                <span class="ai-stream-age">${escapeHtml(s.age.replace(' ago', ''))}</span>
+                <i class="ai-dot ${s.status}"></i>
+                <span class="ai-stream-title">${escapeHtml(s.title)}</span>
+                <span class="ai-stream-turns">${s.turns}t</span>
+              </button>
+              <div class="ai-stream-sum">${escapeHtml(s.summary)} <span style="color:var(--st-blue);">(${escapeHtml(s.agent)})</span></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderLedgerFootnoteHtml({ archivedProjects, archFilter, renderArchiveItemsListHtml }) {
+    const fin = archivedProjects.filter(p => p.archive?.status === 'finished').length;
+    const can = archivedProjects.filter(p => p.archive?.status === 'cancelled').length;
+    return `
+      <section class="arch-footnote-wrap" aria-label="Archived projects">
+        <div class="arch-footnote-bar">
+          <button class="arch-footnote-toggle" type="button" data-toggle-ledger>
+            <span>${ledgerOpen ? '▾' : '▸'}</span>
+            ${V9_ICONS.archive}
+            <span>Archive · ${fin} finished · ${can} cancelled</span>
+          </button>
+          ${ledgerOpen ? `
+            <div class="arch-filters">
+              <button class="arch-filter-btn ${archFilter === 'all' ? 'active' : ''}" type="button" data-arch-filter="all">All (${archivedProjects.length})</button>
+              <button class="arch-filter-btn ${archFilter === 'finished' ? 'active' : ''}" type="button" data-arch-filter="finished">✓ Finished (${fin})</button>
+              <button class="arch-filter-btn ${archFilter === 'cancelled' ? 'active' : ''}" type="button" data-arch-filter="cancelled">✕ Cancelled (${can})</button>
+            </div>
+          ` : ''}
+        </div>
+        ${ledgerOpen ? `<div class="arch-ledger-grid">${renderArchiveItemsListHtml(archivedProjects)}</div>` : ''}
+      </section>
+    `;
+  }
+
+  mountV9App({
+    getAppState: () => appState,
+    resetAppState: () => {
+      appState = resetV9State(KEY);
+      ledgerOpen = false;
+      expandedGhMore.clear();
+    },
+    saveState: st => saveV9State(st, KEY),
+    renderSpecialtyCardsHtml: (p, { expandedAiIds }) => `
+      ${renderStripGalleryY(p)}
+      ${renderCompactGitHubY(p)}
+      ${renderDenseAiStreamY(p, expandedAiIds)}
+    `,
+    renderPageBottomHtml: ctx => renderLedgerFootnoteHtml(ctx),
+    renderMobileOverviewFooterHtml: ({ archivedProjects, archFilter, renderArchiveItemsListHtml }) =>
+      renderLedgerFootnoteHtml({ archivedProjects, archFilter, renderArchiveItemsListHtml }),
+    onExtraClick: (e, { render }) => {
+      if (e.target.closest('[data-toggle-ledger]')) {
+        ledgerOpen = !ledgerOpen;
+        render();
+        return true;
+      }
+      const ghm = e.target.closest('[data-toggle-gh-more]');
+      if (ghm) {
+        const k = ghm.dataset.toggleGhMore;
+        if (expandedGhMore.has(k)) expandedGhMore.delete(k);
+        else expandedGhMore.add(k);
+        render();
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

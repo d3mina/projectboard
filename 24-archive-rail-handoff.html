@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype X · Rail Archive + Header PR/Issue Tabs + Handoff AI + Bento Gallery — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<link rel="stylesheet" href="v9-features.css">
+<style>
+  /* Prototype X Archive Idea: Quiet icon pinned to the bottom of the 60px Workspaces rail + Search ghost bar */
+  .ws-arch-spacer { flex: 1; }
+  .ws-arch-btn {
+    width: 40px;
+    height: 36px;
+    border-radius: 9px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--st-selection-border);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+  }
+  .ws-arch-btn:hover {
+    background: var(--st-ui-bg);
+    border-color: #363E48;
+    color: var(--st-foreground);
+  }
+  .search-arch-ghost {
+    margin: 0 14px 4px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(28, 32, 36, 0.9);
+    border: 1px dashed #3F4A57;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--st-muted);
+  }
+
+  /* Prototype X GitHub PRs + Issues Idea: Docked Under-Header Seam Tabs (Commits | PRs | Issues) */
+  .seam-x-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .seam-x-tab {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: var(--st-muted);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .seam-x-tab:hover { color: var(--st-heading); border-color: #4D5868; }
+  .seam-x-tab.active {
+    background: var(--st-selected);
+    border-color: var(--st-caret);
+    color: var(--st-heading);
+  }
+
+  /* Prototype X AI Idea: Latest Agent Handoff Hero + Compact Prior Sessions */
+  .ai-handoff-box {
+    background: rgba(24, 28, 34, 0.68);
+    border: 1px solid #3C4654;
+    border-left: 2.5px solid var(--accent, var(--st-caret));
+    border-radius: 5px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ai-handoff-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12.2px;
+    font-weight: 600;
+    color: var(--st-heading);
+  }
+  .ai-handoff-sum {
+    font-size: 11.8px;
+    color: var(--st-muted);
+    line-height: 1.44;
+  }
+
+  /* Prototype X Gallery Idea: Asymmetric Bento Mosaic (1 large + 3 tiles with +N overlay) */
+  .gal-x-bento {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    grid-template-rows: 72px 72px;
+    gap: 5px;
+  }
+  .gal-x-cell {
+    position: relative;
+    border-radius: 5px;
+    overflow: hidden;
+    cursor: zoom-in;
+    background: var(--st-recessed);
+  }
+  .gal-x-cell.main {
+    grid-row: 1 / span 2;
+  }
+  .gal-x-subgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .gal-x-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.16s ease;
+  }
+  .gal-x-cell:hover img { transform: scale(1.03); }
+  .gal-x-tag {
+    position: absolute;
+    left: 5px;
+    bottom: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(18, 21, 26, 0.82);
+    color: var(--st-foreground);
+    font-family: var(--font-mono);
+    font-size: 9.8px;
+  }
+  .gal-x-more {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 22, 27, 0.64);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="23-archive-vault-pocket.html">W · Shelf Vault + Split</a>
+        <a href="24-archive-rail-handoff.html" class="active">X · Rail Vault + Seam Tabs</a>
+        <a href="25-archive-ledger-compact.html">Y · Bottom Ledger + Compact</a>
+        <a href="22-converged-clean.html">V · Base</a>
+      </nav>
+      <span class="quiet-hint">Rail bottom Archive + Search ghost hits · Header Commits/PRs/Issues tabs · Agent Handoff AI card · Bento gallery</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <div id="centerNotice"></div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+
+      <div id="pageBottomSlot"></div>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <main class="mob-shell" id="mobShell"></main>
+  <nav class="mob-bar" id="mobBar" aria-label="Mobile controls"></nav>
+
+  <div class="mob-sheet-backdrop" id="mobSheetBackdrop">
+    <div class="mob-sheet" id="mobSheet" role="dialog"></div>
+  </div>
+
+  <div class="arch-modal-backdrop" id="archModalBackdrop"></div>
+  <div class="gal-lightbox" id="galLightbox" role="dialog" aria-label="Photo Gallery"></div>
+
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>390×844 Phone Preview (Prototype X)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV9State, resetV9State, saveV9State, escapeHtml, V9_ICONS
+  } from './v9-shared.js';
+  import { mountV9App } from './v9-mount.js';
+
+  const KEY = 'projectboard_v9_proto_x_v1';
+  let appState = loadV9State(KEY);
+
+  // Per-project active header seam tab ('commits' | 'prs' | 'issues' | null)
+  const seamTabs = new Map([['vrtti', 'prs'], ['yap', 'issues']]);
+
+  function renderTabbedHeaderSeamX(p) {
+    if (!p.git && !p.github) return '';
+    const g = p.git;
+    const gh = p.github;
+    const tab = seamTabs.get(p.id) || null;
+    const openPrCount = (gh?.prs || []).filter(x => x.state !== 'merged').length;
+    const issCount = (gh?.issues || []).length;
+
+    let drawerBody = '';
+    if (tab === 'commits' && g) {
+      drawerBody = `
+        <div class="gd-top"><span>${escapeHtml(g.repo)} · recent commits</span><span>⎇ ${escapeHtml(g.branch)}</span></div>
+        ${g.commits.slice(0, 4).map(cm => `
+          <div class="gd-commit">
+            <span class="gd-sha">${escapeHtml(cm.sha)}</span>
+            <span class="gd-msg">${escapeHtml(cm.msg)}</span>
+            <span class="gd-age">${escapeHtml(cm.age)}</span>
+          </div>
+        `).join('')}
+      `;
+    } else if (tab === 'prs' && gh) {
+      const openPrs = gh.prs.filter(x => x.state !== 'merged');
+      const mergedPrs = gh.prs.filter(x => x.state === 'merged').slice(0, 2);
+      drawerBody = `
+        <div class="gd-top"><span>Pull Requests (${openPrs.length} open · ${mergedPrs.length} merged)</span><span>${escapeHtml(gh.repo)}</span></div>
+        ${openPrs.map(pr => `
+          <div class="gh-line">
+            <span class="gh-pill ${pr.state === 'draft' ? 'pr-draft' : 'pr-open'}">#${pr.num}</span>
+            <span class="gh-line-title">${escapeHtml(pr.title)}</span>
+            <span class="gh-line-stat"><span class="gh-diff-plus">+${pr.plus}</span> <span class="gh-diff-minus">−${pr.minus}</span></span>
+          </div>
+        `).join('')}
+        ${mergedPrs.map(pr => `
+          <div class="gh-line is-merged">
+            <span class="gh-pill pr-merged">✓ #${pr.num}</span>
+            <span class="gh-line-title">${escapeHtml(pr.title)}</span>
+            <span class="gh-line-stat">merged ${escapeHtml(pr.age)}</span>
+          </div>
+        `).join('')}
+      `;
+    } else if (tab === 'issues' && gh) {
+      drawerBody = `
+        <div class="gd-top"><span>Issues (pinned &amp; recent open)</span><span>${escapeHtml(gh.repo)}</span></div>
+        ${gh.issues.map(is => `
+          <div class="gh-line">
+            <span class="gh-pill ${is.pinned ? 'iss-pin' : 'iss-open'}">${is.pinned ? V9_ICONS.pin : ''}#${is.num}</span>
+            <span class="gh-line-title">${escapeHtml(is.title)}</span>
+            <span class="gh-line-stat">${escapeHtml(is.label)}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    return `
+      <div class="git-seam ${tab ? 'open' : ''}">
+        <div class="git-seam-bar" style="cursor:default;">
+          <span class="git-seam-left" style="cursor:pointer;" data-seam-tab="${p.id}|commits">
+            <span class="git-seam-branch">⎇ ${escapeHtml(g?.branch || 'main')}</span>
+          </span>
+          <span class="seam-x-pills">
+            ${g ? `<button class="seam-x-tab ${tab === 'commits' ? 'active' : ''}" type="button" data-seam-tab="${p.id}|commits" title="Recent commits">● ${g.commits.length}</button>` : ''}
+            ${gh ? `<button class="seam-x-tab ${tab === 'prs' ? 'active' : ''}" type="button" data-seam-tab="${p.id}|prs" title="Open &amp; recently merged PRs">⑂ ${openPrCount}</button>` : ''}
+            ${gh ? `<button class="seam-x-tab ${tab === 'issues' ? 'active' : ''}" type="button" data-seam-tab="${p.id}|issues" title="Pinned &amp; open issues">⊙ ${issCount}</button>` : ''}
+          </span>
+        </div>
+        <div class="git-drawer">${drawerBody}</div>
+      </div>
+    `;
+  }
+
+  function renderBentoGalleryX(p) {
+    const gal = p.gallery;
+    if (!gal?.photos?.length) return '';
+    const photos = gal.photos;
+    const p0 = photos[0];
+    const p1 = photos[1];
+    const p2 = photos[2];
+    const p3 = photos[3];
+    const extra = Math.max(0, photos.length - 4);
+
+    return `
+      <div class="spec-card" data-gallery-card="${p.id}">
+        <div class="spec-head">
+          <span class="spec-title">${V9_ICONS.photo} ${escapeHtml(gal.title || 'Photos')}</span>
+          <span>${photos.length} photos</span>
+        </div>
+        <div class="gal-x-bento">
+          <div class="gal-x-cell main" data-open-gallery="${p.id}|0">
+            <img src="${escapeHtml(p0.src)}" alt="${escapeHtml(p0.label)}">
+            <span class="gal-x-tag">${escapeHtml(p0.label)}</span>
+          </div>
+          ${p1 ? `
+            <div class="gal-x-cell" data-open-gallery="${p.id}|1">
+              <img src="${escapeHtml(p1.src)}" alt="${escapeHtml(p1.label)}">
+              <span class="gal-x-tag">${escapeHtml(p1.label)}</span>
+            </div>
+          ` : ''}
+          <div class="gal-x-subgrid">
+            ${p2 ? `
+              <div class="gal-x-cell" data-open-gallery="${p.id}|2">
+                <img src="${escapeHtml(p2.src)}" alt="${escapeHtml(p2.label)}">
+              </div>
+            ` : ''}
+            ${p3 ? `
+              <div class="gal-x-cell" data-open-gallery="${p.id}|3">
+                <img src="${escapeHtml(p3.src)}" alt="${escapeHtml(p3.label)}">
+                ${extra > 0 ? `<div class="gal-x-more">+${extra + 1}</div>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAiHandoffCardX(p, expandedAiIds) {
+    const list = p.aiSessions;
+    if (!list?.length) return '';
+    const [latest, ...older] = list;
+    return `
+      <div class="spec-card" data-ai-card="${p.id}">
+        <div class="spec-head">
+          <span class="spec-title">${V9_ICONS.spark} Latest Agent Handoff</span>
+          <span>${escapeHtml(latest.agent)} · ${escapeHtml(latest.age)}</span>
+        </div>
+        <div class="ai-handoff-box">
+          <div class="ai-handoff-top">
+            <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+              <i class="ai-dot ${latest.status}"></i>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(latest.title)}</span>
+            </span>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--st-selection-border);flex-shrink:0;">${latest.turns}t</span>
+          </div>
+          <div class="ai-handoff-sum">${escapeHtml(latest.summary)}</div>
+        </div>
+        ${older.map(s => `
+          <div class="ai-row ${expandedAiIds.has(s.id) ? 'open' : ''}">
+            <button class="ai-row-btn" type="button" data-toggle-ai="${s.id}">
+              <i class="ai-dot ${s.status}"></i>
+              <span class="ai-row-title">${escapeHtml(s.title)}</span>
+              <span class="ai-row-meta">${escapeHtml(s.age)}</span>
+            </button>
+            <div class="ai-row-detail">${escapeHtml(s.summary)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  mountV9App({
+    getAppState: () => appState,
+    resetAppState: () => { appState = resetV9State(KEY); },
+    saveState: st => saveV9State(st, KEY),
+    renderUnderHeaderHtml: p => renderTabbedHeaderSeamX(p),
+    renderSpecialtyCardsHtml: (p, { expandedAiIds }) => `
+      ${renderBentoGalleryX(p)}
+      ${renderAiHandoffCardX(p, expandedAiIds)}
+    `,
+    renderWsRailFooterHtml: ({ archivedProjects }) => `
+      <div class="ws-arch-spacer"></div>
+      <button class="ws-arch-btn" type="button" data-open-archive-modal title="Archive (${archivedProjects.length} finished or cancelled projects)">
+        ${V9_ICONS.archive}
+        <span>${archivedProjects.length}</span>
+      </button>
+    `,
+    renderCenterTopNoticeHtml: ({ archivedProjects, term, projectMatches }) => {
+      if (!term) return '';
+      const hits = archivedProjects.filter(p => projectMatches(p, term));
+      if (!hits.length) return '';
+      return `
+        <div class="search-arch-ghost">
+          <span>${V9_ICONS.archive} ${hits.length} matching project${hits.length > 1 ? 's' : ''} in Archive (${hits.map(h => escapeHtml(h.name)).join(', ')})</span>
+          <button class="st-btn" type="button" data-open-archive-modal>View in Archive</button>
+        </div>
+      `;
+    },
+    renderMobileSheetFooterHtml: ({ mode, archivedProjects }) => {
+      if (mode !== 'ws') return '';
+      const fin = archivedProjects.filter(p => p.archive?.status === 'finished').length;
+      const can = archivedProjects.filter(p => p.archive?.status === 'cancelled').length;
+      return `
+        <div style="border-top:1px solid #353D47;margin-top:4px;padding-top:8px;">
+          <button class="sheet-opt" type="button" data-open-archive-modal style="width:100%;background:var(--st-recessed);">
+            <span style="color:var(--st-muted);display:inline-flex;">${V9_ICONS.archive}</span>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:600;">Archive (${archivedProjects.length})</div>
+              <div style="font-size:11px;color:var(--st-selection-border);">${fin} finished · ${can} cancelled</div>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-muted);">View →</span>
+          </button>
+        </div>
+      `;
+    },
+    onExtraClick: (e, { render }) => {
+      const tabBtn = e.target.closest('[data-seam-tab]');
+      if (tabBtn) {
+        const [pid, nextTab] = tabBtn.dataset.seamTab.split('|');
+        const cur = seamTabs.get(pid);
+        if (cur === nextTab) seamTabs.delete(pid);
+        else seamTabs.set(pid, nextTab);
+        render();
+        return true;
+      }
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

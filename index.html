@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProjectBoard — Round 8 Converged Desktop + 2-State Phone Overview &amp; Focus Alone</title>
+<title>ProjectBoard — Round 9 Unobtrusive Archive, AI Sessions, PRs/Issues, Inline Galleries &amp; Quick Todos</title>
 <link rel="stylesheet" href="v2-mariana.css">
 <style>
   .wrap {
-    max-width: 1120px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: 40px 20px 80px;
   }
@@ -28,43 +28,43 @@
     line-height: 1.18;
   }
   .lede {
-    margin: 0 0 28px;
-    max-width: 76ch;
+    margin: 0 0 30px;
+    max-width: 80ch;
     font-size: 15px;
     color: var(--st-muted);
     line-height: 1.6;
   }
 
-  .hero-card {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: 16px;
+  }
+  .p-card {
     background: var(--st-background);
-    border: 1px solid #45515F;
-    border-radius: 11px;
+    border: 1px solid #3E4854;
+    border-radius: 9px;
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    display: grid;
-    grid-template-columns: minmax(280px, 440px) 1fr;
-  }
-  .hero-card:hover { border-color: var(--st-caret); }
-  @media (max-width: 760px) {
-    .hero-card { grid-template-columns: 1fr; }
-  }
-
-  .hero-preview {
-    min-height: 240px;
-    background: var(--st-recessed);
-    border-right: 1px solid #38414C;
-  }
-  @media (max-width: 760px) {
-    .hero-preview { border-right: none; border-bottom: 1px solid #38414C; }
-  }
-  .hero-preview svg { width: 100%; height: 100%; display: block; }
-
-  .hero-body {
-    padding: 22px 24px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+  }
+  .p-card:hover { border-color: var(--st-caret); }
+
+  .preview {
+    height: 198px;
+    background: var(--st-recessed);
+    border-bottom: 1px solid #38414C;
+  }
+  .preview svg { width: 100%; height: 100%; display: block; }
+
+  .p-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
   }
   .p-meta {
     display: flex;
@@ -73,22 +73,22 @@
     font-size: 11px;
     color: var(--st-selection-border);
   }
-  .hero-body h2 { margin: 0; font-size: 20px; color: var(--st-heading); }
-  .hero-body p { margin: 0; font-size: 14px; color: var(--st-muted); line-height: 1.55; }
+  .p-card h2 { margin: 0; font-size: 17px; color: var(--st-heading); }
+  .p-card p { margin: 0; font-size: 13.5px; color: var(--st-muted); }
   .p-list {
     margin: 4px 0 0;
-    padding-left: 18px;
-    font-size: 13.5px;
+    padding-left: 17px;
+    font-size: 13px;
     color: var(--st-foreground);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3.5px;
   }
   .p-cta {
     margin-top: auto;
-    padding-top: 12px;
+    padding-top: 10px;
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 12px;
     color: var(--st-caret);
   }
 
@@ -108,72 +108,159 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">Round 8 · Converged Desktop + Simplified 2-State Phone Overview &amp; Focus Alone</div>
-    <h1>ProjectBoard — Converged Clean Prototype</h1>
+    <div class="eyebrow">Round 9 · Unobtrusive Archive · Pushed AI Conversations · GitHub PRs &amp; Issues · Inline Gallery · Quick Todo Add</div>
+    <h1>ProjectBoard — Converged Base + Visual Card Explorations</h1>
     <p class="lede">
-      Drops <code>vrtti</code> and Quick Note explorations for now and simplifies the phone experience (<code>&le;768px</code>) to a clean <strong>2-state global overview</strong>: tapping any project header strictly flips between <strong>Closed</strong> and <strong>With Todos</strong>, tapping <strong><code>⤢</code> Focus Alone</strong> opens that single project full-screen (with <code>← Back</code>), and the bottom thumb bar stays minimal with the <strong>Workspaces dropdown</strong> from Prototype S, a binary <strong>Todos toggle icon</strong>, <strong>Search</strong>, and <strong>Shelf</strong>.
+      Builds directly on the converged <strong>Prototype V</strong> 27&Prime; desktop &amp; 2-state phone baseline (<code>Closed &harr; With Todos</code> + <code>Focus Alone</code> + minimal bottom thumb bar), exploring <strong>3 visual treatments</strong> for an unobtrusive <strong>Finished / Cancelled Archive</strong>, <strong>AI Conversations</strong> pushed via agent API, <strong>GitHub PRs &amp; Issues</strong>, and <strong>multi-picture Inline Galleries</strong> for non-code projects &mdash; plus inline <strong><code>+ Add todo&hellip;</code></strong> right inside checklist cards and the phone Todos tray.
     </p>
 
-    <a class="hero-card" href="22-converged-clean.html">
-      <div class="hero-preview">
-        <svg viewBox="0 0 440 250" xmlns="http://www.w3.org/2000/svg">
-          <rect width="440" height="250" fill="#22262A"/>
-          <!-- Phone Overview (Left): Closed <-> With Todos + Minimal Thumb Bar -->
-          <rect x="28" y="14" width="166" height="222" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
-          <!-- Closed project banner -->
-          <rect x="37" y="25" width="148" height="26" rx="5" fill="#2E3238" stroke="#99C794"/>
-          <rect x="163" y="30" width="15" height="14" rx="3" fill="#16191D" stroke="#4A5564"/>
-          <!-- With Todos project banner + todos tray -->
-          <rect x="37" y="57" width="148" height="72" rx="6" fill="#2E3238" stroke="#C695C6"/>
-          <rect x="38" y="58" width="146" height="24" rx="5" fill="#C695C6" fill-opacity="0.26"/>
-          <rect x="163" y="63" width="15" height="14" rx="3" fill="#16191D" stroke="#C695C6"/>
-          <rect x="45" y="90" width="8" height="8" rx="1.5" stroke="#A6ACB9" fill="none"/>
-          <rect x="58" y="92" width="96" height="4" rx="1.5" fill="#D8DEE9" opacity="0.8"/>
-          <rect x="45" y="105" width="8" height="8" rx="1.5" stroke="#A6ACB9" fill="none"/>
-          <rect x="58" y="107" width="80" height="4" rx="1.5" fill="#D8DEE9" opacity="0.8"/>
-          <!-- Closed neighbors -->
-          <rect x="37" y="135" width="148" height="25" rx="5" fill="#2E3238" stroke="#F9AE58"/>
-          <rect x="37" y="166" width="148" height="25" rx="5" fill="#2E3238" stroke="#5FB4B4"/>
-          <!-- Minimal Thumb Bar: [● ALL ▾] ... [Todos] [Search] [Shelf] -->
-          <rect x="30" y="206" width="162" height="28" rx="5" fill="#16191D"/>
-          <rect x="37" y="212" width="44" height="16" rx="4" fill="#2E3238"/>
-          <circle cx="44" cy="220" r="2.5" fill="#F9AE58"/>
-          <rect x="115" y="212" width="18" height="16" rx="4" fill="#2E3238" stroke="#F9AE58"/>
-          <rect x="137" y="212" width="18" height="16" rx="4" fill="#2E3238"/>
-          <rect x="159" y="212" width="26" height="16" rx="4" fill="#2E3238"/>
+    <div class="grid">
+      <!-- PROTOTYPE W -->
+      <a class="p-card" href="23-archive-vault-pocket.html">
+        <div class="preview">
+          <svg viewBox="0 0 420 198" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="198" fill="#22262A"/>
+            <!-- Column 1: Coding with Split PRs/Issues + AI Feed -->
+            <rect x="18" y="14" width="164" height="170" rx="7" fill="#2E3238" stroke="#99C794"/>
+            <rect x="25" y="22" width="150" height="44" rx="4" fill="#303841"/>
+            <rect x="31" y="29" width="28" height="10" rx="3" fill="#99C794" fill-opacity="0.25" stroke="#99C794"/>
+            <rect x="65" y="32" width="96" height="4" rx="2" fill="#D8DEE9" opacity="0.8"/>
+            <rect x="31" y="45" width="28" height="10" rx="3" fill="#F9AE58" fill-opacity="0.25" stroke="#F9AE58"/>
+            <rect x="65" y="48" width="88" height="4" rx="2" fill="#D8DEE9" opacity="0.7"/>
+            <rect x="25" y="72" width="150" height="52" rx="4" fill="#303841"/>
+            <circle cx="34" cy="84" r="3" fill="#F9AE58"/>
+            <rect x="42" y="82" width="118" height="4" rx="2" fill="#D8DEE9" opacity="0.8"/>
+            <circle cx="34" cy="98" r="3" fill="#647382"/>
+            <rect x="42" y="96" width="106" height="4" rx="2" fill="#A6ACB9" opacity="0.7"/>
+            <!-- + Add todo row -->
+            <rect x="25" y="130" width="150" height="46" rx="4" fill="#303841"/>
+            <rect x="31" y="156" width="138" height="14" rx="3" fill="#22262A" stroke="#F9AE58" stroke-dasharray="2 2"/>
 
-          <!-- Arrow from ⤢ to Focus Alone -->
-          <path d="M202 88 H234" stroke="#F9AE58" stroke-width="1.8" stroke-dasharray="3 3"/>
-          <polygon points="234,84 241,88 234,92" fill="#F9AE58"/>
+            <!-- Column 2: Attic Hero + 5-Thumb Filmstrip Gallery -->
+            <rect x="192" y="14" width="170" height="170" rx="7" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="200" y="22" width="154" height="84" rx="4" fill="#3B332A"/>
+            <rect x="206" y="88" width="96" height="12" rx="3" fill="#16191D" opacity="0.85"/>
+            <rect x="200" y="111" width="27" height="22" rx="3" fill="#4A4035" stroke="#F9AE58" stroke-width="1.5"/>
+            <rect x="231" y="111" width="27" height="22" rx="3" fill="#38404A"/>
+            <rect x="263" y="111" width="27" height="22" rx="3" fill="#38404A"/>
+            <rect x="295" y="111" width="27" height="22" rx="3" fill="#38404A"/>
+            <rect x="327" y="111" width="27" height="22" rx="3" fill="#38404A"/>
 
-          <!-- Phone Focus Alone (Right): Single Project Full View + [← Back] -->
-          <rect x="246" y="14" width="166" height="222" rx="14" fill="#171A1E" stroke="#46515E" stroke-width="2"/>
-          <rect x="255" y="25" width="148" height="174" rx="7" fill="#2E3238" stroke="#C695C6"/>
-          <rect x="256" y="26" width="146" height="44" rx="6" fill="#C695C6" fill-opacity="0.32"/>
-          <rect x="262" y="77" width="134" height="44" rx="4" fill="#303841"/>
-          <rect x="262" y="127" width="134" height="64" rx="4" fill="#303841"/>
-          <!-- Focus Alone Thumb Bar: [← Back] ... [Shelve →] -->
-          <rect x="248" y="206" width="162" height="28" rx="5" fill="#16191D"/>
-          <rect x="255" y="212" width="46" height="16" rx="4" fill="#2E3238" stroke="#F9AE58"/>
-          <rect x="352" y="212" width="51" height="16" rx="4" fill="#2E3238"/>
-        </svg>
-      </div>
-      <div class="hero-body">
-        <div class="p-meta"><span>PROTOTYPE V · CONVERGED</span><span>27&Prime; Desktop + 2-State Phone Overview</span></div>
-        <h2>Converged Clean Board &amp; Minimal Phone Overview</h2>
-        <p>Unifies the converged 27&Prime; widescreen board (Workspaces rail, resizable wheel-scrollable Minimap with full-height Resize dropdown &amp; icon-only Search, Git M/N, single-row resizable columns, and direct-open Shelf) with the simplified phone UX.</p>
-        <ul class="p-list">
-          <li><strong>2-State Phone Overview:</strong> Tapping a project header only toggles <strong>Closed</strong> &harr; <strong>With Todos</strong> (never unfolds full multi-card stacks inline)</li>
-          <li><strong>Focus Alone (<code>⤢</code>):</strong> Dedicated 3rd view opens one project full-screen with <code>← Back</code> to return to the overview</li>
-          <li><strong>Minimal Bottom Thumb Bar:</strong> <code>ALL ▾</code> Workspace dropdown on the left; binary Todos toggle icon, Search icon, and Shelf button on the right</li>
-          <li><strong>Clean Scope:</strong> <code>vrtti</code> integration and Quick Note UI removed for now</li>
-        </ul>
-        <span class="p-cta">Open Prototype V (Converged Clean) →</span>
-      </div>
-    </a>
+            <!-- Right 54px Shelf with bottom Archive Pocket -->
+            <rect x="374" y="14" width="32" height="170" rx="5" fill="#1C2024" stroke="#2D333B"/>
+            <rect x="380" y="24" width="20" height="48" rx="3" fill="#2E3238"/>
+            <rect x="380" y="78" width="20" height="48" rx="3" fill="#2E3238"/>
+            <rect x="378" y="158" width="24" height="20" rx="4" fill="#2E3238" stroke="#F9AE58"/>
+          </svg>
+        </div>
+        <div class="p-body">
+          <div class="p-meta"><span>PROTOTYPE W</span><span>Shelf Pocket + Split Cards</span></div>
+          <h2>Shelf Archive Pocket &amp; Hero+Filmstrip Gallery</h2>
+          <p>Tucks the Archive into the empty bottom corner of the right-edge Shelf, with structured cards for PRs/Issues, AI sessions, and photos.</p>
+          <ul class="p-list">
+            <li><strong>Archive:</strong> Zero-real-estate <code>🗄 3</code> pocket at bottom of Shelf (and Phone Shelf sheet)</li>
+            <li><strong>GitHub:</strong> Split card showing Open + Merged PRs above Pinned + Open Issues</li>
+            <li><strong>AI:</strong> Clickable 3-session feed (<code>● running</code> / <code>? input</code> / <code>✓ done</code>) with pushed summaries</li>
+            <li><strong>Gallery:</strong> Active hero image + 5 clickable filmstrip thumbnails + Lightbox</li>
+          </ul>
+          <span class="p-cta">Open Prototype W →</span>
+        </div>
+      </a>
 
-    <h2 class="sec-head">Earlier Explorations (Kept Open for Reference)</h2>
+      <!-- PROTOTYPE X -->
+      <a class="p-card" href="24-archive-rail-handoff.html">
+        <div class="preview">
+          <svg viewBox="0 0 420 198" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="198" fill="#22262A"/>
+            <!-- Left Workspaces Rail with bottom Archive Icon -->
+            <rect x="14" y="14" width="34" height="170" rx="5" fill="#171A1E" stroke="#2A3038"/>
+            <rect x="21" y="22" width="20" height="20" rx="5" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="21" y="48" width="20" height="20" rx="5" fill="#2E3238"/>
+            <rect x="21" y="156" width="20" height="20" rx="5" fill="#2E3238" stroke="#99C794"/>
+
+            <!-- Column 1: Under-Header Seam Tabs (Commits | PRs | Issues) + Agent Handoff -->
+            <rect x="58" y="14" width="168" height="170" rx="7" fill="#2E3238" stroke="#C695C6"/>
+            <rect x="59" y="15" width="166" height="26" rx="6" fill="#C695C6" fill-opacity="0.25"/>
+            <rect x="59" y="42" width="166" height="18" fill="#232830"/>
+            <rect x="128" y="45" width="28" height="12" rx="3" fill="#393F46" stroke="#F9AE58"/>
+            <rect x="160" y="45" width="28" height="12" rx="3" fill="#2E3238"/>
+            <rect x="192" y="45" width="28" height="12" rx="3" fill="#2E3238"/>
+            <rect x="59" y="61" width="166" height="44" fill="#1E232A"/>
+            <!-- Latest Agent Handoff box -->
+            <rect x="66" y="113" width="152" height="62" rx="4" fill="#303841"/>
+            <rect x="72" y="121" width="140" height="36" rx="3" fill="#1E232A"/>
+            <rect x="72" y="121" width="2.5" height="36" fill="#F9AE58"/>
+
+            <!-- Column 2: Asymmetric Bento Photo Mosaic -->
+            <rect x="236" y="14" width="168" height="170" rx="7" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="244" y="24" width="84" height="106" rx="4" fill="#463C30"/>
+            <rect x="333" y="24" width="63" height="50" rx="4" fill="#394450"/>
+            <rect x="333" y="79" width="29" height="51" rx="4" fill="#3A473E"/>
+            <rect x="367" y="79" width="29" height="51" rx="4" fill="#242A32"/>
+          </svg>
+        </div>
+        <div class="p-body">
+          <div class="p-meta"><span>PROTOTYPE X</span><span>Rail Vault + Header Seam Tabs</span></div>
+          <h2>Rail Archive, Header PR/Issue Tabs &amp; Bento Gallery</h2>
+          <p>Folds PRs &amp; Issues into the under-header Git seam tabs for zero extra card clutter, highlights the latest AI handoff, and tiles photos in a Bento grid.</p>
+          <ul class="p-list">
+            <li><strong>Archive:</strong> Bottom of Workspaces rail + quiet Search ghost bar when archived projects match</li>
+            <li><strong>GitHub:</strong> Docked under-header seam tabs (<code>● Commits</code> · <code>⑂ PRs</code> · <code>⊙ Issues</code>)</li>
+            <li><strong>AI:</strong> Pinned <strong>Latest Agent Handoff</strong> callout summary + collapsed history</li>
+            <li><strong>Gallery:</strong> Asymmetric 4-tile Bento mosaic with <code>+N</code> badge &amp; Lightbox</li>
+          </ul>
+          <span class="p-cta">Open Prototype X →</span>
+        </div>
+      </a>
+
+      <!-- PROTOTYPE Y -->
+      <a class="p-card" href="25-archive-ledger-compact.html">
+        <div class="preview">
+          <svg viewBox="0 0 420 198" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="198" fill="#22262A"/>
+            <!-- Compact Columns on top -->
+            <rect x="18" y="14" width="186" height="136" rx="7" fill="#2E3238" stroke="#5FB4B4"/>
+            <rect x="26" y="22" width="170" height="52" rx="4" fill="#303841"/>
+            <rect x="32" y="30" width="28" height="10" rx="3" fill="#99C794" fill-opacity="0.25" stroke="#99C794"/>
+            <rect x="66" y="33" width="114" height="4" rx="2" fill="#D8DEE9" opacity="0.8"/>
+            <rect x="32" y="58" width="90" height="4" rx="2" fill="#647382"/>
+            <!-- Dense monospace AI stream -->
+            <rect x="26" y="80" width="170" height="62" rx="4" fill="#303841"/>
+            <rect x="32" y="92" width="156" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.75"/>
+            <rect x="32" y="106" width="144" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.65"/>
+            <rect x="32" y="120" width="150" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.55"/>
+
+            <!-- Horizontal Strip Gallery Column -->
+            <rect x="216" y="14" width="186" height="136" rx="7" fill="#2E3238" stroke="#F9AE58"/>
+            <rect x="224" y="24" width="170" height="74" rx="4" fill="#303841"/>
+            <rect x="230" y="34" width="54" height="54" rx="4" fill="#4B3F31"/>
+            <rect x="289" y="34" width="54" height="54" rx="4" fill="#36424E"/>
+            <rect x="348" y="34" width="42" height="54" rx="4" fill="#39463B"/>
+
+            <!-- Whisper-quiet Page-Bottom Archive Footnote -->
+            <line x1="18" y1="162" x2="402" y2="162" stroke="#323942"/>
+            <rect x="18" y="170" width="172" height="14" rx="3" fill="#1C2024"/>
+            <rect x="26" y="175" width="136" height="4" rx="2" fill="#647382"/>
+          </svg>
+        </div>
+        <div class="p-body">
+          <div class="p-meta"><span>PROTOTYPE Y</span><span>Bottom Footnote + Ultra-Compact</span></div>
+          <h2>Page-Bottom Archive Footnote &amp; Strip Gallery</h2>
+          <p>Maximizes vertical column density: zero icons added to any rail, active-only PRs/Pinned Issues with inline disclosures, and a horizontal photo filmstrip.</p>
+          <ul class="p-list">
+            <li><strong>Archive:</strong> Whisper-quiet 1-line page-bottom footnote (<code>▸ Archive · 2 finished · 1 cancelled</code>)</li>
+            <li><strong>GitHub:</strong> Shows Open PRs &amp; Pinned Issues only; <code>▾ +2 merged</code> &amp; <code>▾ +2 open</code> expand inline</li>
+            <li><strong>AI:</strong> Dense Mariana monospace session log (3–4 conversations in ~95px)</li>
+            <li><strong>Gallery:</strong> Compact horizontal snap-scrolling photo strip</li>
+          </ul>
+          <span class="p-cta">Open Prototype Y →</span>
+        </div>
+      </a>
+    </div>
+
+    <h2 class="sec-head">Converged Baseline &amp; Earlier Rounds (Kept Open)</h2>
     <div class="archive-links">
+      <a class="st-btn is-active" href="22-converged-clean.html">Round 8 · V (Converged Clean Base)</a>
       <a class="st-btn" href="19-accordion-3state-thumb.html">Round 7 · S (3-State + vrtti Card)</a>
       <a class="st-btn" href="20-vrtti-split-tab.html">Round 7 · T (Thumb WS + vrtti Flip)</a>
       <a class="st-btn" href="21-inbox-triage-focus.html">Round 7 · U (Solo Pager + vrtti Inbox)</a>

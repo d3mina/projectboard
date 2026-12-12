@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype W · Shelf Archive Pocket, Split GitHub/AI Cards &amp; Filmstrip Gallery — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v5-shell.css">
+<link rel="stylesheet" href="v6-desktop.css">
+<link rel="stylesheet" href="v9-features.css">
+<style>
+  /* Prototype W Archive Idea: Tucked flush at the bottom of the existing 54px right-edge Shelf (0 extra real estate) */
+  .shelf-arch-pocket {
+    border-top: 1px solid #2D333B;
+    padding: 7px 6px;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .shelf.is-wide .shelf-arch-pocket {
+    padding: 8px 10px;
+  }
+  .shelf-arch-btn {
+    width: 100%;
+    min-height: 30px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    color: var(--st-selection-border);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px 5px;
+  }
+  .shelf-arch-btn:hover {
+    background: var(--st-ui-bg);
+    border-color: #3D4652;
+    color: var(--st-foreground);
+  }
+  .shelf.is-wide .shelf-arch-btn {
+    justify-content: space-between;
+    padding: 5px 9px;
+  }
+  .shelf-arch-label-wide { display: none; }
+  .shelf.is-wide .shelf-arch-label-wide { display: inline; }
+
+  /* Prototype W Gallery Idea: Active Hero Photo + Clickable Filmstrip Thumbnail Row */
+  .gal-w-hero {
+    position: relative;
+    height: 152px;
+    border-radius: 5px;
+    overflow: hidden;
+    cursor: zoom-in;
+    background: var(--st-recessed);
+  }
+  .gal-w-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gal-w-caption {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: rgba(20, 24, 29, 0.84);
+    color: var(--st-foreground);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .gal-w-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .gal-w-thumb {
+    height: 38px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.54;
+    border: 1.5px solid transparent;
+    display: block;
+  }
+  .gal-w-thumb:hover { opacity: 0.85; }
+  .gal-w-thumb.active {
+    opacity: 1;
+    border-color: var(--st-caret);
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="23-archive-vault-pocket.html" class="active">W · Shelf Vault + Split</a>
+        <a href="24-archive-rail-handoff.html">X · Rail Vault + Seam Tabs</a>
+        <a href="25-archive-ledger-compact.html">Y · Bottom Ledger + Compact</a>
+        <a href="22-converged-clean.html">V · Base</a>
+      </nav>
+      <span class="quiet-hint">Archive pocket at Shelf bottom · Split PRs/Issues card · AI Session list · Hero+Thumb gallery · +Add todo</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <div id="centerNotice"></div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+
+      <div id="pageBottomSlot"></div>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <main class="mob-shell" id="mobShell"></main>
+  <nav class="mob-bar" id="mobBar" aria-label="Mobile controls"></nav>
+
+  <div class="mob-sheet-backdrop" id="mobSheetBackdrop">
+    <div class="mob-sheet" id="mobSheet" role="dialog"></div>
+  </div>
+
+  <div class="arch-modal-backdrop" id="archModalBackdrop"></div>
+  <div class="gal-lightbox" id="galLightbox" role="dialog" aria-label="Photo Gallery"></div>
+
+  <div class="phone-sim-backdrop" id="phoneSimModal">
+    <div style="display:flex;align-items:center;gap:12px;color:var(--st-muted);font-family:var(--font-mono);font-size:12px;">
+      <span>390×844 Phone Preview (Prototype W)</span>
+      <button class="st-btn" type="button" data-close-phone-sim>✕ Close</button>
+    </div>
+    <div class="phone-bezel"><iframe id="phoneSimFrame" title="Phone Simulator"></iframe></div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV9State, resetV9State, saveV9State, escapeHtml, V9_ICONS
+  } from './v9-shared.js';
+  import { mountV9App } from './v9-mount.js';
+
+  const KEY = 'projectboard_v9_proto_w_v1';
+  let appState = loadV9State(KEY);
+
+  function renderGalleryCardW(p) {
+    const gal = p.gallery;
+    if (!gal?.photos?.length) return '';
+    const idx = Math.min(gal.photos.length - 1, Math.max(0, gal.activeIdx || 0));
+    const cur = gal.photos[idx];
+    return `
+      <div class="spec-card" data-gallery-card="${p.id}">
+        <div class="spec-head">
+          <span class="spec-title">${V9_ICONS.photo} ${escapeHtml(gal.title || 'Gallery')}</span>
+          <span>${idx + 1} / ${gal.photos.length}</span>
+        </div>
+        <div class="gal-w-hero" data-open-gallery="${p.id}|${idx}" title="Click to open full gallery">
+          <img src="${escapeHtml(cur.src)}" alt="${escapeHtml(cur.label)}">
+          <div class="gal-w-caption"><strong>${escapeHtml(cur.label)}</strong> · ${escapeHtml(cur.caption)}</div>
+        </div>
+        <div class="gal-w-strip" style="grid-template-columns:repeat(${Math.min(5, gal.photos.length)}, 1fr);">
+          ${gal.photos.map((ph, i) => `
+            <img class="gal-w-thumb ${i === idx ? 'active' : ''}" src="${escapeHtml(ph.src)}" alt="${escapeHtml(ph.label)}"
+                 title="${escapeHtml(ph.label)}" data-select-gal-thumb="${p.id}|${i}">
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGitHubSplitCardW(p) {
+    const gh = p.github;
+    if (!gh) return '';
+    const openPrs = (gh.prs || []).filter(x => x.state !== 'merged');
+    const mergedPrs = (gh.prs || []).filter(x => x.state === 'merged').slice(0, 2);
+    const pinnedIss = (gh.issues || []).filter(x => x.pinned);
+    const openIss = (gh.issues || []).filter(x => !x.pinned).slice(0, 2);
+
+    return `
+      <div class="spec-card" data-gh-card="${p.id}">
+        <div class="spec-head">
+          <span class="spec-title">${V9_ICONS.pr} Pull Requests &amp; Issues</span>
+          <span>${escapeHtml(gh.repo)}</span>
+        </div>
+
+        <div class="gh-sublabel">PRs (${openPrs.length} open · ${mergedPrs.length} recent merged)</div>
+        ${openPrs.map(pr => `
+          <div class="gh-line">
+            <span class="gh-pill ${pr.state === 'draft' ? 'pr-draft' : 'pr-open'}">#${pr.num}</span>
+            <span class="gh-line-title" title="${escapeHtml(pr.title)}">${escapeHtml(pr.title)}</span>
+            <span class="gh-line-stat">
+              <span class="gh-diff-plus">+${pr.plus}</span> <span class="gh-diff-minus">−${pr.minus}</span>
+              ${pr.ci === 'pass' ? ' · <span style="color:var(--st-green);">✓</span>' : ''}
+            </span>
+          </div>
+        `).join('')}
+        ${mergedPrs.map(pr => `
+          <div class="gh-line is-merged">
+            <span class="gh-pill pr-merged">✓ #${pr.num}</span>
+            <span class="gh-line-title" title="${escapeHtml(pr.title)}">${escapeHtml(pr.title)}</span>
+            <span class="gh-line-stat">merged ${escapeHtml(pr.age)}</span>
+          </div>
+        `).join('')}
+
+        <div class="gh-sublabel" style="border-top:1px solid rgba(255,255,255,0.05);padding-top:5px;">Issues (${pinnedIss.length} pinned · ${openIss.length} open)</div>
+        ${pinnedIss.map(is => `
+          <div class="gh-line">
+            <span class="gh-pill iss-pin">${V9_ICONS.pin}#${is.num}</span>
+            <span class="gh-line-title" title="${escapeHtml(is.title)}">${escapeHtml(is.title)}</span>
+            <span class="gh-line-stat">${escapeHtml(is.label)}</span>
+          </div>
+        `).join('')}
+        ${openIss.map(is => `
+          <div class="gh-line">
+            <span class="gh-pill iss-open">#${is.num}</span>
+            <span class="gh-line-title" title="${escapeHtml(is.title)}">${escapeHtml(is.title)}</span>
+            <span class="gh-line-stat">${escapeHtml(is.age)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderAiFeedCardW(p, expandedAiIds) {
+    const list = p.aiSessions;
+    if (!list?.length) return '';
+    return `
+      <div class="spec-card" data-ai-card="${p.id}">
+        <div class="spec-head">
+          <span class="spec-title">${V9_ICONS.spark} AI Conversations (${list.length})</span>
+          <span>agent API</span>
+        </div>
+        ${list.map(s => `
+          <div class="ai-row ${expandedAiIds.has(s.id) ? 'open' : ''}">
+            <button class="ai-row-btn" type="button" data-toggle-ai="${s.id}">
+              <i class="ai-dot ${s.status}" title="${escapeHtml(s.status)}"></i>
+              <span class="ai-row-title">${escapeHtml(s.title)}</span>
+              <span class="ai-row-meta">${escapeHtml(s.source)} · ${escapeHtml(s.age)}</span>
+            </button>
+            <div class="ai-row-detail">
+              <div>${escapeHtml(s.summary)}</div>
+              <div class="ai-detail-foot">
+                <span>${escapeHtml(s.agent)} · ${s.turns} turns</span>
+                <span class="ai-jump-pill">↗ Open session</span>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  mountV9App({
+    getAppState: () => appState,
+    resetAppState: () => { appState = resetV9State(KEY); },
+    saveState: st => saveV9State(st, KEY),
+    renderSpecialtyCardsHtml: (p, { expandedAiIds }) => `
+      ${renderGalleryCardW(p)}
+      ${renderGitHubSplitCardW(p)}
+      ${renderAiFeedCardW(p, expandedAiIds)}
+    `,
+    renderShelfFooterHtml: ({ archivedProjects }) => `
+      <div class="shelf-arch-pocket">
+        <button class="shelf-arch-btn" type="button" data-open-archive-modal title="Archive (${archivedProjects.length} finished or cancelled projects)">
+          <span style="display:inline-flex;align-items:center;gap:5px;">
+            ${V9_ICONS.archive}
+            <span class="shelf-arch-label-wide">Archive (Finished / Cancelled)</span>
+          </span>
+          <span>${archivedProjects.length}</span>
+        </button>
+      </div>
+    `,
+    renderMobileSheetFooterHtml: ({ mode, archivedProjects }) => {
+      if (mode !== 'shelf') return '';
+      const fin = archivedProjects.filter(p => p.archive?.status === 'finished').length;
+      const can = archivedProjects.filter(p => p.archive?.status === 'cancelled').length;
+      return `
+        <div style="border-top:1px solid #353D47;margin-top:4px;padding-top:8px;">
+          <button class="sheet-opt" type="button" data-open-archive-modal style="width:100%;background:var(--st-recessed);">
+            <span style="color:var(--st-muted);display:inline-flex;">${V9_ICONS.archive}</span>
+            <div style="flex:1;">
+              <div style="font-size:13px;font-weight:600;">Archive (${archivedProjects.length})</div>
+              <div style="font-size:11px;color:var(--st-selection-border);">${fin} finished · ${can} cancelled</div>
+            </div>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--st-muted);">Open →</span>
+          </button>
+        </div>
+      `;
+    }
+  });
+</script>
+</body>
+</html>
