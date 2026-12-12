@@ -1,0 +1,8 @@
+Change: Add Round 2 Mariana-themed column-per-project prototypes (D: Card Lanes + Drawer, E: Seamless Doc Sheet + Shelf, F: Desk Views + Stash) with natural full-page vertical scroll and draggable .md/.txt/.html snippet cards.
+Preconditions: Open index.html in a browser with clean seed state (or click Reset).
+User Flow:
+1. Open Prototype D (04-card-lanes-drawer.html), toggle a Markdown checkbox inside a card, edit a card's raw .md/.txt/.html snippet and save, move a card up/down, send a project column into the right-edge sticky Drawer, and restore a project back onto the Desk.
+2. Open Prototype E (05-seamless-doc-shelf.html), click "1-File" on a project to edit the combined "---"-delimited document, apply sections, toggle Seamless Sheet vs Spaced Cards, and click rows in the right-edge Shelf sidebar to show/hide columns on the Desk.
+3. Open Prototype F (06-desk-presets-stash.html), switch between Desk Views ("Code Only", "House & Hardware", "Current Focus"), toggle a column between 1x and 2x width, and save a custom Desk View.
+4. Resize viewport across 2560x1440 (27" QHD), 1920x1080, and 390x844 (phone).
+Expected Result: Zero console/page/HTTP errors; zero unintended root horizontal overflow on desktop or 390px phone; long columns expand downward naturally with page scroll (no trapped inner column scrollboxes); card edits and desk/drawer state persist via localStorage.

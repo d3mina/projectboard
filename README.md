@@ -1,24 +1,19 @@
 # ProjectBoard — Visual Multi-Project Overview Prototypes
 
-Zero-build HTML/CSS/ES-module exploration prototypes for a **column-per-project** personal overview dashboard (non-Kanban), designed primarily for a **27" widescreen monitor** while adapting fluidly down to tablets and phones.
+Zero-build HTML/CSS/ES-module exploration prototypes for a **column-per-project** personal overview dashboard (non-Kanban), targeting a **27" widescreen monitor** and scaling fluidly down to tablets and phones.
 
-## Live Prototypes
+## Round 2 — Simplified `urza/editor` Mariana Prototypes (Natural Scroll + `.md/.txt/.html` Cards)
 
-- **[Exploration Hub (`index.html`)](./index.html)** — Side-by-side overview and UX matrix
-- **[Prototype A — The Stage & Parked Shelf (`01-stage-and-shelf.html`)](./01-stage-and-shelf.html)**
-  - `100dvh` two-altitude widescreen HUD: vibrant color-tinted active project pillars above, zero-guilt horizontal Parked Shelf dock below
-  - Album-art cover color bleed, `+14d` staleness cooling simulator, parking breadcrumb prompt, inline LLM Git status draft, and mobile Swipe-Deck toggle
-- **[Prototype B — Asymmetric Spotlight & Spine Cabinet (`02-spotlight-cabinet.html`)](./02-spotlight-cabinet.html)**
-  - Full-height columns with `2×` Spotlight dossier for the primary focus project + `1×` pillars
-  - Interactive Shape-Up Certainty Hill Curves (drag dot uphill/downhill), Status History Spark-Log, and collapsible right-edge vertical Book-Spine Cabinet for parked projects
+- **[Exploration Hub (`index.html`)](./index.html)**
+- **[Prototype D — Clean Card Lanes + Side Drawer (`04-card-lanes-drawer.html`)](./04-card-lanes-drawer.html)**
+  - Natural full-page scroll, Sublime Text 4 Mariana color theme, discrete draggable `.md` / `.txt` / `.html` cards, inline raw source editor, and sticky right-edge **Drawer**.
+- **[Prototype E — Seamless Doc Sheet + Buffer Shelf (`05-seamless-doc-shelf.html`)](./05-seamless-doc-shelf.html)**
+  - Continuous Mariana document sheet per column where `---` sections drag up/down, 1-click **📄 1-File** unified document editor, Seamless ↔ Spaced toggle, and `urza/editor`-style **Shelf** sidebar.
+- **[Prototype F — Desk Working Sets + Stash (`06-desk-presets-stash.html`)](./06-desk-presets-stash.html)**
+  - Folder-of-snippets model (`01.html`, `02.md`), saved 1-click **Desk Views** (*Current Focus*, *Code Only*, *House & Hardware*), per-column `1× / 2×` width toggle, and sticky right-edge **Stash**.
+
+## Round 1 Archive
+
+- **[Prototype A — Stage & Bottom Shelf (`01-stage-and-shelf.html`)](./01-stage-and-shelf.html)**
+- **[Prototype B — Asymmetric Spotlight & Spines (`02-spotlight-cabinet.html`)](./02-spotlight-cabinet.html)**
 - **[Prototype C — Studio Pinboard Lanes (`03-studio-pinboard.html`)](./03-studio-pinboard.html)**
-  - Milanote-inspired tactile dot-grid studio wall with Dark Slate ↔ Warm Cork/Paper theme switch
-  - Individually reorderable modular blocks inside each project lane (Polaroid photos, sticky status note, checklist, clickable color/material swatches, Git/LLM pulse, metrics), live 27" density slider, category spotlight lens, and pinned Parked Postcards rail
-
-## Running Locally
-
-Serve the directory with any static HTTP server (needed for ES module imports):
-
-```bash
-python3 -m http.server 8080
-```

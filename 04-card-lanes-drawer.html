@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype D · Card Lanes &amp; Side Drawer — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<style>
+  /* Outer shell: natural document height (no inner column scroll traps).
+     The right-edge Drawer uses position: sticky so it stays reachable while scrolling long columns. */
+  .shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100dvh - 43px);
+  }
+
+  .desk {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 20px 64px;
+  }
+
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--lane-min, 300px)), 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Project Column: simple Mariana chrome, no gradients or glass effects */
+  .lane {
+    --accent: #99C794;
+    background: var(--st-ui-bg);
+    border: 1px solid #363D47;
+    border-top: 3px solid var(--accent);
+    border-radius: 7px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .lane.lane-drop-before {
+    box-shadow: -3px 0 0 0 var(--st-caret);
+  }
+  .lane.is-dragging { opacity: 0.45; }
+
+  .lane-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 2px 4px;
+    cursor: grab;
+  }
+  .lane-title-wrap { min-width: 0; }
+  .lane-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--st-heading);
+    line-height: 1.25;
+  }
+  .lane-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--st-selection-border);
+    margin-top: 2px;
+  }
+  .lane-head-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .quiet-btn {
+    background: transparent;
+    color: var(--st-muted);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .quiet-btn:hover {
+    background: var(--st-selected);
+    border-color: #46515E;
+    color: var(--st-heading);
+  }
+
+  /* Draggable Snippet Cards (.md / .txt / .html) */
+  .cards-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .snip-card {
+    background: var(--st-background);
+    border: 1px solid #3B444E;
+    border-radius: 6px;
+    padding: 10px 11px;
+    position: relative;
+  }
+  .snip-card:hover {
+    border-color: #505D6B;
+  }
+  .snip-card.card-dragging { opacity: 0.4; }
+  .snip-card.card-drop-above {
+    box-shadow: 0 -2px 0 0 var(--st-caret);
+  }
+
+  /* Subtle card toolbar: quiet until hovered (always accessible via focus/tap) */
+  .card-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--st-selection-border);
+  }
+  .card-grip {
+    cursor: grab;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+  }
+  .fmt-tag {
+    padding: 0 5px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.18);
+    color: var(--st-muted);
+  }
+  .card-tools {
+    display: inline-flex;
+    gap: 2px;
+    opacity: 0.35;
+  }
+  .snip-card:hover .card-tools,
+  .snip-card:focus-within .card-tools {
+    opacity: 1;
+  }
+  .tool-ico {
+    background: transparent;
+    border: none;
+    color: var(--st-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .tool-ico:hover { background: var(--st-selected); color: var(--st-heading); }
+
+  .add-card-row {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .add-card-btn {
+    flex: 1;
+    background: transparent;
+    border: 1px dashed #3E4752;
+    color: var(--st-selection-border);
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .add-card-btn:hover {
+    border-color: var(--st-selection-border);
+    color: var(--st-foreground);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  /* RIGHT-EDGE STICKY SIDE DRAWER (urza/editor #sidebar aesthetic) */
+  .drawer {
+    position: sticky;
+    top: 43px;
+    height: calc(100dvh - 43px);
+    width: 52px;
+    flex-shrink: 0;
+    background: var(--st-recessed);
+    border-left: 1px solid #2D333B;
+    display: flex;
+    flex-direction: column;
+    transition: width 0.14s ease;
+    overflow: hidden;
+    z-index: 20;
+  }
+  .drawer.open { width: 284px; }
+  .drawer.drag-over {
+    box-shadow: inset 2px 0 0 0 var(--st-caret);
+    background: #23282E;
+  }
+
+  .drawer-top {
+    padding: 9px 8px;
+    border-bottom: 1px solid #2D333B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-toggle {
+    width: 100%;
+    background: var(--st-ui-bg);
+    border: 1px solid #38404A;
+    color: var(--st-foreground);
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .drawer-toggle:hover { background: var(--st-selected); }
+
+  /* Collapsed vertical spines inside Drawer */
+  .drawer-spines {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .drawer.open .drawer-spines { display: none; }
+
+  .spine-tab {
+    --accent: #6699CC;
+    width: 36px;
+    padding: 8px 4px;
+    background: var(--st-ui-bg);
+    border: 1px solid #363D47;
+    border-top: 3px solid var(--accent);
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .spine-tab:hover { background: var(--st-selected); border-color: var(--st-selection-border); }
+  .spine-label {
+    writing-mode: vertical-rl;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--st-muted);
+    max-height: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Expanded Drawer project rows */
+  .drawer-list {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .drawer.open .drawer-list { display: flex; }
+
+  .drawer-hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--st-selection-border);
+    line-height: 1.45;
+    padding: 0 2px 4px;
+  }
+
+  .drawer-item {
+    --accent: #6699CC;
+    background: var(--st-ui-bg);
+    border: 1px solid #363D47;
+    border-left: 3px solid var(--accent);
+    border-radius: 5px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: grab;
+  }
+  .drawer-item:hover { background: var(--st-selected); }
+  .drawer-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .drawer-item-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--st-heading);
+  }
+  .drawer-item-note {
+    font-size: 12px;
+    color: var(--st-muted);
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  /* Tablet & Phone: slide-over Drawer so columns get 100% width */
+  @media (max-width: 860px) {
+    .desk { padding: 12px 12px 56px; }
+    .quiet-hint { display: none; }
+    .drawer {
+      position: fixed;
+      right: 0;
+      top: 43px;
+      height: calc(100dvh - 43px);
+      width: 0;
+      border-left: none;
+      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
+    }
+    .drawer.open {
+      width: min(88vw, 310px);
+      border-left: 1px solid #38404A;
+    }
+    .card-tools { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="04-card-lanes-drawer.html" class="active">D · Card Lanes + Drawer</a>
+        <a href="05-seamless-doc-shelf.html">E · Doc Sheet + Shelf</a>
+        <a href="06-desk-presets-stash.html">F · Desk Views + Stash</a>
+      </nav>
+      <span class="quiet-hint">Mariana theme · Natural page scroll · Drag cards up/down or across columns</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn" id="btnWidth" type="button" title="Adjust column density">Cols: Standard</button>
+      <button class="st-btn" id="btnNewProj" type="button">+ Project</button>
+      <button class="st-btn" id="btnDrawerTop" type="button">Drawer (5)</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <main class="desk" id="desk">
+      <section class="lanes" id="lanes"></section>
+    </main>
+
+    <aside class="drawer" id="drawer" aria-label="Side Drawer for set-aside projects">
+      <div class="drawer-top">
+        <button class="drawer-toggle" id="drawerToggle" type="button" title="Toggle Side Drawer">▾ 5</button>
+      </div>
+      <div class="drawer-spines" id="drawerSpines"></div>
+      <div class="drawer-list" id="drawerList"></div>
+    </aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV2Projects, saveV2Projects, resetV2Projects,
+    renderSnippet, toggleMarkdownCheckbox, escapeHtml, uid, MARIANA_ACCENTS
+  } from './v2-data.js';
+
+  let projects = loadV2Projects();
+  let drawerOpen = false;
+  let editingCardKey = null; // "projectId|cardId"
+  let draggedLaneId = null;
+  let draggedCard = null; // { projectId, cardId }
+  const densitySteps = [
+    { label: 'Cols: Standard', px: 300 },
+    { label: 'Cols: Wide',     px: 380 },
+    { label: 'Cols: Compact',  px: 245 }
+  ];
+  let densityIdx = 0;
+
+  const lanesEl = document.getElementById('lanes');
+  const drawerEl = document.getElementById('drawer');
+  const spinesEl = document.getElementById('drawerSpines');
+  const listEl = document.getElementById('drawerList');
+
+  function render() {
+    const onDesk = projects.filter(p => p.onDesk);
+    const inDrawer = projects.filter(p => !p.onDesk);
+
+    document.getElementById('btnDrawerTop').textContent = `Drawer (${inDrawer.length})`;
+    document.getElementById('drawerToggle').textContent = drawerOpen
+      ? `Side Drawer (${inDrawer.length}) →`
+      : `← ${inDrawer.length}`;
+
+    lanesEl.innerHTML = onDesk.map((p, pIdx) => `
+      <article class="lane" data-lane="${p.id}" style="--accent:${p.accent}">
+        <header class="lane-head" draggable="true" data-lane-drag="${p.id}" title="Drag header to reorder columns or drop into right Drawer">
+          <div class="lane-title-wrap">
+            <h2 class="lane-title">${escapeHtml(p.name)}</h2>
+            <div class="lane-meta">${escapeHtml(p.meta)} · ${escapeHtml(p.updated)}</div>
+          </div>
+          <div class="lane-head-btns">
+            ${pIdx > 0 ? `<button class="quiet-btn" type="button" data-col-move="${p.id}|-1" title="Move column left">←</button>` : ''}
+            ${pIdx < onDesk.length - 1 ? `<button class="quiet-btn" type="button" data-col-move="${p.id}|1" title="Move column right">→</button>` : ''}
+            <button class="quiet-btn" type="button" data-to-drawer="${p.id}" title="Set aside in right Drawer to clear current view">Drawer →</button>
+          </div>
+        </header>
+
+        <div class="cards-list" data-cards-for="${p.id}">
+          ${(p.cards || []).map((card, cIdx) => {
+            const key = `${p.id}|${card.id}`;
+            if (editingCardKey === key) {
+              return `
+                <div class="snip-card">
+                  <div class="card-editor" data-editor="${key}">
+                    <textarea spellcheck="false">${escapeHtml(card.raw)}</textarea>
+                    <div class="card-editor-bar">
+                      <select data-fmt>
+                        <option value="md" ${card.format === 'md' ? 'selected' : ''}>Markdown (.md)</option>
+                        <option value="txt" ${card.format === 'txt' ? 'selected' : ''}>Plain text (.txt)</option>
+                        <option value="html" ${card.format === 'html' ? 'selected' : ''}>HTML snippet (.html)</option>
+                      </select>
+                      <div style="display:flex;gap:5px;">
+                        <button class="st-btn" type="button" data-cancel-edit>Cancel</button>
+                        <button class="st-btn is-active" type="button" data-save-edit="${key}">Save</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="snip-card" draggable="true" data-card="${key}">
+                <div class="card-chrome">
+                  <span class="card-grip" title="Drag card up/down or into another project">⠿ <span class="fmt-tag">.${escapeHtml(card.format)}</span></span>
+                  <span class="card-tools">
+                    ${cIdx > 0 ? `<button class="tool-ico" type="button" data-card-step="${key}|-1" title="Move card up">↑</button>` : ''}
+                    ${cIdx < p.cards.length - 1 ? `<button class="tool-ico" type="button" data-card-step="${key}|1" title="Move card down">↓</button>` : ''}
+                    <button class="tool-ico" type="button" data-edit="${key}" title="Edit raw snippet (or double-click card)">✎</button>
+                    <button class="tool-ico" type="button" data-del="${key}" title="Delete card">✕</button>
+                  </span>
+                </div>
+                <div class="card-body" data-dbl-edit="${key}">
+                  ${renderSnippet(card, p.id)}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="add-card-row">
+          <button class="add-card-btn" type="button" data-add-card="${p.id}|md">+ .md</button>
+          <button class="add-card-btn" type="button" data-add-card="${p.id}|txt">+ .txt</button>
+          <button class="add-card-btn" type="button" data-add-card="${p.id}|html">+ .html</button>
+        </div>
+      </article>
+    `).join('');
+
+    spinesEl.innerHTML = inDrawer.map(p => `
+      <div class="spine-tab" style="--accent:${p.accent}" data-open-drawer="${p.id}" title="${escapeHtml(p.name)} — click to open Drawer">
+        <span class="spine-label">${escapeHtml(p.name)}</span>
+      </div>
+    `).join('');
+
+    listEl.innerHTML = `
+      <div class="drawer-hint">Set projects aside here to clear your current view — drag or click <strong>← Desk</strong> anytime to bring them back.</div>
+      ${inDrawer.map(p => `
+        <div class="drawer-item" draggable="true" data-drawer-proj="${p.id}" style="--accent:${p.accent}">
+          <div class="drawer-item-top">
+            <span class="drawer-item-name">${escapeHtml(p.name)}</span>
+            <button class="quiet-btn" type="button" data-to-desk="${p.id}">← Desk</button>
+          </div>
+          <div class="lane-meta">${escapeHtml(p.meta)} · ${p.cards?.length || 0} cards</div>
+          <p class="drawer-item-note">${escapeHtml(p.stashNote || '')}</p>
+        </div>
+      `).join('')}
+    `;
+
+    bindDragEvents();
+  }
+
+  function bindDragEvents() {
+    // Column dragging (reorder on desk or move to/from Drawer)
+    document.querySelectorAll('[data-lane-drag], [data-drawer-proj]').forEach(el => {
+      el.addEventListener('dragstart', e => {
+        if (e.target.closest('button')) { e.preventDefault(); return; }
+        e.stopPropagation();
+        draggedCard = null;
+        draggedLaneId = el.dataset.laneDrag || el.dataset.drawerProj;
+        el.closest('.lane')?.classList.add('is-dragging');
+        e.dataTransfer.setData('text/plain', draggedLaneId);
+      });
+      el.addEventListener('dragend', () => {
+        draggedLaneId = null;
+        document.querySelectorAll('.is-dragging, .lane-drop-before').forEach(x => {
+          x.classList.remove('is-dragging', 'lane-drop-before');
+        });
+        drawerEl.classList.remove('drag-over');
+      });
+    });
+
+    document.querySelectorAll('.lane').forEach(lane => {
+      lane.addEventListener('dragover', e => {
+        // Accept either a column reorder OR a snippet card dropped into an empty/bottom lane area
+        if (draggedLaneId && draggedLaneId !== lane.dataset.lane) {
+          e.preventDefault();
+          document.querySelectorAll('.lane-drop-before').forEach(x => x.classList.remove('lane-drop-before'));
+          lane.classList.add('lane-drop-before');
+        } else if (draggedCard && draggedCard.projectId !== lane.dataset.lane) {
+          e.preventDefault();
+        }
+      });
+      lane.addEventListener('dragleave', () => lane.classList.remove('lane-drop-before'));
+      lane.addEventListener('drop', e => {
+        lane.classList.remove('lane-drop-before');
+        if (draggedLaneId && draggedLaneId !== lane.dataset.lane) {
+          e.preventDefault();
+          const sIdx = projects.findIndex(p => p.id === draggedLaneId);
+          const [moved] = projects.splice(sIdx, 1);
+          moved.onDesk = true;
+          const tIdx = projects.findIndex(p => p.id === lane.dataset.lane);
+          projects.splice(tIdx, 0, moved);
+          saveV2Projects(projects);
+          render();
+        } else if (draggedCard && draggedCard.projectId !== lane.dataset.lane) {
+          e.preventDefault();
+          moveCardTo(draggedCard.projectId, draggedCard.cardId, lane.dataset.lane, null);
+        }
+      });
+    });
+
+    // Snippet Card dragging (up/down inside column or across columns)
+    document.querySelectorAll('[data-card]').forEach(cardEl => {
+      cardEl.addEventListener('dragstart', e => {
+        if (e.target.closest('button, input, textarea, select, a')) {
+          e.preventDefault();
+          return;
+        }
+        e.stopPropagation();
+        const [projectId, cardId] = cardEl.dataset.card.split('|');
+        draggedLaneId = null;
+        draggedCard = { projectId, cardId };
+        cardEl.classList.add('card-dragging');
+        e.dataTransfer.setData('text/plain', cardEl.dataset.card);
+      });
+      cardEl.addEventListener('dragend', () => {
+        draggedCard = null;
+        cardEl.classList.remove('card-dragging');
+        document.querySelectorAll('.card-drop-above').forEach(x => x.classList.remove('card-drop-above'));
+      });
+      cardEl.addEventListener('dragover', e => {
+        if (!draggedCard) return;
+        const [tProj, tCard] = cardEl.dataset.card.split('|');
+        if (tProj === draggedCard.projectId && tCard === draggedCard.cardId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('.card-drop-above').forEach(x => x.classList.remove('card-drop-above'));
+        cardEl.classList.add('card-drop-above');
+      });
+      cardEl.addEventListener('dragleave', () => cardEl.classList.remove('card-drop-above'));
+      cardEl.addEventListener('drop', e => {
+        if (!draggedCard) return;
+        const [tProj, tCard] = cardEl.dataset.card.split('|');
+        if (tProj === draggedCard.projectId && tCard === draggedCard.cardId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        cardEl.classList.remove('card-drop-above');
+        moveCardTo(draggedCard.projectId, draggedCard.cardId, tProj, tCard);
+      });
+    });
+
+    // Double-click any card body to edit its raw md/txt/html snippet
+    document.querySelectorAll('[data-dbl-edit]').forEach(body => {
+      body.addEventListener('dblclick', e => {
+        if (e.target.closest('input, a, img')) return;
+        editingCardKey = body.dataset.dblEdit;
+        render();
+      });
+    });
+  }
+
+  function moveCardTo(srcProjId, srcCardId, dstProjId, beforeCardId) {
+    const srcP = projects.find(p => p.id === srcProjId);
+    const dstP = projects.find(p => p.id === dstProjId);
+    if (!srcP || !dstP) return;
+    const cIdx = srcP.cards.findIndex(c => c.id === srcCardId);
+    if (cIdx < 0) return;
+    const [card] = srcP.cards.splice(cIdx, 1);
+    if (!beforeCardId) {
+      dstP.cards.push(card);
+    } else {
+      const tIdx = dstP.cards.findIndex(c => c.id === beforeCardId);
+      dstP.cards.splice(tIdx < 0 ? dstP.cards.length : tIdx, 0, card);
+    }
+    saveV2Projects(projects);
+    render();
+  }
+
+  // Drawer drop target
+  drawerEl.addEventListener('dragover', e => {
+    if (!draggedLaneId) return;
+    e.preventDefault();
+    drawerEl.classList.add('drag-over');
+  });
+  drawerEl.addEventListener('dragleave', e => {
+    if (!drawerEl.contains(e.relatedTarget)) drawerEl.classList.remove('drag-over');
+  });
+  drawerEl.addEventListener('drop', e => {
+    if (!draggedLaneId) return;
+    e.preventDefault();
+    drawerEl.classList.remove('drag-over');
+    const p = projects.find(x => x.id === draggedLaneId);
+    if (p) {
+      p.onDesk = false;
+      drawerOpen = true;
+      drawerEl.classList.add('open');
+      saveV2Projects(projects);
+      render();
+    }
+  });
+
+  function setDrawer(open) {
+    drawerOpen = typeof open === 'boolean' ? open : !drawerOpen;
+    drawerEl.classList.toggle('open', drawerOpen);
+    render();
+  }
+
+  document.getElementById('drawerToggle').addEventListener('click', () => setDrawer());
+  document.getElementById('btnDrawerTop').addEventListener('click', () => setDrawer());
+
+  document.addEventListener('click', e => {
+    // Toggle Markdown task checkbox directly in card.raw
+    const check = e.target.closest('[data-md-check]');
+    if (check) {
+      const [pid, cid, lineStr] = check.dataset.mdCheck.split('|');
+      const p = projects.find(x => x.id === pid);
+      const c = p?.cards?.find(x => x.id === cid);
+      if (c) {
+        c.raw = toggleMarkdownCheckbox(c.raw, Number(lineStr));
+        p.updated = 'Just now';
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    const toDrawer = e.target.closest('[data-to-drawer]');
+    if (toDrawer) {
+      const p = projects.find(x => x.id === toDrawer.dataset.toDrawer);
+      if (p) { p.onDesk = false; saveV2Projects(projects); render(); }
+      return;
+    }
+
+    const toDesk = e.target.closest('[data-to-desk]');
+    if (toDesk) {
+      const p = projects.find(x => x.id === toDesk.dataset.toDesk);
+      if (p) { p.onDesk = true; saveV2Projects(projects); render(); }
+      return;
+    }
+
+    if (e.target.closest('[data-open-drawer]')) { setDrawer(true); return; }
+
+    const colMove = e.target.closest('[data-col-move]');
+    if (colMove) {
+      const [pid, dirStr] = colMove.dataset.colMove.split('|');
+      const onDesk = projects.filter(p => p.onDesk);
+      const idx = onDesk.findIndex(p => p.id === pid);
+      const other = onDesk[idx + Number(dirStr)];
+      if (other) {
+        const a = projects.findIndex(p => p.id === pid);
+        const b = projects.findIndex(p => p.id === other.id);
+        [projects[a], projects[b]] = [projects[b], projects[a]];
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    const step = e.target.closest('[data-card-step]');
+    if (step) {
+      const [pid, cid, dirStr] = step.dataset.cardStep.split('|');
+      const p = projects.find(x => x.id === pid);
+      if (p) {
+        const i = p.cards.findIndex(c => c.id === cid);
+        const j = i + Number(dirStr);
+        if (p.cards[j]) {
+          [p.cards[i], p.cards[j]] = [p.cards[j], p.cards[i]];
+          saveV2Projects(projects);
+          render();
+        }
+      }
+      return;
+    }
+
+    const editBtn = e.target.closest('[data-edit]');
+    if (editBtn) { editingCardKey = editBtn.dataset.edit; render(); return; }
+
+    if (e.target.closest('[data-cancel-edit]')) { editingCardKey = null; render(); return; }
+
+    const saveBtn = e.target.closest('[data-save-edit]');
+    if (saveBtn) {
+      const key = saveBtn.dataset.saveEdit;
+      const [pid, cid] = key.split('|');
+      const box = document.querySelector(`[data-editor="${key}"]`);
+      const p = projects.find(x => x.id === pid);
+      const c = p?.cards?.find(x => x.id === cid);
+      if (c && box) {
+        c.raw = box.querySelector('textarea').value;
+        c.format = box.querySelector('[data-fmt]').value;
+        p.updated = 'Just now';
+        editingCardKey = null;
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) {
+      const [pid, cid] = delBtn.dataset.del.split('|');
+      const p = projects.find(x => x.id === pid);
+      if (p) {
+        p.cards = p.cards.filter(c => c.id !== cid);
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    const addBtn = e.target.closest('[data-add-card]');
+    if (addBtn) {
+      const [pid, fmt] = addBtn.dataset.addCard.split('|');
+      const p = projects.find(x => x.id === pid);
+      if (p) {
+        const newCard = {
+          id: uid('card'),
+          format: fmt,
+          raw: fmt === 'md'
+            ? '### New card\n- [ ] Next step...'
+            : fmt === 'txt'
+              ? 'plain text note...'
+              : '<div style="font-size:12.5px;color:#99C794;">Custom HTML snippet</div>'
+        };
+        p.cards.push(newCard);
+        editingCardKey = `${p.id}|${newCard.id}`;
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    // Click image to enlarge
+    const img = e.target.closest('.snip-html img, .md-img');
+    if (img) {
+      document.getElementById('lightboxImg').src = img.src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+  });
+
+  document.getElementById('btnWidth').addEventListener('click', e => {
+    densityIdx = (densityIdx + 1) % densitySteps.length;
+    const step = densitySteps[densityIdx];
+    document.documentElement.style.setProperty('--lane-min', `${step.px}px`);
+    e.currentTarget.textContent = step.label;
+  });
+
+  document.getElementById('btnNewProj').addEventListener('click', () => {
+    const accent = MARIANA_ACCENTS[projects.length % MARIANA_ACCENTS.length].hex;
+    const id = uid('proj');
+    projects.unshift({
+      id,
+      name: 'New Project',
+      meta: 'Draft stream',
+      accent,
+      onDesk: true,
+      updated: 'Just now',
+      stashNote: 'Newly created stream',
+      cards: [
+        { id: uid('c'), format: 'md', raw: '### Where I left off\nInitial project note.' },
+        { id: uid('c'), format: 'md', raw: '### Next up\n- [ ] First action item' }
+      ]
+    });
+    saveV2Projects(projects);
+    render();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    projects = resetV2Projects();
+    editingCardKey = null;
+    render();
+  });
+
+  document.getElementById('lightbox').addEventListener('click', e => e.currentTarget.classList.remove('open'));
+
+  render();
+</script>
+</body>
+</html>

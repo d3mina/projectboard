@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype E · Seamless Doc Sheet &amp; Side Shelf — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<style>
+  /* Natural full-page scroll: columns grow downward freely, right Shelf stays sticky */
+  .shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100dvh - 43px);
+  }
+
+  .board {
+    flex: 1;
+    min-width: 0;
+    padding: 20px 22px 72px;
+  }
+
+  .sheets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Seamless Sheet Column: single Mariana #303841 surface without box-inside-box clutter */
+  .sheet {
+    --accent: #99C794;
+    background: var(--st-background);
+    border: 1px solid #3B444E;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet.drop-before { box-shadow: -3px 0 0 0 var(--st-caret); }
+
+  /* Spaced mode toggle option so user can compare seamless hairlines vs separated cards live */
+  .sheets-grid.is-spaced .sheet {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    gap: 8px;
+    overflow: visible;
+  }
+  .sheets-grid.is-spaced .sheet-header {
+    background: var(--st-ui-bg);
+    border: 1px solid #38404A;
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+  }
+  .sheets-grid.is-spaced .doc-section {
+    background: var(--st-background);
+    border: 1px solid #3B444E;
+    border-radius: 6px;
+  }
+
+  .sheet-header {
+    background: #293038;
+    border-bottom: 1px solid #3B444E;
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: grab;
+  }
+  .sheet-title-group { min-width: 0; }
+  .sheet-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--st-heading);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sheet-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--st-selection-border);
+  }
+  .sheet-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .hdr-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--st-muted);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .hdr-btn:hover, .hdr-btn.active {
+    background: var(--st-selected);
+    border-color: #4A5563;
+    color: var(--st-heading);
+  }
+
+  /* Draggable Horizontal Sections inside the seamless sheet */
+  .doc-section {
+    position: relative;
+    padding: 11px 14px 11px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+  }
+  .doc-section:last-of-type { border-bottom: none; }
+  .doc-section:hover { background: rgba(255, 255, 255, 0.018); }
+  .doc-section.sec-drop-above { box-shadow: inset 0 2px 0 0 var(--st-caret); }
+  .doc-section.sec-dragging { opacity: 0.35; }
+
+  /* Left-gutter drag handle (like block gutter in Notion/editor, invisible until hover) */
+  .gutter-grip {
+    position: absolute;
+    left: 6px;
+    top: 11px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--st-selection-border);
+    opacity: 0;
+    cursor: grab;
+    user-select: none;
+    padding: 2px;
+  }
+  .doc-section:hover .gutter-grip { opacity: 0.9; }
+
+  .sec-hover-actions {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    background: var(--st-ui-bg);
+    border: 1px solid #3E4752;
+    border-radius: 4px;
+    padding: 1px 3px;
+  }
+  .doc-section:hover .sec-hover-actions { opacity: 1; }
+  .sec-act {
+    background: none;
+    border: none;
+    color: var(--st-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 1px 4px;
+    cursor: pointer;
+  }
+  .sec-act:hover { color: var(--st-heading); }
+
+  /* Full-File Raw Markdown/HTML Buffer View (1 file split on "---" === list of cards!) */
+  .full-buffer-wrap {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #282F37;
+  }
+  .full-buffer-hint {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--st-muted);
+    line-height: 1.45;
+  }
+  .full-buffer-textarea {
+    width: 100%;
+    min-height: 320px;
+    background: var(--st-sidebar-bg);
+    color: var(--st-foreground);
+    border: 1px solid var(--st-caret);
+    border-radius: 5px;
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  .full-buffer-textarea:focus { outline: none; }
+
+  .sheet-footer {
+    padding: 7px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .add-sec-btn {
+    background: none;
+    border: none;
+    color: var(--st-selection-border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .add-sec-btn:hover { color: var(--st-foreground); }
+
+  /* RIGHT-EDGE STICKY SHELF (urza/editor #sidebar buffer-toggle style) */
+  .shelf {
+    position: sticky;
+    top: 43px;
+    height: calc(100dvh - 43px);
+    width: 236px;
+    flex-shrink: 0;
+    background: var(--st-recessed);
+    border-left: 1px solid #2D333B;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    transition: width 0.14s ease;
+    overflow: hidden;
+  }
+  .shelf.collapsed { width: 44px; }
+  .shelf.drag-over { box-shadow: inset 2px 0 0 0 var(--st-caret); }
+
+  .shelf-head {
+    padding: 9px 10px;
+    border-bottom: 1px solid #2D333B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .shelf-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--st-muted);
+    white-space: nowrap;
+  }
+  .shelf.collapsed .shelf-title { display: none; }
+
+  .shelf-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+  .shelf.collapsed .shelf-body { display: none; }
+
+  .shelf-group-label {
+    padding: 8px 12px 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--st-selection-border);
+  }
+
+  /* Sidebar rows directly modeled on Sublime / urza/editor buffer list */
+  .shelf-row {
+    --accent: #6699CC;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--st-muted);
+    border-left: 3px solid transparent;
+  }
+  .shelf-row:hover { background: rgba(255, 255, 255, 0.04); color: var(--st-foreground); }
+  .shelf-row.is-open {
+    background: var(--st-selected);
+    color: var(--st-heading);
+    border-left-color: var(--accent);
+  }
+  .shelf-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .shelf-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .shelf-state-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--st-selection-border);
+  }
+
+  @media (max-width: 860px) {
+    .board { padding: 12px 12px 56px; }
+    .quiet-hint { display: none; }
+    .gutter-grip, .sec-hover-actions { opacity: 0.9; }
+    .shelf {
+      position: fixed;
+      right: 0;
+      top: 43px;
+      z-index: 35;
+      box-shadow: -12px 0 32px rgba(0,0,0,0.45);
+    }
+    .shelf.collapsed { width: 0; border-left: none; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="04-card-lanes-drawer.html">D · Card Lanes + Drawer</a>
+        <a href="05-seamless-doc-shelf.html" class="active">E · Doc Sheet + Shelf</a>
+        <a href="06-desk-presets-stash.html">F · Desk Views + Stash</a>
+      </nav>
+      <span class="quiet-hint">1 file per project (split on ---) = draggable sections · Click Shelf rows to show/hide columns</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn" id="btnJoinStyle" type="button">Style: Seamless Sheet</button>
+      <button class="st-btn" id="btnShelfMobile" type="button">Shelf Sidebar</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <main class="board">
+      <section class="sheets-grid" id="sheetsGrid"></section>
+    </main>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf">
+      <div class="shelf-head">
+        <span class="shelf-title">Project Shelf</span>
+        <button class="hdr-btn" id="btnCollapseShelf" type="button" title="Collapse or expand Shelf">⇥</button>
+      </div>
+      <div class="shelf-body" id="shelfBody"></div>
+    </aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV2Projects, saveV2Projects, resetV2Projects,
+    renderSnippet, toggleMarkdownCheckbox, escapeHtml, uid
+  } from './v2-data.js';
+
+  let projects = loadV2Projects();
+  let fullFileEditIds = new Set(); // projectIds currently open in single-file "---" buffer mode
+  let singleSecEditKey = null;     // "projectId|cardId"
+  let spacedMode = false;
+  let shelfCollapsed = window.innerWidth <= 860;
+  let draggedSheetId = null;
+  let draggedSec = null; // { projectId, cardId }
+
+  const gridEl = document.getElementById('sheetsGrid');
+  const shelfEl = document.getElementById('shelf');
+  const shelfBodyEl = document.getElementById('shelfBody');
+
+  shelfEl.classList.toggle('collapsed', shelfCollapsed);
+
+  // Serialize a project's list of cards into a single human-readable document separated by "---"
+  function serializeProjectAsSingleFile(p) {
+    return (p.cards || []).map(c => {
+      if (c.format === 'txt') return `<!-- format: txt -->\n${c.raw}`;
+      if (c.format === 'html') return `<!-- format: html -->\n${c.raw}`;
+      return c.raw;
+    }).join('\n\n---\n\n');
+  }
+
+  // Parse a single "---"-separated document back into draggable md/txt/html cards
+  function parseSingleFileToCards(text) {
+    const chunks = String(text).split(/\n---\n/);
+    return chunks.map(chunk => {
+      let body = chunk.trim();
+      let format = 'md';
+      const fmtMatch = body.match(/^<!--\s*format:\s*(txt|html|md)\s*-->\s*/i);
+      if (fmtMatch) {
+        format = fmtMatch[1].toLowerCase();
+        body = body.slice(fmtMatch[0].length).trim();
+      } else if (body.startsWith('<') && body.endsWith('>')) {
+        format = 'html';
+      }
+      return { id: uid('sec'), format, raw: body };
+    }).filter(c => c.raw.length > 0);
+  }
+
+  function render() {
+    const openCols = projects.filter(p => p.onDesk);
+    const onShelf = projects.filter(p => !p.onDesk);
+
+    gridEl.innerHTML = openCols.map(p => {
+      const inFullFile = fullFileEditIds.has(p.id);
+
+      return `
+        <article class="sheet" data-sheet="${p.id}" style="--accent:${p.accent}">
+          <header class="sheet-header" draggable="true" data-sheet-drag="${p.id}">
+            <div class="sheet-title-group">
+              <h2 class="sheet-title">${escapeHtml(p.name)}</h2>
+              <div class="sheet-sub">${escapeHtml(p.meta)} · ${escapeHtml(p.updated)}</div>
+            </div>
+            <div class="sheet-btns">
+              <button class="hdr-btn ${inFullFile ? 'active' : ''}" type="button" data-toggle-file="${p.id}" title="Edit entire project as one Markdown/HTML file split by ---">
+                ${inFullFile ? '✓ Done' : '📄 1-File'}
+              </button>
+              <button class="hdr-btn" type="button" data-shelve="${p.id}" title="Put on Shelf to clear view">Shelve →</button>
+            </div>
+          </header>
+
+          ${inFullFile ? `
+            <div class="full-buffer-wrap">
+              <div class="full-buffer-hint">
+                Single-file view: sections separated by <code>---</code> become draggable blocks automatically.
+              </div>
+              <textarea class="full-buffer-textarea" data-file-buffer="${p.id}" spellcheck="false">${escapeHtml(serializeProjectAsSingleFile(p))}</textarea>
+              <div style="display:flex;justify-content:flex-end;gap:6px;">
+                <button class="st-btn" type="button" data-cancel-file="${p.id}">Cancel</button>
+                <button class="st-btn is-active" type="button" data-save-file="${p.id}">Apply Sections</button>
+              </div>
+            </div>
+          ` : `
+            ${(p.cards || []).map((card, idx) => {
+              const key = `${p.id}|${card.id}`;
+              if (singleSecEditKey === key) {
+                return `
+                  <div class="doc-section" style="padding-left:14px;">
+                    <div class="card-editor" data-sec-editor="${key}">
+                      <textarea spellcheck="false">${escapeHtml(card.raw)}</textarea>
+                      <div class="card-editor-bar">
+                        <select data-fmt>
+                          <option value="md" ${card.format === 'md' ? 'selected' : ''}>.md</option>
+                          <option value="txt" ${card.format === 'txt' ? 'selected' : ''}>.txt</option>
+                          <option value="html" ${card.format === 'html' ? 'selected' : ''}>.html</option>
+                        </select>
+                        <div style="display:flex;gap:5px;">
+                          <button class="st-btn" type="button" data-sec-cancel>Cancel</button>
+                          <button class="st-btn is-active" type="button" data-sec-save="${key}">Save</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }
+              return `
+                <section class="doc-section" draggable="true" data-sec="${key}">
+                  <span class="gutter-grip" title="Drag section up or down">⠿</span>
+                  <div class="sec-hover-actions">
+                    ${idx > 0 ? `<button class="sec-act" type="button" data-sec-step="${key}|-1">↑</button>` : ''}
+                    ${idx < p.cards.length - 1 ? `<button class="sec-act" type="button" data-sec-step="${key}|1">↓</button>` : ''}
+                    <button class="sec-act" type="button" data-sec-edit="${key}">✎</button>
+                    <button class="sec-act" type="button" data-sec-del="${key}">✕</button>
+                  </div>
+                  <div data-sec-dbl="${key}">
+                    ${renderSnippet(card, p.id)}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+
+            <footer class="sheet-footer">
+              <button class="add-sec-btn" type="button" data-add-sec="${p.id}">+ Add section</button>
+              <span class="quiet-hint">${(p.cards || []).length} blocks</span>
+            </footer>
+          `}
+        </article>
+      `;
+    }).join('');
+
+    // Render urza/editor-style Shelf sidebar: click any row to toggle Desk visibility
+    shelfBodyEl.innerHTML = `
+      <div class="shelf-group-label">On Desk (${openCols.length}) — click to shelve</div>
+      ${openCols.map(p => `
+        <div class="shelf-row is-open" style="--accent:${p.accent}" data-toggle-desk="${p.id}" title="Click to shelve ${escapeHtml(p.name)}">
+          <span class="shelf-dot"></span>
+          <span class="shelf-name">${escapeHtml(p.name)}</span>
+          <span class="shelf-state-tag">shown</span>
+        </div>
+      `).join('')}
+
+      <div class="shelf-group-label" style="margin-top:10px;">On Shelf (${onShelf.length}) — click to open</div>
+      ${onShelf.map(p => `
+        <div class="shelf-row" style="--accent:${p.accent}" data-toggle-desk="${p.id}" title="${escapeHtml(p.stashNote || 'Click to place on Desk')}">
+          <span class="shelf-dot" style="opacity:0.55;"></span>
+          <span class="shelf-name">${escapeHtml(p.name)}</span>
+          <span class="shelf-state-tag">${p.cards?.length || 0}</span>
+        </div>
+      `).join('')}
+    `;
+
+    bindEvents();
+  }
+
+  function bindEvents() {
+    // Dragging whole project sheets
+    document.querySelectorAll('[data-sheet-drag]').forEach(hdr => {
+      hdr.addEventListener('dragstart', e => {
+        if (e.target.closest('button')) { e.preventDefault(); return; }
+        draggedSec = null;
+        draggedSheetId = hdr.dataset.sheetDrag;
+        e.dataTransfer.setData('text/plain', draggedSheetId);
+      });
+      hdr.addEventListener('dragend', () => {
+        draggedSheetId = null;
+        document.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before'));
+        shelfEl.classList.remove('drag-over');
+      });
+    });
+
+    document.querySelectorAll('.sheet').forEach(sh => {
+      sh.addEventListener('dragover', e => {
+        if (!draggedSheetId || draggedSheetId === sh.dataset.sheet) return;
+        e.preventDefault();
+        document.querySelectorAll('.drop-before').forEach(x => x.classList.remove('drop-before'));
+        sh.classList.add('drop-before');
+      });
+      sh.addEventListener('dragleave', () => sh.classList.remove('drop-before'));
+      sh.addEventListener('drop', e => {
+        if (!draggedSheetId || draggedSheetId === sh.dataset.sheet) return;
+        e.preventDefault();
+        sh.classList.remove('drop-before');
+        const sIdx = projects.findIndex(p => p.id === draggedSheetId);
+        const [moved] = projects.splice(sIdx, 1);
+        const tIdx = projects.findIndex(p => p.id === sh.dataset.sheet);
+        projects.splice(tIdx, 0, moved);
+        saveV2Projects(projects);
+        render();
+      });
+    });
+
+    // Dragging sections up/down within or across sheets
+    document.querySelectorAll('[data-sec]').forEach(sec => {
+      sec.addEventListener('dragstart', e => {
+        if (e.target.closest('button, input, textarea, a')) { e.preventDefault(); return; }
+        e.stopPropagation();
+        const [projectId, cardId] = sec.dataset.sec.split('|');
+        draggedSheetId = null;
+        draggedSec = { projectId, cardId };
+        sec.classList.add('sec-dragging');
+        e.dataTransfer.setData('text/plain', sec.dataset.sec);
+      });
+      sec.addEventListener('dragend', () => {
+        draggedSec = null;
+        sec.classList.remove('sec-dragging');
+        document.querySelectorAll('.sec-drop-above').forEach(x => x.classList.remove('sec-drop-above'));
+      });
+      sec.addEventListener('dragover', e => {
+        if (!draggedSec) return;
+        const [pid, cid] = sec.dataset.sec.split('|');
+        if (pid === draggedSec.projectId && cid === draggedSec.cardId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('.sec-drop-above').forEach(x => x.classList.remove('sec-drop-above'));
+        sec.classList.add('sec-drop-above');
+      });
+      sec.addEventListener('dragleave', () => sec.classList.remove('sec-drop-above'));
+      sec.addEventListener('drop', e => {
+        if (!draggedSec) return;
+        const [dstPid, dstCid] = sec.dataset.sec.split('|');
+        e.preventDefault();
+        e.stopPropagation();
+        sec.classList.remove('sec-drop-above');
+        const srcP = projects.find(p => p.id === draggedSec.projectId);
+        const dstP = projects.find(p => p.id === dstPid);
+        if (!srcP || !dstP) return;
+        const sIdx = srcP.cards.findIndex(c => c.id === draggedSec.cardId);
+        if (sIdx < 0) return;
+        const [moved] = srcP.cards.splice(sIdx, 1);
+        const tIdx = dstP.cards.findIndex(c => c.id === dstCid);
+        dstP.cards.splice(tIdx < 0 ? dstP.cards.length : tIdx, 0, moved);
+        saveV2Projects(projects);
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-sec-dbl]').forEach(el => {
+      el.addEventListener('dblclick', e => {
+        if (e.target.closest('input, a, img')) return;
+        singleSecEditKey = el.dataset.secDbl;
+        render();
+      });
+    });
+  }
+
+  // Drop sheet onto Shelf to shelve it
+  shelfEl.addEventListener('dragover', e => {
+    if (!draggedSheetId) return;
+    e.preventDefault();
+    shelfEl.classList.add('drag-over');
+  });
+  shelfEl.addEventListener('dragleave', e => {
+    if (!shelfEl.contains(e.relatedTarget)) shelfEl.classList.remove('drag-over');
+  });
+  shelfEl.addEventListener('drop', e => {
+    if (!draggedSheetId) return;
+    e.preventDefault();
+    shelfEl.classList.remove('drag-over');
+    const p = projects.find(x => x.id === draggedSheetId);
+    if (p) { p.onDesk = false; saveV2Projects(projects); render(); }
+  });
+
+  document.addEventListener('click', e => {
+    const check = e.target.closest('[data-md-check]');
+    if (check) {
+      const [pid, cid, lineStr] = check.dataset.mdCheck.split('|');
+      const p = projects.find(x => x.id === pid);
+      const c = p?.cards?.find(x => x.id === cid);
+      if (c) {
+        c.raw = toggleMarkdownCheckbox(c.raw, Number(lineStr));
+        p.updated = 'Just now';
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    const toggleDesk = e.target.closest('[data-toggle-desk]');
+    if (toggleDesk) {
+      const p = projects.find(x => x.id === toggleDesk.dataset.toggleDesk);
+      if (p) { p.onDesk = !p.onDesk; saveV2Projects(projects); render(); }
+      return;
+    }
+
+    const shelve = e.target.closest('[data-shelve]');
+    if (shelve) {
+      const p = projects.find(x => x.id === shelve.dataset.shelve);
+      if (p) { p.onDesk = false; saveV2Projects(projects); render(); }
+      return;
+    }
+
+    const tf = e.target.closest('[data-toggle-file]');
+    if (tf) {
+      const pid = tf.dataset.toggleFile;
+      if (fullFileEditIds.has(pid)) {
+        const ta = document.querySelector(`[data-file-buffer="${pid}"]`);
+        const p = projects.find(x => x.id === pid);
+        if (p && ta) { p.cards = parseSingleFileToCards(ta.value); saveV2Projects(projects); }
+        fullFileEditIds.delete(pid);
+      } else {
+        fullFileEditIds.add(pid);
+      }
+      render();
+      return;
+    }
+
+    const saveFile = e.target.closest('[data-save-file]');
+    if (saveFile) {
+      const pid = saveFile.dataset.saveFile;
+      const ta = document.querySelector(`[data-file-buffer="${pid}"]`);
+      const p = projects.find(x => x.id === pid);
+      if (p && ta) {
+        p.cards = parseSingleFileToCards(ta.value);
+        p.updated = 'Just now';
+        saveV2Projects(projects);
+      }
+      fullFileEditIds.delete(pid);
+      render();
+      return;
+    }
+
+    const cancelFile = e.target.closest('[data-cancel-file]');
+    if (cancelFile) { fullFileEditIds.delete(cancelFile.dataset.cancelFile); render(); return; }
+
+    const secEdit = e.target.closest('[data-sec-edit]');
+    if (secEdit) { singleSecEditKey = secEdit.dataset.secEdit; render(); return; }
+
+    if (e.target.closest('[data-sec-cancel]')) { singleSecEditKey = null; render(); return; }
+
+    const secSave = e.target.closest('[data-sec-save]');
+    if (secSave) {
+      const key = secSave.dataset.secSave;
+      const [pid, cid] = key.split('|');
+      const box = document.querySelector(`[data-sec-editor="${key}"]`);
+      const p = projects.find(x => x.id === pid);
+      const c = p?.cards?.find(x => x.id === cid);
+      if (c && box) {
+        c.raw = box.querySelector('textarea').value;
+        c.format = box.querySelector('[data-fmt]').value;
+        singleSecEditKey = null;
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    const secStep = e.target.closest('[data-sec-step]');
+    if (secStep) {
+      const [pid, cid, dirStr] = secStep.dataset.secStep.split('|');
+      const p = projects.find(x => x.id === pid);
+      if (p) {
+        const i = p.cards.findIndex(c => c.id === cid);
+        const j = i + Number(dirStr);
+        if (p.cards[j]) {
+          [p.cards[i], p.cards[j]] = [p.cards[j], p.cards[i]];
+          saveV2Projects(projects);
+          render();
+        }
+      }
+      return;
+    }
+
+    const secDel = e.target.closest('[data-sec-del]');
+    if (secDel) {
+      const [pid, cid] = secDel.dataset.secDel.split('|');
+      const p = projects.find(x => x.id === pid);
+      if (p) {
+        p.cards = p.cards.filter(c => c.id !== cid);
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    const addSec = e.target.closest('[data-add-sec]');
+    if (addSec) {
+      const p = projects.find(x => x.id === addSec.dataset.addSec);
+      if (p) {
+        const c = { id: uid('sec'), format: 'md', raw: '### Note\nNew section...' };
+        p.cards.push(c);
+        singleSecEditKey = `${p.id}|${c.id}`;
+        saveV2Projects(projects);
+        render();
+      }
+      return;
+    }
+
+    const img = e.target.closest('.snip-html img, .md-img');
+    if (img) {
+      document.getElementById('lightboxImg').src = img.src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+  });
+
+  document.getElementById('btnJoinStyle').addEventListener('click', e => {
+    spacedMode = !spacedMode;
+    gridEl.classList.toggle('is-spaced', spacedMode);
+    e.currentTarget.textContent = spacedMode ? 'Style: Spaced Cards' : 'Style: Seamless Sheet';
+  });
+
+  function toggleShelf() {
+    shelfCollapsed = !shelfCollapsed;
+    shelfEl.classList.toggle('collapsed', shelfCollapsed);
+  }
+  document.getElementById('btnCollapseShelf').addEventListener('click', toggleShelf);
+  document.getElementById('btnShelfMobile').addEventListener('click', toggleShelf);
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    projects = resetV2Projects();
+    fullFileEditIds.clear();
+    singleSecEditKey = null;
+    render();
+  });
+
+  document.getElementById('lightbox').addEventListener('click', e => e.currentTarget.classList.remove('open'));
+
+  render();
+</script>
+</body>
+</html>
