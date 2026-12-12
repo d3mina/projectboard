@@ -2,16 +2,21 @@
 
 Zero-build HTML/CSS/ES-module exploration prototypes for a **column-per-project** personal overview dashboard (non-Kanban), targeting a **27" widescreen monitor** and scaling fluidly down to phones on the go.
 
-## Round 9 — Unobtrusive Archive, AI Sessions, GitHub PRs/Issues, Inline Galleries & Quick Todo Add
+## Round 10 — Converged Prototype Z (`26-converged-v2.html`)
 
-All three Round 9 prototypes preserve the converged **Prototype V** 27" desktop & 2-state phone baseline (`Closed ↔ With Todos` + `Focus Alone` + minimal thumb bar) and include inline **`+ Add todo…`** creation inside every checklist card & phone Todos tray:
+- **[Prototype Z — Converged v2 (`26-converged-v2.html`)](./26-converged-v2.html)**
+  - **Unobtrusive Archive (`✓ Finished` / `✕ Cancelled`):** Quiet Archive button pinned to the bottom of the left Workspaces rail (and inside the Phone Workspaces sheet) + **Search ghost hits** whenever a query matches an archived project.
+  - **Unified Reorderable Cards (No Special Under-Header Git Seam):**
+    - **Commits Card:** Last 3 commits + `▾ +3 more commits` disclosure.
+    - **Pull Requests Card:** All open PRs + `▾ Last 3 merged` disclosure.
+    - **Issues Card:** Pinned issues + last 3 open issues + `▾ +N more open` disclosure when more than 3 open issues exist.
+    - **AI Conversations Card (from W):** Clickable list of last `X` agent-pushed conversations expanding the pushed summary & session link.
+    - **Bento Gallery Card (from X):** Asymmetric 4-tile photo mosaic (`+N` badge when `>4` photos) opening the multi-photo Lightbox carousel.
+    - **Snippet Cards (`.md` / `.txt` / `.html`):** With inline **`+ Add todo…`** creation inside checklist cards and inside the phone `With Todos` tray.
+  - **Desktop & Phone Baseline:** Sublime Text 4 Mariana (`urza/editor`) palette, Discord-style Workspaces, resizable wheel-scrollable Minimap with full-height Resize dropdown & icon-only Search, single-row resizable columns, direct-open right Shelf, and `<= 768px` 2-state Phone Overview (`Closed ↔ With Todos`) + `Focus Alone` + minimal bottom thumb bar.
 
-- **[Prototype W — Shelf Archive Pocket, Split PR/Issue & AI Feed Cards, Hero+Filmstrip Gallery (`23-archive-vault-pocket.html`)](./23-archive-vault-pocket.html)**
-- **[Prototype X — Rail Archive + Search Ghost Hits, Docked Header PR/Issue Tabs, Agent Handoff & Bento Gallery (`24-archive-rail-handoff.html`)](./24-archive-rail-handoff.html)**
-- **[Prototype Y — Page-Bottom Archive Footnote, Compact PR/Issue Disclosures, Dense AI Log & Strip Gallery (`25-archive-ledger-compact.html`)](./25-archive-ledger-compact.html)**
-
-## Converged Baseline & Earlier Rounds (Kept Open)
-- Round 8 (Converged Clean Base): [V Converged Clean (`22-converged-clean.html`)](./22-converged-clean.html)
+## Earlier Rounds (Kept Open)
+- Round 9 (Card & Archive Explorations): [W](./23-archive-vault-pocket.html) · [X](./24-archive-rail-handoff.html) · [Y](./25-archive-ledger-compact.html)
+- Round 8 (Converged Clean Base): [V](./22-converged-clean.html)
 - Round 7 (3-State Accordion & `vrtti` Explorations): [S](./19-accordion-3state-thumb.html) · [T](./20-vrtti-split-tab.html) · [U](./21-inbox-triage-focus.html)
-- Round 6 (Phone UX Spectrum): [P Snap Pager](./16-mobile-snap-carousel.html) · [Q Accordion v1](./17-mobile-accordion-list.html) · [R Discord Drawer](./18-mobile-discord-drawer.html)
-- Round 5 (Workspaces & Git): [M Git Card](./13-git-card-workspaces.html) · [N Header Git Seam](./14-git-drawer-header.html) · [O Dirty Tree Git](./15-git-timeline-diff.html)
+- Round 6 (Phone UX Spectrum): [P](./16-mobile-snap-carousel.html) · [Q](./17-mobile-accordion-list.html) · [R](./18-mobile-discord-drawer.html)

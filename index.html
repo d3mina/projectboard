@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProjectBoard — Round 9 Unobtrusive Archive, AI Sessions, PRs/Issues, Inline Galleries &amp; Quick Todos</title>
+<title>ProjectBoard — Round 10 Converged Architecture (Prototype Z)</title>
 <link rel="stylesheet" href="v2-mariana.css">
 <style>
   .wrap {
-    max-width: 1240px;
+    max-width: 1140px;
     margin: 0 auto;
     padding: 40px 20px 80px;
   }
@@ -28,43 +28,43 @@
     line-height: 1.18;
   }
   .lede {
-    margin: 0 0 30px;
-    max-width: 80ch;
+    margin: 0 0 28px;
+    max-width: 78ch;
     font-size: 15px;
     color: var(--st-muted);
     line-height: 1.6;
   }
 
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-    gap: 16px;
-  }
-  .p-card {
+  .hero-card {
     background: var(--st-background);
-    border: 1px solid #3E4854;
-    border-radius: 9px;
+    border: 1px solid #45515F;
+    border-radius: 11px;
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(290px, 450px) 1fr;
   }
-  .p-card:hover { border-color: var(--st-caret); }
+  .hero-card:hover { border-color: var(--st-caret); }
+  @media (max-width: 780px) {
+    .hero-card { grid-template-columns: 1fr; }
+  }
 
-  .preview {
-    height: 198px;
+  .hero-preview {
+    min-height: 256px;
     background: var(--st-recessed);
-    border-bottom: 1px solid #38414C;
+    border-right: 1px solid #38414C;
   }
-  .preview svg { width: 100%; height: 100%; display: block; }
+  @media (max-width: 780px) {
+    .hero-preview { border-right: none; border-bottom: 1px solid #38414C; }
+  }
+  .hero-preview svg { width: 100%; height: 100%; display: block; }
 
-  .p-body {
-    padding: 16px 18px 18px;
+  .hero-body {
+    padding: 22px 24px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    flex: 1;
+    gap: 10px;
   }
   .p-meta {
     display: flex;
@@ -73,22 +73,22 @@
     font-size: 11px;
     color: var(--st-selection-border);
   }
-  .p-card h2 { margin: 0; font-size: 17px; color: var(--st-heading); }
-  .p-card p { margin: 0; font-size: 13.5px; color: var(--st-muted); }
+  .hero-body h2 { margin: 0; font-size: 20px; color: var(--st-heading); }
+  .hero-body p { margin: 0; font-size: 14px; color: var(--st-muted); line-height: 1.55; }
   .p-list {
     margin: 4px 0 0;
-    padding-left: 17px;
-    font-size: 13px;
+    padding-left: 18px;
+    font-size: 13.4px;
     color: var(--st-foreground);
     display: flex;
     flex-direction: column;
-    gap: 3.5px;
+    gap: 4px;
   }
   .p-cta {
     margin-top: auto;
-    padding-top: 10px;
+    padding-top: 12px;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     color: var(--st-caret);
   }
 
@@ -108,174 +108,102 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">Round 9 · Unobtrusive Archive · Pushed AI Conversations · GitHub PRs &amp; Issues · Inline Gallery · Quick Todo Add</div>
-    <h1>ProjectBoard — Converged Base + Visual Card Explorations</h1>
+    <div class="eyebrow">Round 10 · Converged Prototype Z · Unified Cards, Rail Archive &amp; Bento Gallery</div>
+    <h1>ProjectBoard — Converged Visual Design</h1>
     <p class="lede">
-      Builds directly on the converged <strong>Prototype V</strong> 27&Prime; desktop &amp; 2-state phone baseline (<code>Closed &harr; With Todos</code> + <code>Focus Alone</code> + minimal bottom thumb bar), exploring <strong>3 visual treatments</strong> for an unobtrusive <strong>Finished / Cancelled Archive</strong>, <strong>AI Conversations</strong> pushed via agent API, <strong>GitHub PRs &amp; Issues</strong>, and <strong>multi-picture Inline Galleries</strong> for non-code projects &mdash; plus inline <strong><code>+ Add todo&hellip;</code></strong> right inside checklist cards and the phone Todos tray.
+      Combines every selected exploration onto the converged 27&Prime; desktop &amp; 2-state phone architecture: <strong>Rail-bottom Archive + Search ghost hits</strong>, <strong>Commits, PRs, Issues, AI Conversations, and Bento Gallery all as regular reorderable cards</strong> (no special under-header git seam), and inline <strong><code>+ Add todo&hellip;</code></strong> creation.
     </p>
 
-    <div class="grid">
-      <!-- PROTOTYPE W -->
-      <a class="p-card" href="23-archive-vault-pocket.html">
-        <div class="preview">
-          <svg viewBox="0 0 420 198" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="198" fill="#22262A"/>
-            <!-- Column 1: Coding with Split PRs/Issues + AI Feed -->
-            <rect x="18" y="14" width="164" height="170" rx="7" fill="#2E3238" stroke="#99C794"/>
-            <rect x="25" y="22" width="150" height="44" rx="4" fill="#303841"/>
-            <rect x="31" y="29" width="28" height="10" rx="3" fill="#99C794" fill-opacity="0.25" stroke="#99C794"/>
-            <rect x="65" y="32" width="96" height="4" rx="2" fill="#D8DEE9" opacity="0.8"/>
-            <rect x="31" y="45" width="28" height="10" rx="3" fill="#F9AE58" fill-opacity="0.25" stroke="#F9AE58"/>
-            <rect x="65" y="48" width="88" height="4" rx="2" fill="#D8DEE9" opacity="0.7"/>
-            <rect x="25" y="72" width="150" height="52" rx="4" fill="#303841"/>
-            <circle cx="34" cy="84" r="3" fill="#F9AE58"/>
-            <rect x="42" y="82" width="118" height="4" rx="2" fill="#D8DEE9" opacity="0.8"/>
-            <circle cx="34" cy="98" r="3" fill="#647382"/>
-            <rect x="42" y="96" width="106" height="4" rx="2" fill="#A6ACB9" opacity="0.7"/>
-            <!-- + Add todo row -->
-            <rect x="25" y="130" width="150" height="46" rx="4" fill="#303841"/>
-            <rect x="31" y="156" width="138" height="14" rx="3" fill="#22262A" stroke="#F9AE58" stroke-dasharray="2 2"/>
+    <a class="hero-card" href="26-converged-v2.html">
+      <div class="hero-preview">
+        <svg viewBox="0 0 450 264" xmlns="http://www.w3.org/2000/svg">
+          <rect width="450" height="264" fill="#22262A"/>
+          <!-- Left Workspaces Rail + Bottom Archive Button -->
+          <rect x="12" y="14" width="32" height="236" rx="6" fill="#171A1E" stroke="#2A3038"/>
+          <rect x="18" y="22" width="20" height="20" rx="5" fill="#2E3238" stroke="#F9AE58"/>
+          <rect x="18" y="48" width="20" height="20" rx="5" fill="#2E3238"/>
+          <rect x="18" y="74" width="20" height="20" rx="5" fill="#2E3238"/>
+          <rect x="18" y="222" width="20" height="20" rx="5" fill="#2E3238" stroke="#99C794"/>
 
-            <!-- Column 2: Attic Hero + 5-Thumb Filmstrip Gallery -->
-            <rect x="192" y="14" width="170" height="170" rx="7" fill="#2E3238" stroke="#F9AE58"/>
-            <rect x="200" y="22" width="154" height="84" rx="4" fill="#3B332A"/>
-            <rect x="206" y="88" width="96" height="12" rx="3" fill="#16191D" opacity="0.85"/>
-            <rect x="200" y="111" width="27" height="22" rx="3" fill="#4A4035" stroke="#F9AE58" stroke-width="1.5"/>
-            <rect x="231" y="111" width="27" height="22" rx="3" fill="#38404A"/>
-            <rect x="263" y="111" width="27" height="22" rx="3" fill="#38404A"/>
-            <rect x="295" y="111" width="27" height="22" rx="3" fill="#38404A"/>
-            <rect x="327" y="111" width="27" height="22" rx="3" fill="#38404A"/>
+          <!-- Minimap Row -->
+          <rect x="52" y="14" width="352" height="22" rx="5" fill="#1C2024" stroke="#303841"/>
+          <rect x="82" y="17" width="190" height="16" rx="3" fill="#F9AE58" fill-opacity="0.12" stroke="#F9AE58"/>
 
-            <!-- Right 54px Shelf with bottom Archive Pocket -->
-            <rect x="374" y="14" width="32" height="170" rx="5" fill="#1C2024" stroke="#2D333B"/>
-            <rect x="380" y="24" width="20" height="48" rx="3" fill="#2E3238"/>
-            <rect x="380" y="78" width="20" height="48" rx="3" fill="#2E3238"/>
-            <rect x="378" y="158" width="24" height="20" rx="4" fill="#2E3238" stroke="#F9AE58"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE W</span><span>Shelf Pocket + Split Cards</span></div>
-          <h2>Shelf Archive Pocket &amp; Hero+Filmstrip Gallery</h2>
-          <p>Tucks the Archive into the empty bottom corner of the right-edge Shelf, with structured cards for PRs/Issues, AI sessions, and photos.</p>
-          <ul class="p-list">
-            <li><strong>Archive:</strong> Zero-real-estate <code>🗄 3</code> pocket at bottom of Shelf (and Phone Shelf sheet)</li>
-            <li><strong>GitHub:</strong> Split card showing Open + Merged PRs above Pinned + Open Issues</li>
-            <li><strong>AI:</strong> Clickable 3-session feed (<code>● running</code> / <code>? input</code> / <code>✓ done</code>) with pushed summaries</li>
-            <li><strong>Gallery:</strong> Active hero image + 5 clickable filmstrip thumbnails + Lightbox</li>
-          </ul>
-          <span class="p-cta">Open Prototype W →</span>
-        </div>
-      </a>
+          <!-- Column 1: Coding project (Status + Todos + Commits Card + PRs Card + Issues Card + AI Card) -->
+          <rect x="52" y="42" width="170" height="208" rx="7" fill="#2E3238" stroke="#99C794"/>
+          <rect x="53" y="43" width="168" height="28" rx="6" fill="#99C794" fill-opacity="0.25"/>
+          <!-- Todos card with + Add todo -->
+          <rect x="59" y="77" width="156" height="36" rx="4" fill="#303841"/>
+          <rect x="65" y="99" width="144" height="9" rx="2" fill="#22262A" stroke="#F9AE58" stroke-dasharray="2 2"/>
+          <!-- Commits card (3 + expand 3 more) -->
+          <rect x="59" y="118" width="156" height="38" rx="4" fill="#303841"/>
+          <circle cx="66" cy="128" r="2" fill="#99C794"/>
+          <rect x="72" y="126" width="128" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.8"/>
+          <circle cx="66" cy="137" r="2" fill="#6699CC"/>
+          <rect x="72" y="135" width="114" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.65"/>
+          <!-- PRs & Issues cards -->
+          <rect x="59" y="161" width="156" height="40" rx="4" fill="#303841"/>
+          <rect x="65" y="168" width="22" height="8" rx="2" fill="#99C794" fill-opacity="0.28"/>
+          <rect x="92" y="170" width="108" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.8"/>
+          <rect x="65" y="182" width="22" height="8" rx="2" fill="#F9AE58" fill-opacity="0.28"/>
+          <rect x="92" y="184" width="98" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.75"/>
+          <!-- AI Feed card (W) -->
+          <rect x="59" y="206" width="156" height="38" rx="4" fill="#303841"/>
+          <circle cx="67" cy="218" r="2.5" fill="#F9AE58"/>
+          <rect x="74" y="216" width="124" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.8"/>
+          <circle cx="67" cy="230" r="2.5" fill="#647382"/>
+          <rect x="74" y="228" width="110" height="3.5" rx="1.5" fill="#A6ACB9" opacity="0.7"/>
 
-      <!-- PROTOTYPE X -->
-      <a class="p-card" href="24-archive-rail-handoff.html">
-        <div class="preview">
-          <svg viewBox="0 0 420 198" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="198" fill="#22262A"/>
-            <!-- Left Workspaces Rail with bottom Archive Icon -->
-            <rect x="14" y="14" width="34" height="170" rx="5" fill="#171A1E" stroke="#2A3038"/>
-            <rect x="21" y="22" width="20" height="20" rx="5" fill="#2E3238" stroke="#F9AE58"/>
-            <rect x="21" y="48" width="20" height="20" rx="5" fill="#2E3238"/>
-            <rect x="21" y="156" width="20" height="20" rx="5" fill="#2E3238" stroke="#99C794"/>
+          <!-- Column 2: Non-code project with Bento Photo Mosaic + AI Feed -->
+          <rect x="232" y="42" width="172" height="208" rx="7" fill="#2E3238" stroke="#F9AE58"/>
+          <rect x="233" y="43" width="170" height="28" rx="6" fill="#F9AE58" fill-opacity="0.26"/>
+          <rect x="239" y="77" width="158" height="42" rx="4" fill="#303841"/>
+          <!-- Bento Mosaic Card -->
+          <rect x="239" y="124" width="158" height="82" rx="4" fill="#303841"/>
+          <rect x="245" y="130" width="80" height="70" rx="3" fill="#4B3E30"/>
+          <rect x="329" y="130" width="62" height="33" rx="3" fill="#37434F"/>
+          <rect x="329" y="167" width="29" height="33" rx="3" fill="#3B473C"/>
+          <rect x="362" y="167" width="29" height="33" rx="3" fill="#232931"/>
+          <!-- AI Feed card -->
+          <rect x="239" y="211" width="158" height="33" rx="4" fill="#303841"/>
 
-            <!-- Column 1: Under-Header Seam Tabs (Commits | PRs | Issues) + Agent Handoff -->
-            <rect x="58" y="14" width="168" height="170" rx="7" fill="#2E3238" stroke="#C695C6"/>
-            <rect x="59" y="15" width="166" height="26" rx="6" fill="#C695C6" fill-opacity="0.25"/>
-            <rect x="59" y="42" width="166" height="18" fill="#232830"/>
-            <rect x="128" y="45" width="28" height="12" rx="3" fill="#393F46" stroke="#F9AE58"/>
-            <rect x="160" y="45" width="28" height="12" rx="3" fill="#2E3238"/>
-            <rect x="192" y="45" width="28" height="12" rx="3" fill="#2E3238"/>
-            <rect x="59" y="61" width="166" height="44" fill="#1E232A"/>
-            <!-- Latest Agent Handoff box -->
-            <rect x="66" y="113" width="152" height="62" rx="4" fill="#303841"/>
-            <rect x="72" y="121" width="140" height="36" rx="3" fill="#1E232A"/>
-            <rect x="72" y="121" width="2.5" height="36" fill="#F9AE58"/>
+          <!-- Right 54px Direct-Open Shelf -->
+          <rect x="412" y="14" width="26" height="236" rx="6" fill="#1C2024" stroke="#2D333B"/>
+          <rect x="417" y="44" width="16" height="46" rx="3" fill="#2E3238"/>
+          <rect x="417" y="96" width="16" height="46" rx="3" fill="#2E3238"/>
+        </svg>
+      </div>
+      <div class="hero-body">
+        <div class="p-meta"><span>PROTOTYPE Z · CONVERGED v2</span><span>27&Prime; Desktop + 2-State Phone</span></div>
+        <h2>Converged Board &amp; Unified Card Stack</h2>
+        <p>Every project section is now a regular reorderable card in the column stack—with zero special header seams and zero extra chrome.</p>
+        <ul class="p-list">
+          <li><strong>Archive:</strong> Quiet icon at bottom of left Workspaces rail + <strong>Search ghost hits</strong> when archived projects match</li>
+          <li><strong>Commits Card:</strong> Last <strong>3 commits</strong> + <code>▾ +3 more commits</code> disclosure</li>
+          <li><strong>Pull Requests Card:</strong> All <strong>open PRs</strong> + <code>▾ Last 3 merged</code> disclosure</li>
+          <li><strong>Issues Card:</strong> <strong>Pinned issues + last 3 open</strong> + <code>▾ +N more open</code> if more exist</li>
+          <li><strong>AI Conversations (W) &amp; Bento Gallery (X):</strong> Clickable pushed AI session feed + asymmetric 4-tile Bento photo mosaic &amp; Lightbox</li>
+          <li><strong>Inline <code>+ Add todo&hellip;</code>:</strong> Direct task entry inside checklist cards and phone <code>With Todos</code> tray</li>
+        </ul>
+        <span class="p-cta">Open Prototype Z (Converged v2) →</span>
+      </div>
+    </a>
 
-            <!-- Column 2: Asymmetric Bento Photo Mosaic -->
-            <rect x="236" y="14" width="168" height="170" rx="7" fill="#2E3238" stroke="#F9AE58"/>
-            <rect x="244" y="24" width="84" height="106" rx="4" fill="#463C30"/>
-            <rect x="333" y="24" width="63" height="50" rx="4" fill="#394450"/>
-            <rect x="333" y="79" width="29" height="51" rx="4" fill="#3A473E"/>
-            <rect x="367" y="79" width="29" height="51" rx="4" fill="#242A32"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE X</span><span>Rail Vault + Header Seam Tabs</span></div>
-          <h2>Rail Archive, Header PR/Issue Tabs &amp; Bento Gallery</h2>
-          <p>Folds PRs &amp; Issues into the under-header Git seam tabs for zero extra card clutter, highlights the latest AI handoff, and tiles photos in a Bento grid.</p>
-          <ul class="p-list">
-            <li><strong>Archive:</strong> Bottom of Workspaces rail + quiet Search ghost bar when archived projects match</li>
-            <li><strong>GitHub:</strong> Docked under-header seam tabs (<code>● Commits</code> · <code>⑂ PRs</code> · <code>⊙ Issues</code>)</li>
-            <li><strong>AI:</strong> Pinned <strong>Latest Agent Handoff</strong> callout summary + collapsed history</li>
-            <li><strong>Gallery:</strong> Asymmetric 4-tile Bento mosaic with <code>+N</code> badge &amp; Lightbox</li>
-          </ul>
-          <span class="p-cta">Open Prototype X →</span>
-        </div>
-      </a>
-
-      <!-- PROTOTYPE Y -->
-      <a class="p-card" href="25-archive-ledger-compact.html">
-        <div class="preview">
-          <svg viewBox="0 0 420 198" xmlns="http://www.w3.org/2000/svg">
-            <rect width="420" height="198" fill="#22262A"/>
-            <!-- Compact Columns on top -->
-            <rect x="18" y="14" width="186" height="136" rx="7" fill="#2E3238" stroke="#5FB4B4"/>
-            <rect x="26" y="22" width="170" height="52" rx="4" fill="#303841"/>
-            <rect x="32" y="30" width="28" height="10" rx="3" fill="#99C794" fill-opacity="0.25" stroke="#99C794"/>
-            <rect x="66" y="33" width="114" height="4" rx="2" fill="#D8DEE9" opacity="0.8"/>
-            <rect x="32" y="58" width="90" height="4" rx="2" fill="#647382"/>
-            <!-- Dense monospace AI stream -->
-            <rect x="26" y="80" width="170" height="62" rx="4" fill="#303841"/>
-            <rect x="32" y="92" width="156" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.75"/>
-            <rect x="32" y="106" width="144" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.65"/>
-            <rect x="32" y="120" width="150" height="3.5" rx="1.5" fill="#D8DEE9" opacity="0.55"/>
-
-            <!-- Horizontal Strip Gallery Column -->
-            <rect x="216" y="14" width="186" height="136" rx="7" fill="#2E3238" stroke="#F9AE58"/>
-            <rect x="224" y="24" width="170" height="74" rx="4" fill="#303841"/>
-            <rect x="230" y="34" width="54" height="54" rx="4" fill="#4B3F31"/>
-            <rect x="289" y="34" width="54" height="54" rx="4" fill="#36424E"/>
-            <rect x="348" y="34" width="42" height="54" rx="4" fill="#39463B"/>
-
-            <!-- Whisper-quiet Page-Bottom Archive Footnote -->
-            <line x1="18" y1="162" x2="402" y2="162" stroke="#323942"/>
-            <rect x="18" y="170" width="172" height="14" rx="3" fill="#1C2024"/>
-            <rect x="26" y="175" width="136" height="4" rx="2" fill="#647382"/>
-          </svg>
-        </div>
-        <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE Y</span><span>Bottom Footnote + Ultra-Compact</span></div>
-          <h2>Page-Bottom Archive Footnote &amp; Strip Gallery</h2>
-          <p>Maximizes vertical column density: zero icons added to any rail, active-only PRs/Pinned Issues with inline disclosures, and a horizontal photo filmstrip.</p>
-          <ul class="p-list">
-            <li><strong>Archive:</strong> Whisper-quiet 1-line page-bottom footnote (<code>▸ Archive · 2 finished · 1 cancelled</code>)</li>
-            <li><strong>GitHub:</strong> Shows Open PRs &amp; Pinned Issues only; <code>▾ +2 merged</code> &amp; <code>▾ +2 open</code> expand inline</li>
-            <li><strong>AI:</strong> Dense Mariana monospace session log (3–4 conversations in ~95px)</li>
-            <li><strong>Gallery:</strong> Compact horizontal snap-scrolling photo strip</li>
-          </ul>
-          <span class="p-cta">Open Prototype Y →</span>
-        </div>
-      </a>
-    </div>
-
-    <h2 class="sec-head">Converged Baseline &amp; Earlier Rounds (Kept Open)</h2>
+    <h2 class="sec-head">Earlier Explorations (Kept Open for Reference)</h2>
     <div class="archive-links">
-      <a class="st-btn is-active" href="22-converged-clean.html">Round 8 · V (Converged Clean Base)</a>
-      <a class="st-btn" href="19-accordion-3state-thumb.html">Round 7 · S (3-State + vrtti Card)</a>
-      <a class="st-btn" href="20-vrtti-split-tab.html">Round 7 · T (Thumb WS + vrtti Flip)</a>
-      <a class="st-btn" href="21-inbox-triage-focus.html">Round 7 · U (Solo Pager + vrtti Inbox)</a>
-      <a class="st-btn" href="16-mobile-snap-carousel.html">Round 6 · P (Phone Snap Pager)</a>
-      <a class="st-btn" href="17-mobile-accordion-list.html">Round 6 · Q (Accordion v1)</a>
-      <a class="st-btn" href="18-mobile-discord-drawer.html">Round 6 · R (Phone Discord Drawer)</a>
-      <a class="st-btn" href="13-git-card-workspaces.html">Round 5 · M (Git Card)</a>
-      <a class="st-btn" href="14-git-drawer-header.html">Round 5 · N (Header Git Seam)</a>
-      <a class="st-btn" href="15-git-timeline-diff.html">Round 5 · O (Dirty Tree Git)</a>
-      <a class="st-btn" href="10-rich-minimap-radar.html">Round 4 · J</a>
-      <a class="st-btn" href="11-cross-pulse-xray.html">Round 4 · K</a>
-      <a class="st-btn" href="12-split-peek-snapshots.html">Round 4 · L</a>
-      <a class="st-btn" href="07-resizable-gutters.html">Round 3 · G</a>
-      <a class="st-btn" href="08-elastic-squeeze.html">Round 3 · H</a>
-      <a class="st-btn" href="09-panoramic-strip-minimap.html">Round 3 · I</a>
+      <a class="st-btn" href="23-archive-vault-pocket.html">Round 9 · W (Shelf Pocket + Split)</a>
+      <a class="st-btn" href="24-archive-rail-handoff.html">Round 9 · X (Rail + Seam Tabs)</a>
+      <a class="st-btn" href="25-archive-ledger-compact.html">Round 9 · Y (Bottom Ledger + Strip)</a>
+      <a class="st-btn" href="22-converged-clean.html">Round 8 · V (Clean Base)</a>
+      <a class="st-btn" href="19-accordion-3state-thumb.html">Round 7 · S</a>
+      <a class="st-btn" href="20-vrtti-split-tab.html">Round 7 · T</a>
+      <a class="st-btn" href="21-inbox-triage-focus.html">Round 7 · U</a>
+      <a class="st-btn" href="16-mobile-snap-carousel.html">Round 6 · P</a>
+      <a class="st-btn" href="17-mobile-accordion-list.html">Round 6 · Q</a>
+      <a class="st-btn" href="18-mobile-discord-drawer.html">Round 6 · R</a>
+      <a class="st-btn" href="13-git-card-workspaces.html">Round 5 · M</a>
+      <a class="st-btn" href="14-git-drawer-header.html">Round 5 · N</a>
+      <a class="st-btn" href="15-git-timeline-diff.html">Round 5 · O</a>
     </div>
   </div>
 </body>

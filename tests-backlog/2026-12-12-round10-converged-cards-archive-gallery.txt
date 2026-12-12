@@ -1,0 +1,10 @@
+Change: Add converged Round 10 Prototype Z (26-converged-v2.html) combining Rail-bottom Archive + Search ghost hits, unified reorderable cards for Commits (3 + expand 3 more), PRs (open + expand last 3 merged), Issues (pinned + last 3 open + expand if more), AI Conversations feed (from W), Bento Photo Gallery (from X), and inline "+ Add todo…" creation, removing all special under-header git seam treatment.
+Preconditions: Open index.html and 26-converged-v2.html on 1920x1080 desktop and 390x844 phone with clean seed state.
+User Flow:
+1. Open Prototype Z (26-converged-v2.html) on 1920x1080 desktop. Verify zero under-header git seams exist and Commits, Pull Requests, Issues, AI Conversations, and Bento Gallery all render as regular reorderable cards in the column stack.
+2. On vrtti's Commits card, verify 3 commits display initially, click "▾ +3 more commits", and verify 6 commits display.
+3. On vrtti's Pull Requests card, verify open PRs (#48, #49) display initially, click "▾ Last 3 merged", and verify 3 merged PRs (#46, #43, #41) display.
+4. On vrtti's Issues card, verify 2 pinned issues (#19, #31) + 3 open issues (#47, #45, #44) display initially with "▾ +2 more open", click it to reveal all 5 open issues, and verify PhoneKeeb's Issues card (1 pinned + 2 open) shows no expand button.
+5. Expand an AI Conversation row on vrtti, open Attic Studio's Bento Gallery Lightbox, add a new todo via "+ Add todo…", search for "ZFS" to trigger the Archive Search ghost bar, and open the Archive modal from the bottom of the left Workspaces rail.
+6. On 390x844 phone, verify 2-state overview (Closed <-> With Todos + inline "+ Add todo…"), search ghost hit on "ZFS", Focus Alone unified card stack, and Archive access inside the Workspaces bottom sheet.
+Expected Result: Zero console/page/HTTP errors; zero root horizontal overflow on 1920x1080 desktop or 390x844 phone; all card disclosures, reordering, inline todo creation, Bento lightbox, and Rail/Search Archive flows work cleanly.
