@@ -1,0 +1,8 @@
+Change: Add Round 4 wheel-scrollable Minimap, quick layout variant buttons (Fit, Equal, Compact, Wide, Focus 1st), and three new single-row Mariana prototypes (J: 2D Silhouette Minimap + Freeze-Left, K: Next-Up X-Ray + Quick Filter/Capture, L: Today Focus Strip + Foldable Cards + Saved Width Snapshots).
+Preconditions: Open index.html with clean seed state (or click Reset).
+User Flow:
+1. Open Prototype J (10-rich-minimap-radar.html). Hover mouse over the sticky Minimap bar and scroll the vertical mouse wheel; confirm the single-row board scrolls horizontally and updates the orange viewport lens. Click "Compact", "Fit", "Wide", and "Equal" layout variant buttons. Click "📌" on a column to freeze it sticky on the left edge while scrolling horizontally.
+2. Open Prototype K (11-cross-pulse-xray.html). Click "⚡ Next-Up X-Ray" to condense columns to open tasks only. Type a filter query in the "/" command bar and confirm matching cards and Minimap segments highlight. Submit "yap: verify 3G timeout" and confirm the new open todo is appended to Yap.
+3. Open Prototype L (12-split-peek-snapshots.html). Toggle a checkbox inside the "★ Today Focus" strip and confirm the underlying project card checkbox updates in sync. Click "▾" on a card to fold it to a 1-line summary, switch between Saved Layout Snapshots ("Triage All 9", "Deep Code (2)", "Balanced (5)"), and save a custom layout snapshot.
+4. Resize viewport across 1920x1080 and 390x844 (phone).
+Expected Result: Zero console/page/HTTP errors; zero root horizontal overflow on desktop or 390px phone; mouse wheel over Minimap pans horizontally; all layout variants and power-up interactions work and persist cleanly.

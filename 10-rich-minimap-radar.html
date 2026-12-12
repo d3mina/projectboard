@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype J · 2D Silhouette Minimap &amp; Pin-Left Anchor — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v4-minimap.css">
+<style>
+  :root {
+    --sticky-top: 99px; /* Topbar (43px) + Taller 2D Silhouette Minimap Subbar (56px) */
+  }
+
+  .subbar {
+    min-height: 56px;
+    padding: 6px 14px;
+  }
+
+  /* Taller 2D Sublime-style silhouette minimap */
+  .minimap-track {
+    height: 44px;
+  }
+
+  .mm-seg {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 3px 6px 4px;
+  }
+  .mm-seg.mm-drop-before {
+    box-shadow: inset 3px 0 0 0 var(--st-caret);
+  }
+  .mm-seg-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .mm-grip {
+    font-size: 10px;
+    color: var(--st-selection-border);
+    cursor: grab;
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+  .mm-seg:hover .mm-grip { color: var(--st-caret); }
+
+  /* 2D mini card silhouettes + open/done todo ticks */
+  .mm-silhouette {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    opacity: 0.85;
+  }
+  .mm-card-bar {
+    height: 4px;
+    border-radius: 1.5px;
+    background: #36404B;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 2px;
+    overflow: hidden;
+  }
+  .mm-tick-open {
+    width: 5px;
+    height: 2.5px;
+    border-radius: 1px;
+    background: var(--st-caret);
+    flex-shrink: 0;
+  }
+  .mm-tick-done {
+    width: 4px;
+    height: 2.5px;
+    border-radius: 1px;
+    background: var(--st-green);
+    opacity: 0.65;
+    flex-shrink: 0;
+  }
+
+  /* Freeze-Left ("📌 Pinned") Anchor Column stays sticky at left edge during horizontal pan */
+  .pcol.is-pinned-left {
+    position: sticky;
+    left: 0;
+    z-index: 14;
+    box-shadow: 10px 0 24px rgba(14, 17, 21, 0.72);
+    border-color: color-mix(in srgb, var(--accent) 82%, #fff);
+  }
+  .col-hdr-btn.pin-active {
+    background: rgba(249, 174, 88, 0.22);
+    border-color: var(--st-caret);
+    color: #FDE68A;
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="10-rich-minimap-radar.html" class="active">J · 2D Minimap + Pin-Left</a>
+        <a href="11-cross-pulse-xray.html">K · X-Ray + Quick Capture</a>
+        <a href="12-split-peek-snapshots.html">L · Today Strip + Snapshots</a>
+      </nav>
+      <span class="quiet-hint">Wheel over Minimap scrolls horizontally · Drag ⠿ inside Minimap to reorder · Alt+Click segment to Shelve · 📌 freezes column left</span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn" id="btnOpenAll" type="button">Open All (9)</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="subbar" id="minimapBar">
+    <div class="layout-variants" role="group" aria-label="Quick layout variants">
+      <button class="lv-btn" type="button" data-variant="fit" title="Fit all open columns into screen width">Fit</button>
+      <button class="lv-btn" type="button" data-variant="equal" title="Equalize all columns to 330px">Equal</button>
+      <button class="lv-btn" type="button" data-variant="compact" title="Compact 235px overview">Compact</button>
+      <button class="lv-btn" type="button" data-variant="wide" title="Generous 435px reading width">Wide</button>
+      <button class="lv-btn" type="button" data-variant="spotlight" title="510px first column + 255px neighbors">Focus 1st</button>
+    </div>
+
+    <div class="minimap-track" id="minimapTrack" title="Roll mouse wheel here to scroll horizontally · Click/drag to pan · Drag ⠿ to reorder · Alt+Click to Shelve">
+      <div class="mm-segs" id="minimapSegs"></div>
+      <div class="mm-lens" id="minimapLens"></div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <main class="row-scroller" id="rowScroller">
+      <section class="single-row" id="singleRow" aria-label="Single-row project columns"></section>
+    </main>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV3Projects, saveV3Projects, resetV3Projects,
+    renderProjectColumnInner, renderShelfHtml, escapeHtml
+  } from './v3-shared.js';
+  import { attachCommonV3Handlers } from './v3-interactions.js';
+  import {
+    syncMinimapLens, attachMinimapControls, applyLayoutVariant, bindColumnGutters
+  } from './v4-minimap.js';
+
+  const state = {
+    projects: loadV3Projects(),
+    shelfWide: false,
+    editingKey: null,
+    pinnedLeftId: null,
+    activeVariant: ''
+  };
+
+  // Start with 7 open projects so the 2D Minimap & wheel-scroll immediately shine on a 27" screen
+  if (!localStorage.getItem('projectboard_v4_j_seeded')) {
+    state.projects.forEach((p, i) => { if (i < 7) p.shelved = false; });
+    localStorage.setItem('projectboard_v4_j_seeded', '1');
+  }
+
+  const rowEl = document.getElementById('singleRow');
+  const scrollerEl = document.getElementById('rowScroller');
+  const shelfEl = document.getElementById('shelf');
+  const minimapBarEl = document.getElementById('minimapBar');
+  const trackEl = document.getElementById('minimapTrack');
+  const segsEl = document.getElementById('minimapSegs');
+  const lensEl = document.getElementById('minimapLens');
+  const lightboxEl = document.getElementById('lightbox');
+  const lightboxImgEl = document.getElementById('lightboxImg');
+
+  let mmDraggedId = null;
+
+  const common = attachCommonV3Handlers({
+    getState: () => state,
+    onRender: render,
+    shelfEl,
+    lightboxEl,
+    lightboxImgEl
+  });
+
+  attachMinimapControls({
+    wheelZoneEl: minimapBarEl,
+    trackEl,
+    scrollerEl,
+    lensEl,
+    allowSegmentDrag: true
+  });
+
+  // Build mini 2D card & todo-tick silhouettes for each project segment in the Minimap
+  function buildSilhouetteHtml(p) {
+    const cards = (p.cards || []).slice(0, 4);
+    return `<div class="mm-silhouette">${cards.map(c => {
+      const openMatches = (c.raw.match(/^[-*]\s+\[ \]/gm) || []).length;
+      const doneMatches = (c.raw.match(/^[-*]\s+\[[xX]\]/gm) || []).length;
+      const lenPct = Math.min(96, Math.max(38, Math.round(c.raw.length / 2.8)));
+      const ticks = [
+        ...Array.from({ length: Math.min(5, openMatches) }, () => '<i class="mm-tick-open"></i>'),
+        ...Array.from({ length: Math.min(4, doneMatches) }, () => '<i class="mm-tick-done"></i>')
+      ].join('');
+      return `<div class="mm-card-bar" style="width:${lenPct}%">${ticks}</div>`;
+    }).join('')}</div>`;
+  }
+
+  function renderMinimap() {
+    const openCols = state.projects.filter(p => !p.shelved);
+    const ordered = getOrderedOpen(openCols);
+    const totalW = ordered.reduce((s, p) => s + (Number(p.widthPx) || 330) + 14, 0) || 1;
+
+    segsEl.innerHTML = ordered.map(p => {
+      const w = (Number(p.widthPx) || 330) + 14;
+      const pct = (w / totalW) * 100;
+      const openCount = (p.cards || []).reduce((n, c) => n + (c.raw.match(/^[-*]\s+\[ \]/gm) || []).length, 0);
+      return `
+        <div class="mm-seg"
+             data-mm-id="${p.id}"
+             style="--accent:${p.accent}; width:${pct.toFixed(3)}%;"
+             title="${escapeHtml(p.name)} (${openCount} open todos) · Drag ⠿ to reorder · Alt+Click or Middle-Click to Shelve">
+          <div class="mm-seg-head">
+            <span class="mm-grip" draggable="true" data-mm-drag-grip="${p.id}" title="Drag to reorder column right inside Minimap">⠿</span>
+            <i class="mm-dot"></i>
+            <span class="mm-name">${state.pinnedLeftId === p.id ? '📌 ' : ''}${escapeHtml(p.name.split('·')[0].trim())}</span>
+          </div>
+          ${buildSilhouetteHtml(p)}
+        </div>
+      `;
+    }).join('');
+
+    bindMinimapSegmentEvents();
+    requestAnimationFrame(() => syncMinimapLens(scrollerEl, lensEl));
+  }
+
+  function bindMinimapSegmentEvents() {
+    segsEl.querySelectorAll('[data-mm-drag-grip]').forEach(grip => {
+      grip.addEventListener('dragstart', e => {
+        e.stopPropagation();
+        mmDraggedId = grip.dataset.mmDragGrip;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', mmDraggedId);
+      });
+      grip.addEventListener('dragend', () => {
+        mmDraggedId = null;
+        segsEl.querySelectorAll('.mm-drop-before').forEach(x => x.classList.remove('mm-drop-before'));
+      });
+    });
+
+    segsEl.querySelectorAll('.mm-seg').forEach(seg => {
+      seg.addEventListener('dragover', e => {
+        if (!mmDraggedId || mmDraggedId === seg.dataset.mmId) return;
+        e.preventDefault();
+        segsEl.querySelectorAll('.mm-drop-before').forEach(x => x.classList.remove('mm-drop-before'));
+        seg.classList.add('mm-drop-before');
+      });
+      seg.addEventListener('dragleave', () => seg.classList.remove('mm-drop-before'));
+      seg.addEventListener('drop', e => {
+        if (!mmDraggedId || mmDraggedId === seg.dataset.mmId) return;
+        e.preventDefault();
+        seg.classList.remove('mm-drop-before');
+        const sIdx = state.projects.findIndex(p => p.id === mmDraggedId);
+        const [moved] = state.projects.splice(sIdx, 1);
+        const tIdx = state.projects.findIndex(p => p.id === seg.dataset.mmId);
+        state.projects.splice(tIdx, 0, moved);
+        saveV3Projects(state.projects);
+        render();
+      });
+
+      // Alt+Click or Middle-Click inside Minimap shelves that project immediately!
+      seg.addEventListener('auxclick', e => {
+        if (e.button === 1) {
+          e.preventDefault();
+          const p = state.projects.find(x => x.id === seg.dataset.mmId);
+          if (p) { p.shelved = true; saveV3Projects(state.projects); render(); }
+        }
+      });
+      seg.addEventListener('click', e => {
+        if (e.altKey) {
+          e.preventDefault();
+          e.stopPropagation();
+          const p = state.projects.find(x => x.id === seg.dataset.mmId);
+          if (p) { p.shelved = true; saveV3Projects(state.projects); render(); }
+        }
+      });
+    });
+  }
+
+  function getOrderedOpen(openCols) {
+    if (!state.pinnedLeftId) return openCols;
+    const pinned = openCols.find(p => p.id === state.pinnedLeftId);
+    if (!pinned) return openCols;
+    return [pinned, ...openCols.filter(p => p.id !== state.pinnedLeftId)];
+  }
+
+  function render(opts = {}) {
+    const openCols = getOrderedOpen(state.projects.filter(p => !p.shelved));
+    const shelvedCols = state.projects.filter(p => p.shelved);
+
+    document.querySelectorAll('[data-variant]').forEach(b => {
+      b.classList.toggle('active', b.dataset.variant === state.activeVariant);
+    });
+
+    rowEl.innerHTML = openCols.map((p, idx) => {
+      const w = Math.max(185, Math.min(820, Number(p.widthPx) || 330));
+      const isPinned = state.pinnedLeftId === p.id;
+      return `
+        <article class="pcol ${isPinned ? 'is-pinned-left' : ''}" id="col-${p.id}" data-col-id="${p.id}" style="--accent:${p.accent}; --col-w:${w}px;">
+          ${renderProjectColumnInner(p, {
+            editingKey: state.editingKey,
+            index: idx,
+            totalOpen: openCols.length,
+            extraHeaderBtnHtml: `
+              <button class="col-hdr-btn ${isPinned ? 'pin-active' : ''}" type="button" data-pin-left="${p.id}" title="${isPinned ? 'Unfreeze column from left edge' : 'Freeze column sticky on left edge while scrolling horizontally'}">📌</button>
+            `
+          })}
+        </article>
+        <div class="col-gutter" data-gutter-for="${p.id}" title="Drag to resize ${escapeHtml(p.name)} · Double-click to reset"></div>
+      `;
+    }).join('');
+
+    shelfEl.classList.toggle('is-wide', state.shelfWide);
+    shelfEl.innerHTML = renderShelfHtml(shelvedCols, state.shelfWide);
+
+    common.bindDynamicDom(rowEl);
+    bindColumnGutters({
+      rowEl,
+      state,
+      onWidthInput: () => { state.activeVariant = ''; renderMinimap(); },
+      onResetRender: render
+    });
+    renderMinimap();
+
+    if (opts.newlyOpenedId) {
+      document.getElementById(`col-${opts.newlyOpenedId}`)?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const vBtn = e.target.closest('[data-variant]');
+    if (vBtn) {
+      state.activeVariant = vBtn.dataset.variant;
+      applyLayoutVariant(state.activeVariant, state.projects, scrollerEl);
+      render();
+      return;
+    }
+
+    const pinBtn = e.target.closest('[data-pin-left]');
+    if (pinBtn) {
+      const id = pinBtn.dataset.pinLeft;
+      state.pinnedLeftId = state.pinnedLeftId === id ? null : id;
+      render();
+    }
+  });
+
+  document.getElementById('btnOpenAll').addEventListener('click', () => {
+    state.projects.forEach(p => { p.shelved = false; });
+    saveV3Projects(state.projects);
+    render();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.projects = resetV3Projects();
+    state.projects.forEach((p, i) => { if (i < 7) p.shelved = false; });
+    state.pinnedLeftId = null;
+    state.activeVariant = '';
+    state.editingKey = null;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

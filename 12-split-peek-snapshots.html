@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype L · Today Pin-Mirror, Foldable Cards &amp; Layout Snapshots — ProjectBoard</title>
+<link rel="stylesheet" href="v2-mariana.css">
+<link rel="stylesheet" href="v3-columns.css">
+<link rel="stylesheet" href="v4-minimap.css">
+<style>
+  /* Cross-Project "Today Strip": live 2-way mirrors of starred todos across columns */
+  .today-strip {
+    background: #232830;
+    border-bottom: 1px solid #323942;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .today-strip[hidden] { display: none; }
+  .today-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--st-caret);
+    white-space: nowrap;
+  }
+  .today-chips {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  .today-chip {
+    --accent: #99C794;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--st-background);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, #3E4752);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 12.2px;
+  }
+  .today-chip.done span {
+    text-decoration: line-through;
+    color: var(--st-selection-border);
+  }
+  .today-chip input[type="checkbox"] {
+    accent-color: var(--accent);
+    margin: 0;
+    cursor: pointer;
+  }
+  .today-proj-jump {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(0, 0, 0, 0.22);
+    border: none;
+    border-radius: 3px;
+    padding: 1px 5px;
+    cursor: pointer;
+  }
+  .today-proj-jump:hover { background: rgba(255, 255, 255, 0.1); }
+  .today-unstar {
+    background: none;
+    border: none;
+    color: var(--st-selection-border);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  .today-unstar:hover { color: var(--st-heading); }
+
+  /* Star toggle next to each Markdown task checkbox inside project columns */
+  .md-task {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .md-task label { flex: 1; }
+  .star-todo-btn {
+    background: none;
+    border: none;
+    color: var(--st-selection-border);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 1px 3px;
+    opacity: 0.25;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .md-task:hover .star-todo-btn,
+  .star-todo-btn.starred {
+    opacity: 1;
+  }
+  .star-todo-btn.starred { color: var(--st-caret); }
+
+  /* Foldable 1-Line Snippet Cards */
+  .snip-card.is-folded {
+    padding: 6px 10px;
+    background: rgba(48, 56, 65, 0.62);
+  }
+  .snip-card.is-folded .card-body { display: none; }
+  .snip-card.is-folded .card-chrome { margin-bottom: 0; }
+  .folded-preview {
+    display: none;
+    color: var(--st-muted);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 190px;
+  }
+  .snip-card.is-folded .folded-preview { display: inline-block; }
+
+  /* Saved Width + Shelf Layout Snapshots Strip */
+  .snapshots-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .snap-pill {
+    background: var(--st-ui-bg);
+    border: 1px solid #39414C;
+    color: var(--st-muted);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .snap-pill:hover { color: var(--st-heading); border-color: var(--st-selection-border); }
+  .snap-pill.active { border-color: var(--st-caret); color: var(--st-heading); background: var(--st-selected); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <nav class="proto-nav" aria-label="Prototype switcher">
+        <a href="index.html">← Hub</a>
+        <a href="10-rich-minimap-radar.html">J · 2D Minimap + Pin-Left</a>
+        <a href="11-cross-pulse-xray.html">K · X-Ray + Quick Capture</a>
+        <a href="12-split-peek-snapshots.html" class="active">L · Today Strip + Snapshots</a>
+      </nav>
+      <span class="quiet-hint">Click ☆ on any todo to mirror into Today Strip · Click ▾ on any card to fold to 1 line · Save custom Width Snapshots</span>
+    </div>
+    <div class="top-actions">
+      <div class="snapshots-group" id="snapshotsGroup" aria-label="Saved layout and width snapshots"></div>
+      <button class="st-btn" id="btnSaveSnap" type="button" title="Save current Open/Shelved columns + exact pixel widths">+ Save Layout</button>
+      <button class="st-btn" id="btnReset" type="button">Reset</button>
+    </div>
+  </header>
+
+  <div class="subbar" id="subbar">
+    <div class="layout-variants" role="group" aria-label="Quick sizing presets">
+      <button class="lv-btn" type="button" data-variant="fit">Fit</button>
+      <button class="lv-btn" type="button" data-variant="equal">Equal</button>
+      <button class="lv-btn" type="button" data-variant="compact">Compact</button>
+      <button class="lv-btn" type="button" data-variant="wide">Wide</button>
+      <button class="lv-btn" type="button" data-variant="spotlight">Focus 1st</button>
+    </div>
+
+    <div class="minimap-track" id="minimapTrack" title="Roll mouse wheel over Minimap to scroll horizontally · Click or drag to pan">
+      <div class="mm-segs" id="minimapSegs"></div>
+      <div class="mm-lens" id="minimapLens"></div>
+    </div>
+  </div>
+
+  <!-- Live 2-way Today Focus Strip (auto-hides if 0 todos are starred) -->
+  <section class="today-strip" id="todayStrip" aria-label="Today pinned tasks">
+    <span class="today-label">★ Today Focus</span>
+    <div class="today-chips" id="todayChips"></div>
+  </section>
+
+  <div class="shell">
+    <main class="row-scroller" id="rowScroller">
+      <section class="single-row" id="singleRow" aria-label="Single-row project columns"></section>
+    </main>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+<script type="module">
+  import {
+    loadV3Projects, saveV3Projects, resetV3Projects,
+    renderProjectColumnInner, renderShelfHtml, escapeHtml, uid
+  } from './v3-shared.js';
+  import { toggleMarkdownCheckbox } from './v2-data.js';
+  import { attachCommonV3Handlers } from './v3-interactions.js';
+  import {
+    syncMinimapLens, attachMinimapControls, applyLayoutVariant, bindColumnGutters
+  } from './v4-minimap.js';
+
+  const STARS_KEY = 'projectboard_v4_stars';
+  const SNAPS_KEY = 'projectboard_v4_snaps';
+
+  const DEFAULT_STARS = [
+    'vrtti|vr-todo|1',
+    'yap|yap-todo|1',
+    'attic|at-todo|1'
+  ];
+
+  const BUILTIN_SNAPSHOTS = [
+    {
+      id: 'snap-default',
+      name: 'Balanced (5)',
+      cols: { vrtti: 330, yap: 330, attic: 380, phonekeeb: 320, relaybox: 320 }
+    },
+    {
+      id: 'snap-triage',
+      name: 'Triage All 9',
+      cols: { vrtti: 230, yap: 230, attic: 245, phonekeeb: 225, relaybox: 225, skymusic: 225, sauna: 225, unfeed: 220, orthopad: 220 }
+    },
+    {
+      id: 'snap-deep',
+      name: 'Deep Code (2)',
+      cols: { vrtti: 540, yap: 480 }
+    }
+  ];
+
+  const state = {
+    projects: loadV3Projects(),
+    shelfWide: false,
+    editingKey: null,
+    activeVariant: '',
+    activeSnapId: 'snap-default',
+    foldedCards: new Set(),
+    starredTodos: loadStars(),
+    snapshots: loadSnaps()
+  };
+
+  function loadStars() {
+    try {
+      const raw = localStorage.getItem(STARS_KEY);
+      if (raw) return new Set(JSON.parse(raw));
+    } catch {}
+    return new Set(DEFAULT_STARS);
+  }
+  function saveStars() {
+    try { localStorage.setItem(STARS_KEY, JSON.stringify([...state.starredTodos])); } catch {}
+  }
+  function loadSnaps() {
+    try {
+      const raw = localStorage.getItem(SNAPS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return structuredClone(BUILTIN_SNAPSHOTS);
+  }
+
+  const rowEl = document.getElementById('singleRow');
+  const scrollerEl = document.getElementById('rowScroller');
+  const shelfEl = document.getElementById('shelf');
+  const subbarEl = document.getElementById('subbar');
+  const trackEl = document.getElementById('minimapTrack');
+  const segsEl = document.getElementById('minimapSegs');
+  const lensEl = document.getElementById('minimapLens');
+  const todayStripEl = document.getElementById('todayStrip');
+  const todayChipsEl = document.getElementById('todayChips');
+  const snapsGroupEl = document.getElementById('snapshotsGroup');
+  const lightboxEl = document.getElementById('lightbox');
+  const lightboxImgEl = document.getElementById('lightboxImg');
+
+  const common = attachCommonV3Handlers({
+    getState: () => state,
+    onRender: render,
+    shelfEl,
+    lightboxEl,
+    lightboxImgEl
+  });
+
+  attachMinimapControls({
+    wheelZoneEl: subbarEl,
+    trackEl,
+    scrollerEl,
+    lensEl
+  });
+
+  function renderMinimap() {
+    const openCols = state.projects.filter(p => !p.shelved);
+    const totalW = openCols.reduce((s, p) => s + (Number(p.widthPx) || 330) + 14, 0) || 1;
+    segsEl.innerHTML = openCols.map(p => {
+      const w = (Number(p.widthPx) || 330) + 14;
+      const pct = (w / totalW) * 100;
+      return `
+        <div class="mm-seg" style="--accent:${p.accent}; width:${pct.toFixed(3)}%;" title="${escapeHtml(p.name)}">
+          <i class="mm-dot"></i>
+          <span class="mm-name">${escapeHtml(p.name.split('·')[0].trim())}</span>
+        </div>
+      `;
+    }).join('');
+    requestAnimationFrame(() => syncMinimapLens(scrollerEl, lensEl));
+  }
+
+  function renderTodayStrip() {
+    const items = [];
+    for (const key of state.starredTodos) {
+      const [pid, cid, lineStr] = key.split('|');
+      const p = state.projects.find(x => x.id === pid);
+      const c = p?.cards?.find(x => x.id === cid);
+      if (!p || !c) continue;
+      const line = c.raw.split('\n')[Number(lineStr)] || '';
+      const m = line.trim().match(/^[-*]\s+\[([ xX])\]\s+(.*)$/);
+      if (!m) continue;
+      items.push({
+        key,
+        project: p,
+        done: m[1].toLowerCase() === 'x',
+        text: m[2].replace(/`([^`]+)`/g, '$1')
+      });
+    }
+
+    todayStripEl.hidden = items.length === 0;
+    todayChipsEl.innerHTML = items.map(it => `
+      <div class="today-chip ${it.done ? 'done' : ''}" style="--accent:${it.project.accent}">
+        <input type="checkbox" ${it.done ? 'checked' : ''} data-today-toggle="${escapeHtml(it.key)}">
+        <span>${escapeHtml(it.text)}</span>
+        <button class="today-proj-jump" type="button" data-jump-proj="${it.project.id}" title="Jump to ${escapeHtml(it.project.name)} column">${escapeHtml(it.project.name.split('·')[0].trim())}</button>
+        <button class="today-unstar" type="button" data-unstar="${escapeHtml(it.key)}" title="Unpin from Today Strip">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function cardOneLineSummary(card) {
+    const clean = card.raw
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/^#+\s+/gm, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return clean.slice(0, 44) || 'Empty snippet';
+  }
+
+  function render(opts = {}) {
+    const openCols = state.projects.filter(p => !p.shelved);
+    const shelvedCols = state.projects.filter(p => p.shelved);
+
+    document.querySelectorAll('[data-variant]').forEach(b => {
+      b.classList.toggle('active', b.dataset.variant === state.activeVariant);
+    });
+
+    snapsGroupEl.innerHTML = state.snapshots.map(s => `
+      <button class="snap-pill ${s.id === state.activeSnapId ? 'active' : ''}" type="button" data-apply-snap="${s.id}">${escapeHtml(s.name)}</button>
+    `).join('');
+
+    rowEl.innerHTML = openCols.map((p, idx) => {
+      const w = Math.max(185, Math.min(820, Number(p.widthPx) || 330));
+      return `
+        <article class="pcol" id="col-${p.id}" data-col-id="${p.id}" style="--accent:${p.accent}; --col-w:${w}px;">
+          ${renderProjectColumnInner(p, {
+            editingKey: state.editingKey,
+            index: idx,
+            totalOpen: openCols.length,
+            extraHeaderBtnHtml: `<button class="col-hdr-btn" type="button" data-fold-notes="${p.id}" title="Fold/unfold secondary cards in this column">▾ Fold</button>`
+          })}
+        </article>
+        <div class="col-gutter" data-gutter-for="${p.id}" title="Drag to resize · Double-click to reset"></div>
+      `;
+    }).join('');
+
+    // Enhance rendered cards with 1-line Fold buttons & Today-star toggles on task items
+    openCols.forEach(p => {
+      const colEl = document.getElementById(`col-${p.id}`);
+      if (!colEl) return;
+
+      colEl.querySelectorAll('[data-card]').forEach((cardEl, cIdx) => {
+        const key = cardEl.dataset.card;
+        const card = p.cards[cIdx];
+        if (!card) return;
+        const isFolded = state.foldedCards.has(key);
+        cardEl.classList.toggle('is-folded', isFolded);
+
+        const grip = cardEl.querySelector('.card-grip');
+        if (grip) {
+          const foldBtn = document.createElement('button');
+          foldBtn.type = 'button';
+          foldBtn.className = 'tool-ico';
+          foldBtn.dataset.foldCard = key;
+          foldBtn.title = isFolded ? 'Unfold card' : 'Fold card to 1 line';
+          foldBtn.textContent = isFolded ? '▸' : '▾';
+          grip.prepend(foldBtn);
+
+          const prev = document.createElement('span');
+          prev.className = 'folded-preview';
+          prev.textContent = cardOneLineSummary(card);
+          grip.append(prev);
+        }
+      });
+
+      // Add ☆ / ★ star button beside every Markdown checkbox
+      colEl.querySelectorAll('[data-md-check]').forEach(chk => {
+        const starKey = chk.dataset.mdCheck;
+        const li = chk.closest('.md-task');
+        if (!li) return;
+        const isStarred = state.starredTodos.has(starKey);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `star-todo-btn ${isStarred ? 'starred' : ''}`;
+        btn.dataset.starTodo = starKey;
+        btn.title = isStarred ? 'Pinned to Today Strip (click to unpin)' : 'Pin task to Today Strip';
+        btn.textContent = isStarred ? '★' : '☆';
+        li.append(btn);
+      });
+    });
+
+    shelfEl.classList.toggle('is-wide', state.shelfWide);
+    shelfEl.innerHTML = renderShelfHtml(shelvedCols, state.shelfWide);
+
+    renderTodayStrip();
+    common.bindDynamicDom(rowEl);
+    bindColumnGutters({
+      rowEl,
+      state,
+      onWidthInput: () => { state.activeVariant = ''; state.activeSnapId = ''; renderMinimap(); },
+      onResetRender: render
+    });
+    renderMinimap();
+
+    if (opts.newlyOpenedId) {
+      document.getElementById(`col-${opts.newlyOpenedId}`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const vBtn = e.target.closest('[data-variant]');
+    if (vBtn) {
+      state.activeVariant = vBtn.dataset.variant;
+      state.activeSnapId = '';
+      applyLayoutVariant(state.activeVariant, state.projects, scrollerEl);
+      render();
+      return;
+    }
+
+    const snapBtn = e.target.closest('[data-apply-snap]');
+    if (snapBtn) {
+      const snap = state.snapshots.find(s => s.id === snapBtn.dataset.applySnap);
+      if (snap) {
+        state.activeSnapId = snap.id;
+        state.activeVariant = '';
+        state.projects.forEach(p => {
+          if (Object.hasOwn(snap.cols, p.id)) {
+            p.shelved = false;
+            p.widthPx = snap.cols[p.id];
+          } else {
+            p.shelved = true;
+          }
+        });
+        saveV3Projects(state.projects);
+        render();
+      }
+      return;
+    }
+
+    const foldCard = e.target.closest('[data-fold-card]');
+    if (foldCard) {
+      const k = foldCard.dataset.foldCard;
+      if (state.foldedCards.has(k)) state.foldedCards.delete(k);
+      else state.foldedCards.add(k);
+      render();
+      return;
+    }
+
+    const foldNotes = e.target.closest('[data-fold-notes]');
+    if (foldNotes) {
+      const p = state.projects.find(x => x.id === foldNotes.dataset.foldNotes);
+      if (p) {
+        const secondaryKeys = p.cards.slice(1).map(c => `${p.id}|${c.id}`);
+        const anyUnfolded = secondaryKeys.some(k => !state.foldedCards.has(k));
+        secondaryKeys.forEach(k => {
+          if (anyUnfolded) state.foldedCards.add(k);
+          else state.foldedCards.delete(k);
+        });
+        render();
+      }
+      return;
+    }
+
+    const starBtn = e.target.closest('[data-star-todo]');
+    if (starBtn) {
+      const k = starBtn.dataset.starTodo;
+      if (state.starredTodos.has(k)) state.starredTodos.delete(k);
+      else state.starredTodos.add(k);
+      saveStars();
+      render();
+      return;
+    }
+
+    const unstar = e.target.closest('[data-unstar]');
+    if (unstar) {
+      state.starredTodos.delete(unstar.dataset.unstar);
+      saveStars();
+      render();
+      return;
+    }
+
+    const todayToggle = e.target.closest('[data-today-toggle]');
+    if (todayToggle) {
+      const [pid, cid, lineStr] = todayToggle.dataset.todayToggle.split('|');
+      const p = state.projects.find(x => x.id === pid);
+      const c = p?.cards?.find(x => x.id === cid);
+      if (c) {
+        c.raw = toggleMarkdownCheckbox(c.raw, Number(lineStr));
+        saveV3Projects(state.projects);
+        render();
+      }
+      return;
+    }
+
+    const jumpProj = e.target.closest('[data-jump-proj]');
+    if (jumpProj) {
+      const p = state.projects.find(x => x.id === jumpProj.dataset.jumpProj);
+      if (p) {
+        p.shelved = false;
+        saveV3Projects(state.projects);
+        render({ newlyOpenedId: p.id });
+      }
+    }
+  });
+
+  document.getElementById('btnSaveSnap').addEventListener('click', () => {
+    const cols = {};
+    state.projects.filter(p => !p.shelved).forEach(p => { cols[p.id] = Number(p.widthPx) || 330; });
+    const count = Object.keys(cols).length;
+    const snap = {
+      id: uid('snap'),
+      name: `Custom #${state.snapshots.length - 2} (${count})`,
+      cols
+    };
+    state.snapshots.push(snap);
+    state.activeSnapId = snap.id;
+    try { localStorage.setItem(SNAPS_KEY, JSON.stringify(state.snapshots)); } catch {}
+    render();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    state.projects = resetV3Projects();
+    state.starredTodos = new Set(DEFAULT_STARS);
+    state.snapshots = structuredClone(BUILTIN_SNAPSHOTS);
+    state.foldedCards.clear();
+    state.activeSnapId = 'snap-default';
+    state.activeVariant = '';
+    state.editingKey = null;
+    try {
+      localStorage.removeItem(STARS_KEY);
+      localStorage.removeItem(SNAPS_KEY);
+    } catch {}
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

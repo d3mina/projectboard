@@ -1,0 +1,183 @@
+/* Shared Round-4 Sticky Minimap + Layout Variant Bar styles (urza/editor Mariana palette) */
+
+:root {
+  --sticky-top: 85px; /* Topbar (43px) + Minimap/Layout Strip (42px) */
+}
+
+.subbar {
+  position: sticky;
+  top: 43px;
+  z-index: 28;
+  min-height: 42px;
+  background: #1F2329;
+  border-bottom: 1px solid #2F363F;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Quick Layout Variant Button Group (Fit, Equal, Compact, Wide, Spotlight) */
+.layout-variants {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--st-recessed);
+  border: 1px solid #313842;
+  border-radius: 5px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+.lv-btn {
+  background: transparent;
+  border: none;
+  color: var(--st-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lv-btn:hover {
+  color: var(--st-heading);
+  background: rgba(255, 255, 255, 0.05);
+}
+.lv-btn.active {
+  background: var(--st-selected);
+  color: var(--st-caret);
+}
+
+/* Sticky Horizontal Row Minimap (supports wheel-scroll, click/drag scrub, and optional 2D silhouettes) */
+.minimap-track {
+  position: relative;
+  flex: 1;
+  min-width: 120px;
+  height: 28px;
+  background: var(--st-recessed);
+  border: 1px solid #323942;
+  border-radius: 5px;
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.minimap-track:hover {
+  border-color: #4A5564;
+}
+
+.mm-segs {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.mm-seg {
+  --accent: #99C794;
+  height: 100%;
+  border-right: 1px solid #293038;
+  border-top: 2px solid var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--st-muted);
+  overflow: hidden;
+  position: relative;
+}
+.mm-seg:last-of-type { border-right: none; }
+.mm-seg:hover {
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--st-heading);
+}
+.mm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.mm-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  position: relative;
+  z-index: 2;
+}
+
+/* Translucent Mariana-orange viewport lens */
+.mm-lens {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  border: 1.5px solid var(--st-caret);
+  border-radius: 4px;
+  background: rgba(249, 174, 88, 0.11);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Single-Row Horizontal Board Shell + Natural Vertical Page Scroll */
+.shell {
+  display: flex;
+  align-items: flex-start;
+  min-height: calc(100dvh - var(--sticky-top, 85px));
+}
+
+.row-scroller {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 16px 16px 76px;
+}
+
+.single-row {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  min-width: 100%;
+}
+
+.pcol {
+  flex: 0 0 auto;
+  width: var(--col-w, 330px);
+  min-width: 185px;
+  max-width: 820px;
+}
+
+.col-gutter {
+  flex: 0 0 14px;
+  width: 14px;
+  align-self: stretch;
+  cursor: col-resize;
+  position: relative;
+  user-select: none;
+  touch-action: none;
+}
+.col-gutter::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+}
+.col-gutter:hover::before,
+.col-gutter.is-resizing::before {
+  background: var(--st-caret);
+}
+
+@media (max-width: 720px) {
+  .quiet-hint { display: none; }
+  .subbar { flex-wrap: wrap; padding: 6px 10px; }
+  .layout-variants { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .row-scroller { padding: 12px 10px 64px; }
+}

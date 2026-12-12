@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ProjectBoard — Round 3 Single-Row &amp; Shelf Prototypes</title>
+<title>ProjectBoard — Round 4 Wheel-Minimap &amp; Power-Ups</title>
 <link rel="stylesheet" href="v2-mariana.css">
 <style>
   .wrap {
@@ -108,145 +108,134 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">Round 3 · Single-Row Side-by-Side · Picture Header + Thin Border · Direct-Open Shelf</div>
-    <h1>ProjectBoard — Single-Row Width &amp; Gutter Prototypes</h1>
+    <div class="eyebrow">Round 4 · Wheel-Scrollable Minimap · Quick Layout Variants · “Didn’t Know I Needed This” Ideas</div>
+    <h1>ProjectBoard — Minimap Superpowers &amp; Layout Presets</h1>
     <p class="lede">
-      All three Round-3 prototypes share your locked-in foundations: <strong>Shelf / Shelve / Open</strong> terminology, clicking any spine in the narrow right-edge <strong>Shelf</strong> opens that project directly (only the top <code>⇤/⇥</code> icon widens/narrows the Shelf), Prototype A’s <strong>picture header + thin colored border</strong> paired with <code>urza/editor</code> Mariana colors, natural vertical page scroll, and draggable <code>.md</code> / <code>.txt</code> / <code>.html</code> cards — exploring three ways to keep <strong>all open projects side-by-side in one single row</strong>.
+      All three Round-4 prototypes add <strong>mouse-wheel horizontal scrolling directly over the sticky Minimap</strong> plus 1-click layout variants (<strong>Fit · Equal · Compact · Wide · Focus 1st</strong>) alongside resizable gutters, Mariana picture-header columns, and the direct-open narrow <strong>Shelf</strong> — each exploring a fresh set of low-friction daily superpowers.
     </p>
 
     <div class="grid">
-      <!-- PROTOTYPE G -->
-      <a class="p-card" href="07-resizable-gutters.html">
+      <!-- PROTOTYPE J -->
+      <a class="p-card" href="10-rich-minimap-radar.html">
         <div class="preview">
           <svg viewBox="0 0 420 176" xmlns="http://www.w3.org/2000/svg">
             <rect width="420" height="176" fill="#22262A"/>
-            <!-- Single-row columns with orange vertical drag gutters -->
-            <g transform="translate(12, 14)">
-              <rect x="0" y="0" width="94" height="146" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
-              <rect x="1" y="1" width="92" height="34" rx="5" fill="#99C794" fill-opacity="0.28"/>
-              <rect x="7" y="43" width="80" height="44" rx="4" fill="#303841"/>
-              <rect x="7" y="93" width="80" height="44" rx="4" fill="#303841"/>
+            <!-- Subbar: Layout Variants + Taller 2D Silhouette Minimap -->
+            <rect x="0" y="0" width="380" height="40" fill="#1C2024"/>
+            <rect x="8" y="8" width="96" height="24" rx="4" fill="#282E36"/>
+            <rect x="112" y="6" width="258" height="28" rx="4" fill="#252B33"/>
+            <!-- Mini card silhouettes & orange todo ticks inside minimap -->
+            <rect x="118" y="18" width="28" height="4" rx="1" fill="#3B444E"/>
+            <rect x="120" y="19" width="5" height="2" fill="#F9AE58"/>
+            <rect x="118" y="25" width="22" height="4" rx="1" fill="#3B444E"/>
+            <rect x="160" y="18" width="30" height="4" rx="1" fill="#3B444E"/>
+            <rect x="162" y="19" width="5" height="2" fill="#F9AE58"/>
+            <rect x="169" y="19" width="5" height="2" fill="#F9AE58"/>
+            <rect x="148" y="6" width="118" height="28" rx="4" fill="#F9AE58" fill-opacity="0.14" stroke="#F9AE58" stroke-width="1.5"/>
 
-              <!-- Active orange resize gutter -->
-              <line x1="101" y1="8" x2="101" y2="140" stroke="#F9AE58" stroke-width="2.5"/>
-
-              <rect x="108" y="0" width="138" height="146" rx="6" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.7"/>
-              <rect x="109" y="1" width="136" height="34" rx="5" fill="#F9AE58" fill-opacity="0.28"/>
-              <rect x="115" y="43" width="124" height="44" rx="4" fill="#303841"/>
-              <rect x="115" y="93" width="124" height="44" rx="4" fill="#303841"/>
-
-              <line x1="253" y1="8" x2="253" y2="140" stroke="#46515E" stroke-width="2"/>
-
-              <rect x="260" y="0" width="96" height="146" rx="6" fill="#2E3238" stroke="#5FB4B4" stroke-opacity="0.7"/>
-              <rect x="261" y="1" width="94" height="34" rx="5" fill="#5FB4B4" fill-opacity="0.28"/>
-              <rect x="267" y="43" width="82" height="44" rx="4" fill="#303841"/>
-            </g>
-            <!-- Narrow Shelf -->
+            <!-- Sticky Pinned-Left Column + Scrolling Neighbors -->
+            <rect x="12" y="50" width="106" height="114" rx="6" fill="#2E3238" stroke="#99C794" stroke-width="1.5"/>
+            <rect x="13" y="51" width="104" height="28" rx="5" fill="#99C794" fill-opacity="0.32"/>
+            <rect x="128" y="50" width="114" height="114" rx="6" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.65"/>
+            <rect x="252" y="50" width="114" height="114" rx="6" fill="#2E3238" stroke="#5FB4B4" stroke-opacity="0.65"/>
             <rect x="380" y="0" width="40" height="176" fill="#1C2024"/>
-            <rect x="388" y="10" width="24" height="18" rx="3" fill="#2E3238" stroke="#46515E"/>
-            <rect x="388" y="38" width="24" height="42" rx="4" fill="#2E3238" stroke="#6699CC"/>
-            <rect x="388" y="88" width="24" height="42" rx="4" fill="#2E3238" stroke="#FAC761"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE G</span><span>Independent Gutter Resize</span></div>
-          <h2>Single-Row + Resizable Gutters</h2>
-          <p>Drag the vertical gutter beside any project column to set its exact pixel width (`185px`–`780px`), with horizontal overflow when wider than screen.</p>
+          <div class="p-meta"><span>PROTOTYPE J</span><span>2D Minimap + Freeze Left</span></div>
+          <h2>2D Silhouette Minimap &amp; Pin-Left</h2>
+          <p>Turns the Minimap into a true Sublime-style 2D radar showing column heights, open-todo ticks, and direct Minimap reordering.</p>
           <ul class="p-list">
-            <li>Live width readout (`330px`) + double-click gutter to reset</li>
-            <li><strong>Fit to Screen</strong> &amp; <strong>Equalize (330px)</strong> 1-click actions</li>
-            <li><strong>Open All (9)</strong> stress-test button to feel 9 columns in 1 row</li>
+            <li><strong>Roll mouse wheel over Minimap</strong> to glide horizontally</li>
+            <li><strong>2D card silhouettes</strong> with orange open-todo ticks</li>
+            <li><strong>Drag <code>⠿</code> inside Minimap</strong> to reorder columns across 2,500px in 1 inch; <code>Alt+Click</code> to Shelve</li>
+            <li><strong><code>📌</code> Freeze-Left anchor</strong> pins 1 column sticky while panning</li>
           </ul>
-          <span class="p-cta">Open Prototype G →</span>
+          <span class="p-cta">Open Prototype J →</span>
         </div>
       </a>
 
-      <!-- PROTOTYPE H -->
-      <a class="p-card" href="08-elastic-squeeze.html">
+      <!-- PROTOTYPE K -->
+      <a class="p-card" href="11-cross-pulse-xray.html">
         <div class="preview">
           <svg viewBox="0 0 420 176" xmlns="http://www.w3.org/2000/svg">
             <rect width="420" height="176" fill="#22262A"/>
-            <!-- 7 elastic squeezed columns + 1 boosted wider column all fitting 100% width -->
-            <g transform="translate(10, 14)">
-              <rect x="0" y="0" width="42" height="146" rx="5" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
-              <rect x="1" y="1" width="40" height="24" rx="4" fill="#99C794" fill-opacity="0.3"/>
-              <rect x="48" y="0" width="42" height="146" rx="5" fill="#2E3238" stroke="#C695C6" stroke-opacity="0.7"/>
-              <rect x="49" y="1" width="40" height="24" rx="4" fill="#C695C6" fill-opacity="0.3"/>
-              <!-- Boosted 2.2x column in middle -->
-              <rect x="96" y="0" width="112" height="146" rx="6" fill="#2E3238" stroke="#F9AE58"/>
-              <rect x="97" y="1" width="110" height="34" rx="5" fill="#F9AE58" fill-opacity="0.32"/>
-              <rect x="103" y="42" width="98" height="44" rx="4" fill="#303841"/>
-              <rect x="103" y="92" width="98" height="44" rx="4" fill="#303841"/>
+            <rect x="0" y="0" width="380" height="34" fill="#1C2024"/>
+            <rect x="8" y="6" width="84" height="22" rx="4" fill="#282E36"/>
+            <rect x="98" y="6" width="166" height="22" rx="4" fill="#252B33"/>
+            <!-- Search hit glow in Minimap -->
+            <rect x="148" y="7" width="38" height="20" fill="#FAC761" fill-opacity="0.32"/>
+            <!-- Quick Command input on right of subbar -->
+            <rect x="270" y="6" width="102" height="22" rx="4" fill="#16191D" stroke="#F9AE58"/>
 
-              <rect x="214" y="0" width="42" height="146" rx="5" fill="#2E3238" stroke="#5FB4B4" stroke-opacity="0.7"/>
-              <rect x="215" y="1" width="40" height="24" rx="4" fill="#5FB4B4" fill-opacity="0.3"/>
-              <rect x="262" y="0" width="42" height="146" rx="5" fill="#2E3238" stroke="#F97B58" stroke-opacity="0.7"/>
-              <rect x="263" y="1" width="40" height="24" rx="4" fill="#F97B58" fill-opacity="0.3"/>
-              <rect x="310" y="0" width="48" height="146" rx="5" fill="#2E3238" stroke="#6699CC" stroke-opacity="0.7"/>
-              <rect x="311" y="1" width="46" height="24" rx="4" fill="#6699CC" fill-opacity="0.3"/>
-            </g>
+            <!-- Condensed X-Ray cards above the fold -->
+            <rect x="12" y="46" width="110" height="84" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.65"/>
+            <rect x="132" y="46" width="110" height="96" rx="6" fill="#2E3238" stroke="#FAC761" stroke-width="1.5"/>
+            <rect x="252" y="46" width="114" height="78" rx="6" fill="#2E3238" stroke="#5FB4B4" stroke-opacity="0.4"/>
             <rect x="380" y="0" width="40" height="176" fill="#1C2024"/>
-            <rect x="388" y="38" width="24" height="42" rx="4" fill="#2E3238" stroke="#FAC761"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE H</span><span>Auto-Squeeze + Ratio Gutters</span></div>
-          <h2>Single-Row Elastic Auto-Squeeze</h2>
-          <p>Automatically narrows columns to fit 100% of your 27&Prime; screen without horizontal scroll, using container queries to compact narrow cards.</p>
+          <div class="p-meta"><span>PROTOTYPE K</span><span>X-Ray + Quick Command Bar</span></div>
+          <h2>Next-Up X-Ray &amp; Instant Capture</h2>
+          <p>Condense the entire board to actionable open steps on demand, or filter &amp; drop tasks into any project from the keyboard.</p>
           <ul class="p-list">
-            <li>Auto-compacts headers &amp; padding when a column narrows below <code>255px</code></li>
-            <li>Proportional gutters trade width ratio between neighbors cleanly</li>
-            <li>Click <code>⤢</code> (or enable <strong>Hover-Expand</strong>) to widen any column in place</li>
+            <li><strong><code>⚡ Next-Up X-Ray</code></strong> (or hold <code>Alt</code>) hides noise &amp; done items</li>
+            <li><strong>Press <code>/</code> to filter:</strong> lights up matching cards <em>and</em> Minimap blocks</li>
+            <li><strong>Type <code>yap: test timeout ↵</code></strong> to capture straight into any column</li>
+            <li><strong><code>💬</code> 1-line quick status</strong> bar right under any picture header</li>
           </ul>
-          <span class="p-cta">Open Prototype H →</span>
+          <span class="p-cta">Open Prototype K →</span>
         </div>
       </a>
 
-      <!-- PROTOTYPE I -->
-      <a class="p-card" href="09-panoramic-strip-minimap.html">
+      <!-- PROTOTYPE L -->
+      <a class="p-card" href="12-split-peek-snapshots.html">
         <div class="preview">
           <svg viewBox="0 0 420 176" xmlns="http://www.w3.org/2000/svg">
             <rect width="420" height="176" fill="#22262A"/>
-            <!-- Sticky Minimap Bar with orange viewport lens -->
-            <rect x="0" y="0" width="380" height="26" fill="#1C2024"/>
-            <rect x="12" y="5" width="356" height="16" rx="3" fill="#282E36"/>
-            <rect x="92" y="4" width="142" height="18" rx="3" fill="#F9AE58" fill-opacity="0.16" stroke="#F9AE58" stroke-width="1.5"/>
+            <rect x="0" y="0" width="380" height="28" fill="#1C2024"/>
+            <!-- Today Focus Strip below Minimap -->
+            <rect x="0" y="28" width="380" height="24" fill="#252B34"/>
+            <rect x="54" y="33" width="90" height="14" rx="3" fill="#303841" stroke="#99C794"/>
+            <rect x="150" y="33" width="96" height="14" rx="3" fill="#303841" stroke="#C695C6"/>
+            <rect x="252" y="33" width="94" height="14" rx="3" fill="#303841" stroke="#F9AE58"/>
 
-            <!-- Comfortable wide columns below -->
-            <g transform="translate(12, 36)">
-              <rect x="0" y="0" width="112" height="128" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
-              <rect x="1" y="1" width="110" height="30" rx="5" fill="#99C794" fill-opacity="0.28"/>
-              <rect x="122" y="0" width="112" height="128" rx="6" fill="#2E3238" stroke="#C695C6" stroke-opacity="0.7"/>
-              <rect x="123" y="1" width="110" height="30" rx="5" fill="#C695C6" fill-opacity="0.28"/>
-              <rect x="244" y="0" width="112" height="128" rx="6" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.7"/>
-              <rect x="245" y="1" width="110" height="30" rx="5" fill="#F9AE58" fill-opacity="0.28"/>
-            </g>
+            <!-- Columns with folded 1-line cards -->
+            <rect x="12" y="62" width="112" height="104" rx="6" fill="#2E3238" stroke="#99C794" stroke-opacity="0.7"/>
+            <rect x="18" y="92" width="100" height="38" rx="4" fill="#303841"/>
+            <rect x="18" y="136" width="100" height="18" rx="4" fill="#293038"/>
+
+            <rect x="134" y="62" width="112" height="104" rx="6" fill="#2E3238" stroke="#C695C6" stroke-opacity="0.7"/>
+            <rect x="256" y="62" width="110" height="104" rx="6" fill="#2E3238" stroke="#F9AE58" stroke-opacity="0.7"/>
             <rect x="380" y="0" width="40" height="176" fill="#1C2024"/>
-            <rect x="388" y="38" width="24" height="42" rx="4" fill="#2E3238" stroke="#6699CC"/>
           </svg>
         </div>
         <div class="p-body">
-          <div class="p-meta"><span>PROTOTYPE I</span><span>Panoramic + Row Minimap</span></div>
-          <h2>Panoramic Strip + Sticky Minimap</h2>
-          <p>Keeps columns generously wide even with 7–9 projects open, adding a Sublime-style sticky <strong>Row Map</strong> so horizontal panning is effortless.</p>
+          <div class="p-meta"><span>PROTOTYPE L</span><span>Today Mirror + Snapshots</span></div>
+          <h2>Today Pin-Strip, Card Folding &amp; Snapshots</h2>
+          <p>Star 2–3 tasks across columns into a live-synced <strong>Today Strip</strong>, fold reference cards to 1 line, and save exact width layouts.</p>
           <ul class="p-list">
-            <li>Click or scrub the sticky <strong>Row Map</strong> lens from any scroll depth</li>
-            <li>Individual resizable column gutters update minimap proportions live</li>
-            <li>Grab-and-drag empty background space to glide left/right</li>
+            <li><strong><code>☆</code> Today Strip:</strong> live 2-way checkbox mirror + 1-click column jump</li>
+            <li><strong><code>▾</code> Foldable cards:</strong> collapse long specs/notes into 1 summary line</li>
+            <li><strong>Saved Layout Snapshots</strong> remember Open/Shelved + exact gutter widths (<em>Balanced 5</em>, <em>Triage All 9</em>, <em>Deep Code 2</em>)</li>
           </ul>
-          <span class="p-cta">Open Prototype I →</span>
+          <span class="p-cta">Open Prototype L →</span>
         </div>
       </a>
     </div>
 
     <h2 class="sec-head">Earlier Exploration Rounds</h2>
     <div class="archive-links">
+      <a class="st-btn" href="07-resizable-gutters.html">Round 3 · G (Resizable Gutters)</a>
+      <a class="st-btn" href="08-elastic-squeeze.html">Round 3 · H (Elastic Auto-Squeeze)</a>
+      <a class="st-btn" href="09-panoramic-strip-minimap.html">Round 3 · I (Panoramic + Minimap v1)</a>
       <a class="st-btn" href="04-card-lanes-drawer.html">Round 2 · D (Multi-Row Card Lanes)</a>
       <a class="st-btn" href="05-seamless-doc-shelf.html">Round 2 · E (1-File Sheet)</a>
       <a class="st-btn" href="06-desk-presets-stash.html">Round 2 · F (Desk Presets)</a>
-      <a class="st-btn" href="01-stage-and-shelf.html">Round 1 · A (100vh Stage &amp; Bottom Shelf)</a>
-      <a class="st-btn" href="02-spotlight-cabinet.html">Round 1 · B (Spotlight &amp; Hill Curves)</a>
-      <a class="st-btn" href="03-studio-pinboard.html">Round 1 · C (Studio Pinboard)</a>
+      <a class="st-btn" href="01-stage-and-shelf.html">Round 1 · A</a>
+      <a class="st-btn" href="02-spotlight-cabinet.html">Round 1 · B</a>
+      <a class="st-btn" href="03-studio-pinboard.html">Round 1 · C</a>
     </div>
   </div>
 </body>

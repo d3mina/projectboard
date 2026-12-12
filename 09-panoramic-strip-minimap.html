@@ -338,6 +338,15 @@
   trackEl.addEventListener('pointerup', () => { scrubbingMap = false; });
   trackEl.addEventListener('pointercancel', () => { scrubbingMap = false; });
 
+  // Roll vertical mouse wheel over the Minimap bar to scroll horizontally
+  document.querySelector('.minimap-bar').addEventListener('wheel', e => {
+    const rawDelta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (rawDelta === 0) return;
+    e.preventDefault();
+    scrollerEl.scrollLeft += (e.deltaMode === 1 ? rawDelta * 36 : rawDelta * 1.35);
+    syncMinimapLens();
+  }, { passive: false });
+
   scrollerEl.addEventListener('scroll', syncMinimapLens, { passive: true });
   window.addEventListener('resize', syncMinimapLens);
 
