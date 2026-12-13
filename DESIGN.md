@@ -110,7 +110,7 @@ The desktop viewport is organized into three horizontal zones:
 All cards share the `#303841` Mariana card surface, subtle `1px solid #3B444E` border, top `⠿` drag grip, and `↑` / `↓` reorder buttons. Freeform snippet cards can also be dragged across different projects; repo/API-bound cards reorder freely within their own project column.
 
 1. **Freeform Snippet Cards (`.md`, `.txt`, `.html`):**
-   - Backed by real `.md`, `.txt`, or `.html` files on disk and synced with `vrtti` (`urza/editor`) for editing across devices (see §7.4). *(The UI prototype includes an inline `<textarea>` fallback; whether the production app delegates all editing strictly to `vrtti` is tracked in §8.1.)*
+   - Backed by real `.md`, `.txt`, or `.html` files on disk and synced with `vrtti` (`urza/editor`) for editing across devices (see §7.4). *(The UI prototype includes an inline `<textarea>` fallback; whether the production web UI delegates prose editing strictly to `vrtti` is tracked in §9.1.)*
    - `+ .md`, `+ .txt`, `+ .html` dashed buttons sit at the bottom of every column to append new freeform cards.
 2. **Todo Checklists & Inline `+ Add todo…` Creation:**
    - Any `.md` card containing `- [ ]` or `- [x]` task lines renders interactive checkboxes that toggle `[ ]` ↔ `[x]` directly in the card's source text.
@@ -170,7 +170,7 @@ While 27″ desktop is the primary workspace, phone is a first-class companion f
 
 ## 7. Settled Data Model, Sync & `vrtti` Integration
 
-ProjectBoard serves primarily as a **read-only overview dashboard** to see project status at a glance, while `vrtti` (`urza/editor`) serves as the cross-device text editor for editable card files.
+For human browsing, ProjectBoard's web UI acts primarily as a **calm overview dashboard** to see project status at a glance (while `vrtti` (`urza/editor`) handles rich cross-device text editing and direct file editing on disk is always supported). Underneath, the ProjectBoard REST API (see §8) serves as a full read/write interface over `_board/` so AI agents and UI actions can create and edit projects, cards, and todos directly.
 
 ### 7.1 Deployment & Central `_board/` Directory
 
@@ -302,14 +302,68 @@ When archived (`Finished` or `Cancelled`), `archive` stores:
 
 ---
 
-## 8. Open Design & Architecture Topics (For Next Phases)
+## 8. Backend & Agent-Friendly REST API (Rough Design Sketch)
 
-1. **Read-Only Overview vs. Quick Todo Boundary (`vrtti` Handoff):**
-   - Settle whether ProjectBoard cards are strictly read-only views that open `vrtti` (`#note=<vrttiId>`) on edit, or whether lightweight `[ ]` checkbox clicks and `+ Add todo…` remain interactive on ProjectBoard and push revisions back to `vrtti-server`.
+> **Status — Rough Design, Not a Final Plan:** The points below capture our initial backend and REST API direction from brainstorming. They intentionally keep things minimal and flexible rather than locking in final route signatures, payload schemas, or an implementation plan.
+
+### 8.1 Stack, Storage & Auth Principles
+
+1. **ASP.NET Core Minimal API Behind Reverse Proxy:**
+   - Simple REST API built with ASP.NET Core Minimal API (`.NET 10`), running inside a Docker container behind a reverse proxy (Caddy HTTPS).
+2. **No Database — Filesystem Is the Source of Truth:**
+   - **Zero SQLite / Postgres:** Everything lives directly as plain JSON, Markdown/text, and image files inside `_board/`.
+   - **Direct Disk Reads (No Sticky `inotify` Cache):** Requests read directly from `_board/` on disk rather than relying on `FileSystemWatcher` cache invalidation (which can miss host-side edits across Docker bind mounts). Editing `.md` / `.json` files on disk, dropping images into `photos/`, or adding project folders is reflected immediately on the next read.
+   - **Atomic Writes:** Mutations take a simple in-process lock (`SemaphoreSlim`), read the latest file state from disk before modifying, and write via temp-file + atomic overwrite move (`*.tmp` -> target) so concurrent agent/UI writes and manual disk edits do not corrupt files.
+3. **No Users — Single Simple Token (`sbx`-Friendly):**
+   - **Single `PROJECTBOARD_TOKEN` env var:** No user accounts, no roles, and no token database.
+   - **Agents & `sbx` (Docker Sandboxes):** Agents pass `Authorization: Bearer <token>` over standard HTTPS through the reverse proxy. Stateless, no cookies or CSRF dance, and compatible with `sbx` domain allowlisting (`sbx policy allow network <host>`) as well as `sbx` proxy secret/header injection.
+   - **Browser UI (`<img>`-Friendly Cookie Bridge):** Pasting the same token once into the UI (`POST /api/auth/login`) sets an `HttpOnly; Secure; SameSite=Lax` cookie. Middleware accepts **either** `Authorization: Bearer` **or** that cookie so native `<img src="...">` tags for covers and Bento gallery photos load without JS blob workarounds.
+4. **First-Class Agent Ergonomics:**
+   - Designed so an agent can not only push session summaries, but also check status, create/edit/shelve/archive projects, manage workspaces, write `.md`/`.txt`/`.html` cards, and add/toggle todos whenever asked.
+   - **Human-readable keys:** URLs use project `slug` (`yap`, `vrtti`, `attic`), workspace `id` (`all`, `dev`), and `filename` (`next-up.md`) rather than opaque UUIDs.
+   - **Safe partial `PATCH`:** Metadata updates use `PATCH` so an agent changing `shelfNote` or `github` never risks wiping `cards[]`.
+   - **One-read self-discovery:** `GET /api/llms.txt` (alongside `/openapi/v1.json`) returns a short, server-generated Markdown cheat sheet of routes, example payloads, and current workspace/project slugs.
+
+### 8.2 Rough REST Endpoint Sketch
+
+- **Overview, Auth & Discovery**
+  - `GET /api/board` — Full active snapshot (`workspaces`, open/shelved `projects` with cards & feeds, plus lightweight `archived` summaries for search ghost hits). Powers zero-RTT PWA hydration.
+  - `GET /api/llms.txt` *(+ `/openapi/v1.json`)* — Compact Markdown API & slug guide for agents.
+  - `POST /api/auth/login` — Validates `PROJECTBOARD_TOKEN` and sets the browser `HttpOnly` cookie.
+- **Workspaces**
+  - `GET /api/workspaces` — List workspaces.
+  - `POST /api/workspaces` — Create workspace (`id`, `short`, `name`, `accent`, `autoIncludeNew`).
+  - `PATCH /api/workspaces/{id}` — Partial update (`name`, `accent`, `projects[]` order, `shelved[]`), plus optional convenience `POST /api/workspaces/{id}/shelve/{slug}` and `.../open/{slug}`.
+  - `DELETE /api/workspaces/{id}` — Delete workspace (leaves projects intact).
+- **Projects & Archive Lifecycle**
+  - `GET /api/projects` — Compact project index (`slug`, `title`, `workspaces`, `shelfNote`, open-todo count, last activity; `?includeArchived=true`) for cheap agent status checks.
+  - `GET /api/projects/{slug}` — Full single project (metadata, card contents, GitHub & AI feeds, photo URLs; works for archived `Peek` too).
+  - `POST /api/projects` — Create project (`slug`, `title`, `accent`, optional `github`, target `workspaces[]`, and optional initial text card files in one call; auto-joins `autoIncludeNew` workspaces).
+  - `PATCH /api/projects/{slug}` — Partial update (`title`, `accent`, `shelfNote`, `github`, `cards[]` order, or slug rename).
+  - `POST /api/projects/{slug}/archive` — `{ state: "finished" | "cancelled", summary }` (moves folder to `_board/archive/` and cleans up `vrtti` notes).
+  - `POST /api/projects/{slug}/restore` — Restores folder back to `_board/projects/` and re-syncs notes to `vrtti`.
+- **Text Card Files & Quick Todos**
+  - `GET /api/projects/{slug}/files/{filename}` — Read `.md` / `.txt` / `.html` card content.
+  - `PUT /api/projects/{slug}/files/{filename}` — Create or overwrite a text card (registers in `cards[]` if new; queues `vrtti` sync when enabled).
+  - `DELETE /api/projects/{slug}/files/{filename}` — Delete card file.
+  - `POST /api/projects/{slug}/files/{filename}/move` — `{ targetProject }` (move freeform card across projects).
+  - `POST /api/projects/{slug}/todos` & `PATCH /api/projects/{slug}/todos` — Append `- [ ]` todos or toggle `[ ]` ↔ `[x]` without rewriting entire Markdown files by hand.
+- **Media & External Feeds**
+  - `PUT /api/projects/{slug}/cover` — Upload cover image.
+  - `POST /api/projects/{slug}/photos` & `DELETE /api/projects/{slug}/photos/{filename}` — Upload/remove Bento gallery images (served via `GET /api/projects/{slug}/media/{path}`).
+  - `POST /api/projects/{slug}/ai` — Upsert an AI agent conversation entry by `id` into `.feeds/ai.json`.
+  - `POST /api/projects/{slug}/github/refresh` — Trigger an on-demand GitHub GraphQL pull into `.feeds/github.json`.
+
+---
+
+## 9. Open Design & Architecture Topics (For Next Phases)
+
+1. **Web UI Editing Boundary & `vrtti` Sync Layering:**
+   - Settle whether ProjectBoard cards in the browser remain read-only views (aside from `[ ]` checkbox clicks and `+ Add todo…`) that open `vrtti` (`#note=<vrttiId>`) for full prose editing, while keeping `vrtti` sync cleanly layered on top of `_board/` disk files so pure-disk + REST API works standalone from day one.
    - Decide how brand-new notes created directly inside `vrtti`'s `board` space behave (e.g., matching `<slug> / <file>` to attach to an existing project, and routing unprefixed notes to an `Inbox` project vs. leaving them unlinked).
    - Add a small `#note=<docId>` deep-link handler in `vrtti` so clicking a card in ProjectBoard opens that exact note on desktop, VM, laptop, or phone.
-2. **Authentication & Security Behind Caddy:**
-   - Choose the login/session auth mechanism for the web UI and bearer token configuration for `POST /api/projects/<slug>/ai`.
+2. **Exact Payload Details & Error Shapes:**
+   - Flesh out concrete request/response JSON shapes (e.g., how `PATCH .../todos` identifies a checklist line cleanly, and clear human/agent-readable validation errors).
 3. **GitHub Polling Cadence & Refresh UX:**
    - Tune background polling intervals, manual refresh action, and quiet stale/error indicators when offline or rate-limited.
 4. **In-App Project & Gallery Authoring Flows:**
