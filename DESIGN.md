@@ -70,10 +70,10 @@ The desktop viewport is organized into three horizontal zones:
 ### 3.1 Left Workspaces Rail (`60px` Sticky Rail)
 - Visually inspired by a compact Discord server rail; functionally acts like **virtual desktops**.
 - **Many-to-Many Membership:** A single project can belong to multiple Workspaces (e.g., `ALL`, `DEV`, `HOME`). Underlying project cards and todos are shared, while **each Workspace independently remembers**:
-  - Which projects belong to it
-  - Column left-to-right order
-  - Individual column pixel widths
-  - Which projects in that Workspace are currently open vs. shelved
+  - Which projects belong to it (shared in `workspaces.json`)
+  - Column left-to-right order (shared in `workspaces.json`)
+  - Which projects in that Workspace are currently open vs. shelved (shared in `workspaces.json`)
+  - Individual column pixel widths (stored locally per device in `localStorage`, so a 14″ laptop and a 27″ monitor keep their own widths)
 - **Controls:** Workspace squircle buttons with active left accent pill and active project count badge, `⊞` (manage workspace project membership / create project), `＋` (create workspace), and the quiet **Archive** button (`🗄` + archived count) pinned to the bottom of the rail.
 - Dragging a project column onto a Workspace icon adds that project to that Workspace.
 
@@ -110,7 +110,7 @@ The desktop viewport is organized into three horizontal zones:
 All cards share the `#303841` Mariana card surface, subtle `1px solid #3B444E` border, top `⠿` drag grip, and `↑` / `↓` reorder buttons. Freeform snippet cards can also be dragged across different projects; repo/API-bound cards reorder freely within their own project column.
 
 1. **Freeform Snippet Cards (`.md`, `.txt`, `.html`):**
-   - Double-clicking a card body (or clicking `✎`) opens an inline monospace textarea + format selector (`.md` / `.txt` / `.html`).
+   - Backed by real `.md`, `.txt`, or `.html` files on disk and synced with `vrtti` (`urza/editor`) for editing across devices (see §7.4). *(The UI prototype includes an inline `<textarea>` fallback; whether the production app delegates all editing strictly to `vrtti` is tracked in §8.1.)*
    - `+ .md`, `+ .txt`, `+ .html` dashed buttons sit at the bottom of every column to append new freeform cards.
 2. **Todo Checklists & Inline `+ Add todo…` Creation:**
    - Any `.md` card containing `- [ ]` or `- [x]` task lines renders interactive checkboxes that toggle `[ ]` ↔ `[x]` directly in the card's source text.
@@ -168,21 +168,151 @@ While 27″ desktop is the primary workspace, phone is a first-class companion f
 
 ---
 
-## 7. Open Design & Architecture Topics (For Next Phases)
+## 7. Settled Data Model, Sync & `vrtti` Integration
 
-The items below were intentionally left open during UI prototyping and should be resolved when designing the backend, storage layer, and real integrations:
+ProjectBoard serves primarily as a **read-only overview dashboard** to see project status at a glance, while `vrtti` (`urza/editor`) serves as the cross-device text editor for editable card files.
 
-1. **Persistence & File/Folder Storage Format:**
-   - Decide how projects, cards, and workspaces live on disk/server: e.g., folder-per-project containing `.md` / `.txt` / `.html` files + `assets/` + JSON/TOML metadata vs. single file per project vs. SQLite-backed store.
-   - Define cross-device state synchronization so workspaces, column widths, todos, and card edits stay synced between desktop and phone (including offline/spotty mobile connectivity).
-2. **`vrtti` (`urza/editor`) Integration & Quick Note Capture:**
-   - Future integration with per-project note files synchronized via `vrtti` (`urza/editor`), which is already used across all devices for quick idea dumps.
-   - Revisit whether/how a "Quick Note / Quick Dump" flow should appear in ProjectBoard once the `vrtti` file/sync bridge is designed (explicitly dropped from the UI for now).
-3. **Real-Device Phone Refinements:**
-   - The 2-state overview + `Focus Alone` + minimal bottom bar is the settled baseline, but phone ergonomics remain open to refinement after real daily pocket use (e.g., uploading/snapping photos directly into a Bento gallery card from a phone, or swipe gestures).
-4. **Git & GitHub Sync Architecture:**
-   - Decide how `Commits`, `Pull Requests`, and `Issues` cards are populated and refreshed (local repo inspection vs. GitHub API / `gh` CLI / webhook push, auth token handling for private repos, caching/polling intervals, and click-through targets to GitHub URLs).
-5. **AI Agent Conversations Push API:**
-   - Define the lightweight HTTP/webhook payload for external coding and chat agents (`agy`, CLI agents, etc.) to push/upsert recent conversation entries (`id`, `projectId`, `title`, `status`, `summary`, `agent`, `turns`, `timestamp`, `sessionUrl`).
-6. **In-App Project & Gallery Authoring Flows:**
-   - UI flows for creating/editing project-level settings (renaming a project, choosing its Mariana accent color, uploading/changing cover images, binding a Git repo / GitHub `owner/repo`, editing archive outcome notes, and adding/reordering/removing Bento gallery images via drag-and-drop or clipboard paste).
+### 7.1 Deployment & Central `_board/` Directory
+
+- **Workstation Container Behind Caddy:** ProjectBoard runs as a self-hosted Docker container on the main workstation behind Caddy (HTTPS), reachable from the workstation, VMs, a travel laptop, and a phone.
+- **Decoupled from Project Locations:** The container mounts **only** one data directory (`_board/`). Actual project work can live on the workstation (`D/PROJECTS`), inside separate VMs, on a laptop, on GitHub, or in the physical world without mounting source directories into the container.
+- **Fast Mobile Caching:** The browser PWA caches the board snapshot in `IndexedDB` so the overview renders right away on slow or spotty mobile networks and refreshes from the server in the background.
+
+### 7.2 On-Disk Folder & File Layout
+
+```text
+_board/
+├── workspaces.json              # Semantic workspace lists & shelved projects (no pixel widths)
+├── .vrtti-device.json           # ProjectBoard's vrtti device keypair & sync cursor for "board"
+├── projects/                    # Active and shelved projects
+│   └── <slug>/
+│       ├── project.json         # Title, accent, cover, shelfNote, github, cards[] (with vrttiId)
+│       ├── cover.webp           # Optional cover image
+│       ├── next-up.md           # Synced with vrtti "board" space ("<slug> / next-up.md")
+│       ├── notes.md             # Plain .md, .txt, or .html card files
+│       ├── photos/              # Optional Bento gallery images
+│       │   ├── 01-framing.jpg
+│       │   └── 02-wiring.jpg
+│       └── .feeds/
+│           ├── github.json      # Commits, PRs, Issues pulled from GitHub GraphQL
+│           └── ai.json          # Last ~20 agent sessions pushed via POST /api/projects/<slug>/ai
+└── archive/                     # Finished and Cancelled projects
+    └── <old-slug>/
+        ├── project.json         # Includes archive: { state, closedAt, summary }
+        ├── *.md                 # Plain files kept on disk; deleted from vrtti "board" space
+        └── .feeds/              # Frozen final GitHub & AI snapshot for read-only Archive Peek
+```
+
+- **Drop-In Files & Photos:** Any `.md`, `.txt`, or `.html` file placed in `projects/<slug>/` that is not listed in `project.json` `cards` appears automatically at the bottom of the column. A `gallery` card reads all image files in its `dir` (`photos/`) sorted by filename without requiring manual JSON edits.
+- **Dragging Freeform Cards Across Projects:** Moving a snippet card from project `a` to project `b` moves the file from `projects/a/` to `projects/b/`, updates both `project.json` `cards` arrays, and renames the synced note title prefix in `vrtti` to `b / <file>`.
+
+### 7.3 JSON File Shapes
+
+#### `_board/workspaces.json` (Shared Semantic State)
+```json
+{
+  "workspaces": [
+    {
+      "id": "all",
+      "short": "ALL",
+      "name": "Main Overview",
+      "accent": "#F9AE58",
+      "autoIncludeNew": true,
+      "projects": ["vrtti", "yap", "attic", "phonekeeb", "skymusic"],
+      "shelved": ["skymusic"]
+    },
+    {
+      "id": "dev",
+      "short": "DEV",
+      "name": "Software",
+      "accent": "#99C794",
+      "projects": ["vrtti", "yap", "phonekeeb"],
+      "shelved": []
+    }
+  ]
+}
+```
+- **`autoIncludeNew: true`:** Any new folder created under `_board/projects/<slug>/` automatically joins the `ALL` workspace without touching focused workspaces like `DEV` or `IRL`.
+- **Per-Device Screen State (`localStorage` only):** Column pixel `widths` per workspace, `activeWorkspaceId`, Minimap bar height, Shelf narrow/wide toggle (`54px` vs `288px`), and temporary card disclosure toggles stay local to each browser so a 27″ monitor, 14″ laptop, and phone never overwrite each other's view geometry.
+
+#### `_board/projects/<slug>/project.json`
+```json
+{
+  "title": "vrtti",
+  "accent": "#F9AE58",
+  "cover": "cover.webp",
+  "shelfNote": "Wayland CSD polish next",
+  "github": "urza/editor",
+  "archive": null,
+  "cards": [
+    { "type": "file", "file": "next-up.md", "vrttiId": "7f3a91c0-..." },
+    { "type": "commits" },
+    { "type": "prs" },
+    { "type": "issues" },
+    { "type": "ai", "limit": 4 },
+    { "type": "file", "file": "wayland-notes.md", "vrttiId": "9c1204ab-..." },
+    { "type": "gallery", "dir": "photos" }
+  ]
+}
+```
+When archived (`Finished` or `Cancelled`), `archive` stores:
+```json
+{
+  "state": "finished",
+  "closedAt": "2026-11-18",
+  "summary": "4x8TB RAIDZ1 pool live with nightly replication."
+}
+```
+
+### 7.4 `vrtti` (`urza/editor`) Integration (`board` Space)
+
+```text
+  Workstation, VM, Laptop, Phone
+ ┌──────────────────────────────┐
+ │            vrtti             │  <-- Edit text cards (.md, .txt, .html)
+ │       (Space: "board")       │      Note titles: "<slug> / <filename>"
+ └──────────────┬───────────────┘
+                │ age-encrypted sync
+                ▼
+ ┌──────────────────────────────┐
+ │         vrtti-server         │
+ └──────────────┬───────────────┘
+                │ ProjectBoard is an invited member device in "board"
+                ▼
+ ┌──────────────────────────────┐
+ │     ProjectBoard Server      │  <-- Mirrors text files into _board/projects/<slug>/
+ └──────────────────────────────┘
+```
+
+- **One Dedicated `board` Space:** ProjectBoard holds its own `vrtti` device keypair (`.vrtti-device.json`) and is invited to **only** one dedicated `board` space in `vrtti`. It never receives keys, notes, or titles from `personal` or other spaces. Using a single `board` space keeps `vrtti`'s `Settings › Devices` grid clean, and phones/laptops can set `board` to `Titles only` so closed cards rest quietly in the `board` drawer.
+- **File Mapping:** Each active text card file in `_board/projects/<slug>/<file>` maps via `vrttiId` in `project.json` to a synced document in the `board` space titled `<slug> / <file>`. Edits in `vrtti` on any device pull down to disk and update ProjectBoard; cards in ProjectBoard can link straight to `vrtti` (`#note=<vrttiId>`). Non-text data (photos, covers, workspaces, GitHub cache, AI sessions) never enters `vrtti`.
+
+### 7.5 Archive Lifecycle on Disk & in `vrtti`
+
+- **On Archive (`Finished` or `Cancelled`):** ProjectBoard records the `archive` object in `project.json`, moves `_board/projects/<slug>/` to `_board/archive/<slug>/` (keeping all `.md`/`.txt`/`.html` files, photos, and final `.feeds/` snapshots intact on disk for read-only Archive `Peek`), and deletes the project's synced notes from the `vrtti` `board` space so old projects do not accumulate in `vrtti`.
+- **On Restore (`↩ Restore`):** ProjectBoard moves `_board/archive/<slug>/` back to `_board/projects/<slug>/`, clears `archive`, and re-creates the project's text cards in the `vrtti` `board` space.
+
+### 7.6 External Feeds (Unified GitHub Pull & AI Push)
+
+1. **Unified GitHub Pull (`.feeds/github.json`):**
+   - All Git information (latest 6 default-branch commits, open/draft PRs + last 3 merged PRs with diff stats and CI status, and pinned + open issues) is pulled directly from the GitHub GraphQL API by the ProjectBoard server using `"github": "owner/repo"` and a single `GITHUB_TOKEN`.
+   - No local git hooks or per-machine commit push scripts are needed on workstations, VMs, or laptops, and every commit, PR, and issue links directly to its GitHub URL.
+2. **AI Agent Conversations Push (`POST /api/projects/<slug>/ai` -> `.feeds/ai.json`):**
+   - Single bearer-authenticated HTTP endpoint where external coding or chat agents (`agy`, CLI agents, scripts) on any machine upsert session entries by `id` (`id`, `title`, `status`, `summary`, `agent`, `source`, `turns`, `updatedAt`, `sessionUrl`), keeping the latest ~20 entries on disk per project.
+
+---
+
+## 8. Open Design & Architecture Topics (For Next Phases)
+
+1. **Read-Only Overview vs. Quick Todo Boundary (`vrtti` Handoff):**
+   - Settle whether ProjectBoard cards are strictly read-only views that open `vrtti` (`#note=<vrttiId>`) on edit, or whether lightweight `[ ]` checkbox clicks and `+ Add todo…` remain interactive on ProjectBoard and push revisions back to `vrtti-server`.
+   - Decide how brand-new notes created directly inside `vrtti`'s `board` space behave (e.g., matching `<slug> / <file>` to attach to an existing project, and routing unprefixed notes to an `Inbox` project vs. leaving them unlinked).
+   - Add a small `#note=<docId>` deep-link handler in `vrtti` so clicking a card in ProjectBoard opens that exact note on desktop, VM, laptop, or phone.
+2. **Authentication & Security Behind Caddy:**
+   - Choose the login/session auth mechanism for the web UI and bearer token configuration for `POST /api/projects/<slug>/ai`.
+3. **GitHub Polling Cadence & Refresh UX:**
+   - Tune background polling intervals, manual refresh action, and quiet stale/error indicators when offline or rate-limited.
+4. **In-App Project & Gallery Authoring Flows:**
+   - UI flows for creating/renaming projects, picking Mariana accents, uploading cover images and Bento gallery photos (including snapping/uploading from a phone), binding `"github": "owner/repo"`, and editing photo captions.
+5. **Real-Device Phone Refinements:**
+   - Ergonomic adjustments after daily pocket use of the 2-state overview + `Focus Alone` + bottom thumb bar.
