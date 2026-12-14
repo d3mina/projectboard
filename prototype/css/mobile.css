@@ -54,9 +54,13 @@
   /* 2-state overview cards */
   .ov-item {
     --accent: var(--c-green);
-    background: var(--bg-column);
+    background-color: var(--bg-column);
+    background-image: var(--surface-texture);
+    background-size: var(--surface-tex-size);
+    background-blend-mode: var(--surface-blend);
     border: 1px solid color-mix(in srgb, var(--accent) var(--col-accent-mix), var(--border));
     border-radius: 10px;
+    box-shadow: var(--card-shadow);
     overflow: hidden;
   }
   .ov-header {
@@ -173,7 +177,10 @@
   .ov-todos-tray {
     display: none;
     padding: 8px 11px 10px;
-    background: var(--bg-card);
+    background-color: var(--bg-card);
+    background-image: var(--surface-texture);
+    background-size: var(--surface-tex-size);
+    background-blend-mode: var(--surface-blend);
     border-top: 1px solid var(--border);
   }
   .ov-item.with-todos .ov-todos-tray { display: block; }
@@ -249,7 +256,10 @@
     right: 0;
     bottom: 0;
     height: 50px;
-    background: var(--bg-chrome);
+    background-color: var(--bg-chrome);
+    background-image: var(--surface-texture);
+    background-size: var(--surface-tex-size);
+    background-blend-mode: var(--surface-blend);
     border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -322,6 +332,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+  .sheet-group-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-subtle);
+    padding: 4px 2px 0;
   }
   .sheet-opt {
     display: flex;

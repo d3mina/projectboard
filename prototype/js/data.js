@@ -1,14 +1,24 @@
 // Seed data, project accent palette, and compact inline SVG icons for the reference prototype.
 
-export const DEFAULT_THEME = 'mariana-a';
+export const DEFAULT_THEME = 'midnight';
 
 export const THEMES = [
-  { id: 'mariana-a',   name: 'Mariana A',   sub: 'vrtti canvas (#303841)',   swatches: ['#303841', '#262D35', '#F9AE58'] },
-  { id: 'mariana-b',   name: 'Mariana B',   sub: 'Stepped blue-slate',       swatches: ['#262E37', '#303841', '#F9AE58'] },
-  { id: 'midnight',    name: 'Midnight',    sub: 'Yap near-black + violet',  swatches: ['#0A0A14', '#1A1A26', '#B388FF'] },
-  { id: 'everforest',  name: 'Everforest',  sub: 'Warm forest-slate dark',   swatches: ['#2B3339', '#3A454A', '#DBBC7F'] },
-  { id: 'paper-warm',  name: 'Paper Warm',  sub: 'Soft warm linen light',    swatches: ['#EFEAE0', '#FCFBF7', '#C4651A'] },
-  { id: 'paper-crisp', name: 'Paper Crisp', sub: 'Clean daylight white',     swatches: ['#EBF0F6', '#FFFFFF', '#2563EB'] }
+  // Dark themes (verbatim sourced palettes)
+  { id: 'midnight',         group: 'dark',  name: 'Midnight',         sub: 'urza/yap · near-black + violet',  swatches: ['#0A0A14', '#1A1A26', '#B388FF'] },
+  { id: 'tokyo-night',      group: 'dark',  name: 'Tokyo Night',      sub: 'Enkia / folke · deep indigo',     swatches: ['#1A1B26', '#24283B', '#7AA2F7'] },
+  { id: 'catppuccin-mocha', group: 'dark',  name: 'Catppuccin Mocha', sub: 'Catppuccin · pastel charcoal',    swatches: ['#181825', '#313244', '#CBA6F7'] },
+  { id: 'rose-pine',        group: 'dark',  name: 'Rosé Pine',        sub: 'Rosé Pine · muted plum + rose',   swatches: ['#191724', '#26233A', '#EBBCBA'] },
+  { id: 'kanagawa',         group: 'dark',  name: 'Kanagawa Wave',    sub: 'rebelot/kanagawa · sumi ink',     swatches: ['#1F1F28', '#363646', '#DCA561'] },
+  { id: 'nord',             group: 'dark',  name: 'Nord',             sub: 'urza/yap · Arctic slate + frost', swatches: ['#2E3440', '#3B4252', '#88C0D0'] },
+  { id: 'gruvbox-dark',     group: 'dark',  name: 'Gruvbox Dark',     sub: 'morhetz/gruvbox · warm retro',    swatches: ['#282828', '#3C3836', '#FABD2F'] },
+  { id: 'ocean',            group: 'dark',  name: 'Ocean',            sub: 'urza/yap · teal-navy gradient',   swatches: ['#0F2027', '#14334A', '#26D0CE'] },
+  { id: 'aurora',           group: 'dark',  name: 'Aurora',           sub: 'urza/yap · indigo-navy gradient', swatches: ['#1A0A2E', '#1F1850', '#A78BFA'] },
+  { id: 'mariana',          group: 'dark',  name: 'Mariana (vrtti)',  sub: 'Sublime Text 4 · quiet slate',    swatches: ['#303841', '#262D35', '#F9AE58'] },
+  // Textured matte paper themes (zero #FFFFFF, real seamless paper grain)
+  { id: 'flexoki-paper',    group: 'paper', name: 'Flexoki Paper',    sub: 'Steph Ango Flexoki · cotton grain', swatches: ['#DAD8CE', '#F2F0E5', '#BC5215'] },
+  { id: 'kanagawa-washi',   group: 'paper', name: 'Kanagawa Washi',   sub: 'Kanagawa Lotus · mulberry fiber',   swatches: ['#D5CEA3', '#E5DDB0', '#CC6D00'] },
+  { id: 'solarized-paper',  group: 'paper', name: 'Solarized Paper',  sub: 'Solarized Light · matte book',      swatches: ['#DDD6C1', '#EEE8D5', '#268BD2'] },
+  { id: 'stone-paper',      group: 'paper', name: 'Catppuccin Stone', sub: 'Catppuccin Latte · linen drafting', swatches: ['#CCD0DA', '#E6E9EF', '#8839EF'] }
 ];
 
 export const PROJECT_ACCENTS = [

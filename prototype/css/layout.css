@@ -11,7 +11,10 @@
   z-index: 30;
   height: var(--topbar-h);
   padding: 4px 12px;
-  background: var(--bg-chrome);
+  background-color: var(--bg-chrome);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-tex-size);
+  background-blend-mode: var(--surface-blend);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -57,8 +60,13 @@
   position: absolute;
   right: 0;
   top: calc(100% + 5px);
-  min-width: 224px;
-  background: var(--bg-control);
+  min-width: 244px;
+  max-height: min(74dvh, 540px);
+  overflow-y: auto;
+  background-color: var(--bg-control);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-tex-size);
+  background-blend-mode: var(--surface-blend);
   border: 1px solid var(--border-strong);
   border-radius: 7px;
   padding: 5px;
@@ -69,6 +77,15 @@
   z-index: 60;
 }
 .theme-dd-menu.open { display: flex; }
+.theme-dd-group {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-subtle);
+  padding: 6px 8px 3px;
+}
+.theme-dd-group:first-child { padding-top: 3px; }
 .theme-dd-item {
   background: transparent;
   border: 1px solid transparent;
@@ -122,7 +139,10 @@
   height: calc(100dvh - var(--topbar-h));
   width: 60px;
   flex-shrink: 0;
-  background: var(--bg-chrome);
+  background-color: var(--bg-chrome);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-tex-size);
+  background-blend-mode: var(--surface-blend);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -319,7 +339,10 @@
   position: sticky;
   top: var(--topbar-h);
   z-index: 26;
-  background: var(--bg-chrome);
+  background-color: var(--bg-chrome);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-tex-size);
+  background-blend-mode: var(--surface-blend);
   border-bottom: 1px solid var(--border);
   padding: 5px 10px 7px;
   display: flex;
@@ -573,9 +596,13 @@
   width: var(--col-w, 340px);
   min-width: 185px;
   max-width: 820px;
-  background: var(--bg-column);
+  background-color: var(--bg-column);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-tex-size);
+  background-blend-mode: var(--surface-blend);
   border: 1px solid color-mix(in srgb, var(--accent) var(--col-accent-mix), var(--border));
   border-radius: 10px;
+  box-shadow: var(--card-shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -752,7 +779,10 @@
   height: calc(100dvh - var(--topbar-h));
   width: 54px;
   flex-shrink: 0;
-  background: var(--bg-chrome);
+  background-color: var(--bg-chrome);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-tex-size);
+  background-blend-mode: var(--surface-blend);
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;

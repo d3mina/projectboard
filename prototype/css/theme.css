@@ -1,124 +1,19 @@
-/* Semantic design tokens, theme definitions, typography, scrollbars, and shared controls.
+/* Semantic design tokens, sourced theme palettes, typography, scrollbars, and shared controls.
+   Every theme uses verbatim hex values from established palettes (Yap, Tokyo Night,
+   Catppuccin, Rose Pine, Kanagawa, Nord, Gruvbox, Sublime Mariana, Flexoki, Solarized).
+   Paper themes avoid #FFFFFF and layer seamless photographic paper grain textures via multiply blend.
    Text containers avoid CSS transforms, opacity layers, and backdrop-filter blur
    so subpixel / grayscale font rasterization stays sharp. */
 
-/* Default theme: Mariana A (vrtti Canvas)
-   True vrtti surface balance: Mariana #303841 blue-slate owns both the open board
-   canvas and the reading cards, framed by vrtti's #22262A chrome and recessed blue-slate
-   column trays (#262D35). */
+/* ==========================================================================
+   Default: Midnight (verbatim from urza/yap themes.css)
+   Near-black indigo-tinted surfaces with luminous violet focus.
+   ========================================================================== */
 :root,
-[data-theme="mariana-a"] {
-  color-scheme: dark;
-
-  /* Surfaces */
-  --bg-chrome:           #22262A; /* Topbar, workspaces rail, minimap bar, shelf, mobile bar */
-  --bg-chrome-deep:      #1C2024; /* Minimap track, search well, rail badges, modal headers */
-  --bg-board:            #303841; /* Main board canvas (Mariana blue3) */
-  --bg-column:           #262D35; /* Project column tray carved into the canvas */
-  --bg-card:             #303841; /* Individual cards (Mariana blue3) */
-  --bg-control:          #2E3238; /* Buttons, popovers, dropdown menus, modals, sheets */
-  --bg-hover:            #393F46; /* Active/selected menu items and hover fills */
-  --bg-recessed:         #222830; /* Inputs, checkboxes, code blocks, AI rows inside cards */
-  --bg-inline-code:      #3B444E; /* Inline code chips inside rendered markdown */
-  --bg-tint-subtle:      rgba(18, 23, 29, 0.30);
-
-  /* Text */
-  --text:                #D8DEE9; /* Body copy, task items, titles (Mariana white3) */
-  --text-strong:         #E8EEF5; /* Headings, active labels */
-  --text-muted:          #A6ACB9; /* Secondary copy, previews, inactive labels */
-  --text-subtle:         #6D7C8C; /* Timestamps, grips, quiet metadata */
-
-  /* Borders */
-  --border-subtle:       rgba(216, 222, 233, 0.08);
-  --border:              #3D4753;
-  --border-strong:       #53606F;
-  --col-accent-mix:      48%;
-  --col-accent-mix-hov:  78%;
-
-  /* Focus & status accents */
-  --focus:               #F9AE58; /* Minimap lens, active rings, input focus (Mariana orange) */
-  --c-green:             #99C794;
-  --c-blue:              #6699CC;
-  --c-teal:              #5FB4B4;
-  --c-purple:            #C695C6;
-  --c-orange:            #F9AE58;
-  --c-coral:             #F97B58;
-  --c-red:               #EC5F67;
-  --c-yellow:            #FAC761;
-  --check-ink:           #1A1E22;
-
-  /* Cover headers, photo overlays, backdrops, shadows & scrollbars */
-  --cover-scrim:         linear-gradient(180deg, rgba(22, 26, 31, 0.30) 0%, rgba(28, 34, 42, 0.56) 56%, var(--bg-column) 100%);
-  --solo-scrim:          linear-gradient(180deg, rgba(20, 24, 30, 0.22) 0%, var(--bg-column) 100%);
-  --ov-scrim:            linear-gradient(90deg, rgba(24, 29, 36, 0.88) 0%, rgba(24, 29, 36, 0.54) 100%);
-  --cover-title:         #F2F5FA;
-  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.65);
-  --cover-btn-bg:        rgba(22, 26, 31, 0.80);
-  --cover-btn-text:      #D8DEE9;
-  --cover-btn-border:    rgba(255, 255, 255, 0.16);
-  --cover-btn-hover-bg:  rgba(57, 63, 70, 0.94);
-  --cover-btn-hover-txt: #FFFFFF;
-  --ov-bg-opacity:       0.34;
-  --ov-title:            #F2F5FA;
-  --ov-preview:          #B2BCC9;
-  --ov-age:              #8B99A8;
-  --ov-pill-bg:          rgba(18, 22, 28, 0.74);
-  --ov-pill-border:      rgba(255, 255, 255, 0.14);
-  --ov-pill-text:        #B2BCC9;
-  --photo-more-bg:       rgba(18, 22, 27, 0.64);
-  --backdrop:            rgba(12, 15, 19, 0.78);
-  --lightbox-bg:         rgba(14, 17, 21, 0.90);
-  --lightbox-text:       #E6EDF5;
-  --lightbox-muted:      #A6ACB9;
-  --shadow-pop:          0 14px 36px rgba(0, 0, 0, 0.52);
-  --shadow-modal:        0 24px 64px rgba(0, 0, 0, 0.70);
-  --scrollbar-thumb:     rgba(255, 255, 255, 0.16);
-  --scrollbar-thumb-hov: rgba(255, 255, 255, 0.28);
-
-  /* Layout geometry */
-  --topbar-h:            38px;
-  --mm-track-h:          42px;
-
-  /* Typography */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", Consolas, Menlo, "DejaVu Sans Mono", "Cascadia Mono", monospace;
-}
-
-/* Mariana B (Stepped Slate)
-   Monotonic dark-to-light blue-slate depth from outer chrome inward:
-   #22262A chrome -> #262E37 board -> #303841 columns -> #38424D cards. */
-[data-theme="mariana-b"] {
-  color-scheme: dark;
-
-  --bg-chrome:           #22262A;
-  --bg-chrome-deep:      #1C2024;
-  --bg-board:            #262E37;
-  --bg-column:           #303841;
-  --bg-card:             #38424D;
-  --bg-control:          #2E3238;
-  --bg-hover:            #414C58;
-  --bg-recessed:         #283038;
-  --bg-inline-code:      #44505D;
-  --bg-tint-subtle:      rgba(18, 24, 30, 0.28);
-
-  --text:                #D8DEE9;
-  --text-strong:         #ECF1F7;
-  --text-muted:          #AAB2BF;
-  --text-subtle:         #788796;
-
-  --border-subtle:       rgba(216, 222, 233, 0.08);
-  --border:              #44505D;
-  --border-strong:       #5A6878;
-
-  --cover-scrim:         linear-gradient(180deg, rgba(22, 26, 31, 0.28) 0%, rgba(30, 37, 45, 0.56) 56%, var(--bg-column) 100%);
-  --ov-scrim:            linear-gradient(90deg, rgba(28, 34, 42, 0.88) 0%, rgba(28, 34, 42, 0.54) 100%);
-}
-
-/* Midnight (from urza/yap)
-   Near-black indigo-tinted surfaces with vivid violet focus (#B388FF / #7C4DFF). */
 [data-theme="midnight"] {
   color-scheme: dark;
 
+  /* Surfaces */
   --bg-chrome:           #0D0D18;
   --bg-chrome-deep:      #050510;
   --bg-board:            #0A0A14;
@@ -130,15 +25,31 @@
   --bg-inline-code:      #2A2A38;
   --bg-tint-subtle:      rgba(5, 5, 16, 0.45);
 
+  /* Optional board gradient or matte paper grain texture */
+  --board-bg-image:      none;
+  --board-bg-size:       auto;
+  --board-bg-repeat:     repeat;
+  --board-bg-attach:     scroll;
+  --board-bg-blend:      normal;
+  --surface-texture:     none;
+  --surface-tex-size:    384px 384px;
+  --surface-blend:       normal;
+  --card-shadow:         none;
+
+  /* Text */
   --text:                #D4D4E0;
   --text-strong:         #FFFFFF;
   --text-muted:          #A0A0B0;
   --text-subtle:         #7A7A90;
 
-  --border-subtle:       rgba(212, 212, 224, 0.075);
-  --border:              #262638;
-  --border-strong:       #3B3B54;
+  /* Borders */
+  --border-subtle:       rgba(212, 212, 224, 0.065);
+  --border:              #232334;
+  --border-strong:       #383850;
+  --col-accent-mix:      46%;
+  --col-accent-mix-hov:  78%;
 
+  /* Focus & status accents */
   --focus:               #B388FF;
   --c-green:             #7CD992;
   --c-blue:              #7AA2F7;
@@ -150,203 +61,773 @@
   --c-yellow:            #FACC6B;
   --check-ink:           #050510;
 
+  /* Cover headers, photo overlays, backdrops, shadows & scrollbars */
   --cover-scrim:         linear-gradient(180deg, rgba(5, 5, 16, 0.34) 0%, rgba(12, 12, 22, 0.62) 56%, var(--bg-column) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(5, 5, 16, 0.24) 0%, var(--bg-column) 100%);
   --ov-scrim:            linear-gradient(90deg, rgba(10, 10, 20, 0.90) 0%, rgba(10, 10, 20, 0.56) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.68);
   --cover-btn-bg:        rgba(10, 10, 20, 0.82);
+  --cover-btn-text:      #D4D4E0;
+  --cover-btn-border:    rgba(255, 255, 255, 0.16);
   --cover-btn-hover-bg:  rgba(36, 36, 52, 0.96);
-  --ov-pill-bg:          rgba(8, 8, 18, 0.78);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.34;
+  --ov-title:            #FFFFFF;
   --ov-preview:          #A0A0B0;
   --ov-age:              #7A7A90;
-  --backdrop:            rgba(4, 4, 12, 0.82);
-  --lightbox-bg:         rgba(5, 5, 14, 0.94);
+  --ov-pill-bg:          rgba(8, 8, 18, 0.78);
+  --ov-pill-border:      rgba(255, 255, 255, 0.14);
+  --ov-pill-text:        #B6B6C8;
+  --photo-more-bg:       rgba(10, 10, 20, 0.66);
+  --backdrop:            rgba(4, 4, 12, 0.80);
+  --lightbox-bg:         rgba(5, 5, 14, 0.92);
+  --lightbox-text:       #E8E8F4;
+  --lightbox-muted:      #A0A0B0;
+  --shadow-pop:          0 14px 36px rgba(0, 0, 0, 0.56);
+  --shadow-modal:        0 24px 64px rgba(0, 0, 0, 0.74);
   --scrollbar-thumb:     rgba(212, 212, 224, 0.16);
   --scrollbar-thumb-hov: rgba(212, 212, 224, 0.30);
+
+  /* Layout geometry */
+  --topbar-h:            38px;
+  --mm-track-h:          42px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, Menlo, "DejaVu Sans Mono", "Cascadia Mono", monospace;
 }
 
-/* Everforest
-   Calm, low-glare warm forest-slate dark theme with warm gold focus. */
-[data-theme="everforest"] {
+/* ==========================================================================
+   Tokyo Night (official Enkia / folke tokyonight.nvim)
+   ========================================================================== */
+[data-theme="tokyo-night"] {
   color-scheme: dark;
 
-  --bg-chrome:           #232A2E;
-  --bg-chrome-deep:      #1D2327;
-  --bg-board:            #2B3339;
-  --bg-column:           #323C41;
-  --bg-card:             #3A454A;
-  --bg-control:          #2E373C;
-  --bg-hover:            #445055;
-  --bg-recessed:         #262E33;
-  --bg-inline-code:      #475258;
-  --bg-tint-subtle:      rgba(22, 28, 26, 0.28);
+  --bg-chrome:           #16161E;
+  --bg-chrome-deep:      #13141C;
+  --bg-board:            #1A1B26;
+  --bg-column:           #1F2335;
+  --bg-card:             #24283B;
+  --bg-control:          #1F2335;
+  --bg-hover:            #292E42;
+  --bg-recessed:         #16161E;
+  --bg-inline-code:      #292E42;
+  --bg-tint-subtle:      rgba(16, 18, 28, 0.38);
 
-  --text:                #D3C6AA;
-  --text-strong:         #EAE0C8;
-  --text-muted:          #9DA9A0;
-  --text-subtle:         #7A8478;
+  --text:                #C0CAF5;
+  --text-strong:         #E0E8FF;
+  --text-muted:          #9AA5CE;
+  --text-subtle:         #565F89;
 
-  --border-subtle:       rgba(211, 198, 170, 0.085);
-  --border:              #49545A;
-  --border-strong:       #5E6C73;
+  --border-subtle:       rgba(192, 202, 245, 0.065);
+  --border:              #292E42;
+  --border-strong:       #414868;
 
-  --focus:               #DBBC7F;
-  --c-green:             #A7C080;
-  --c-blue:              #7FBBB3;
-  --c-teal:              #83C092;
-  --c-purple:            #D699B6;
-  --c-orange:            #E69875;
-  --c-coral:             #E68183;
-  --c-red:               #E67E80;
-  --c-yellow:            #DBBC7F;
-  --check-ink:           #232A2E;
+  --focus:               #7AA2F7;
+  --c-green:             #9ECE6A;
+  --c-blue:              #7AA2F7;
+  --c-teal:              #73DACA;
+  --c-purple:            #BB9AF7;
+  --c-orange:            #FF9E64;
+  --c-coral:             #F7768E;
+  --c-red:               #F7768E;
+  --c-yellow:            #E0AF68;
+  --check-ink:           #16161E;
 
-  --cover-scrim:         linear-gradient(180deg, rgba(24, 30, 32, 0.28) 0%, rgba(35, 42, 46, 0.56) 56%, var(--bg-column) 100%);
-  --ov-scrim:            linear-gradient(90deg, rgba(35, 42, 46, 0.88) 0%, rgba(35, 42, 46, 0.54) 100%);
-  --cover-title:         #F2EBD9;
-  --cover-btn-bg:        rgba(28, 34, 37, 0.82);
-  --cover-btn-text:      #D3C6AA;
-  --cover-btn-hover-bg:  rgba(68, 80, 85, 0.94);
-  --ov-title:            #F2EBD9;
-  --ov-preview:          #B2BDB4;
-  --ov-age:              #8B968D;
-  --ov-pill-bg:          rgba(24, 30, 32, 0.74);
-  --ov-pill-text:        #B2BDB4;
-  --backdrop:            rgba(18, 23, 25, 0.78);
-  --lightbox-bg:         rgba(18, 23, 25, 0.92);
-  --scrollbar-thumb:     rgba(211, 198, 170, 0.18);
-  --scrollbar-thumb-hov: rgba(211, 198, 170, 0.32);
+  --cover-scrim:         linear-gradient(180deg, rgba(22, 22, 30, 0.32) 0%, rgba(26, 27, 38, 0.60) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(22, 22, 30, 0.90) 0%, rgba(22, 22, 30, 0.54) 100%);
+  --cover-btn-bg:        rgba(22, 22, 30, 0.82);
+  --cover-btn-text:      #C0CAF5;
+  --ov-preview:          #9AA5CE;
+  --ov-age:              #7882A8;
 }
 
-/* Paper Warm
-   Soft warm linen/cream paper for low-glare daylight reading with terracotta focus. */
-[data-theme="paper-warm"] {
+/* ==========================================================================
+   Catppuccin Mocha (official Catppuccin palette)
+   ========================================================================== */
+[data-theme="catppuccin-mocha"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #11111B; /* Crust */
+  --bg-chrome-deep:      #0D0D15;
+  --bg-board:            #181825; /* Mantle */
+  --bg-column:           #1E1E2E; /* Base */
+  --bg-card:             #313244; /* Surface0 */
+  --bg-control:          #1E1E2E; /* Base */
+  --bg-hover:            #45475A; /* Surface1 */
+  --bg-recessed:         #181825; /* Mantle */
+  --bg-inline-code:      #45475A; /* Surface1 */
+  --bg-tint-subtle:      rgba(17, 17, 27, 0.34);
+
+  --text:                #CDD6F4; /* Text */
+  --text-strong:         #E6ECFF;
+  --text-muted:          #A6ADC8; /* Subtext0 */
+  --text-subtle:         #6C7086; /* Overlay0 */
+
+  --border-subtle:       rgba(205, 214, 244, 0.07);
+  --border:              #313244; /* Surface0 */
+  --border-strong:       #45475A; /* Surface1 */
+
+  --focus:               #CBA6F7; /* Mauve */
+  --c-green:             #A6E3A1;
+  --c-blue:              #89B4FA;
+  --c-teal:              #94E2D5;
+  --c-purple:            #CBA6F7;
+  --c-orange:            #FAB387;
+  --c-coral:             #EBA0AC;
+  --c-red:               #F38BA8;
+  --c-yellow:            #F9E2AF;
+  --check-ink:           #11111B;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(17, 17, 27, 0.30) 0%, rgba(24, 24, 37, 0.58) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(17, 17, 27, 0.88) 0%, rgba(17, 17, 27, 0.54) 100%);
+  --cover-btn-bg:        rgba(17, 17, 27, 0.80);
+  --cover-btn-text:      #CDD6F4;
+  --ov-preview:          #A6ADC8;
+  --ov-age:              #7F849C;
+}
+
+/* ==========================================================================
+   Rosé Pine (official Rosé Pine Main)
+   ========================================================================== */
+[data-theme="rose-pine"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #191724; /* Base */
+  --bg-chrome-deep:      #14121E;
+  --bg-board:            #191724; /* Base */
+  --bg-column:           #1F1D2E; /* Surface */
+  --bg-card:             #26233A; /* Overlay */
+  --bg-control:          #1F1D2E; /* Surface */
+  --bg-hover:            #403D52; /* Highlight Med */
+  --bg-recessed:         #191724; /* Base */
+  --bg-inline-code:      #403D52;
+  --bg-tint-subtle:      rgba(25, 23, 36, 0.38);
+
+  --text:                #E0DEF4; /* Text */
+  --text-strong:         #F2F0FF;
+  --text-muted:          #908CAA; /* Subtle */
+  --text-subtle:         #6E6A86; /* Muted */
+
+  --border-subtle:       rgba(224, 222, 244, 0.065);
+  --border:              #2E2B42;
+  --border-strong:       #403D52;
+
+  --focus:               #EBBCBA; /* Rose */
+  --c-green:             #9CCFD8; /* Foam */
+  --c-blue:              #9CCFD8;
+  --c-teal:              #9CCFD8;
+  --c-purple:            #C4A7E7; /* Iris */
+  --c-orange:            #F6C177; /* Gold */
+  --c-coral:             #EBBCBA; /* Rose */
+  --c-red:               #EB6F92; /* Love */
+  --c-yellow:            #F6C177; /* Gold */
+  --check-ink:           #191724;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(25, 23, 36, 0.30) 0%, rgba(31, 29, 46, 0.60) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(25, 23, 36, 0.90) 0%, rgba(25, 23, 36, 0.56) 100%);
+  --cover-btn-bg:        rgba(25, 23, 36, 0.82);
+  --cover-btn-text:      #E0DEF4;
+  --ov-preview:          #908CAA;
+  --ov-age:              #6E6A86;
+}
+
+/* ==========================================================================
+   Kanagawa Wave (official rebelot/kanagawa.nvim)
+   ========================================================================== */
+[data-theme="kanagawa"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #16161D; /* sumiInk0 */
+  --bg-chrome-deep:      #121218;
+  --bg-board:            #1F1F28; /* sumiInk1 */
+  --bg-column:           #2A2A37; /* sumiInk2/3 */
+  --bg-card:             #363646; /* sumiInk3 */
+  --bg-control:          #2A2A37;
+  --bg-hover:            #3E3E52;
+  --bg-recessed:         #1F1F28;
+  --bg-inline-code:      #2A2A37;
+  --bg-tint-subtle:      rgba(22, 22, 29, 0.34);
+
+  --text:                #DCD7BA; /* fujiWhite */
+  --text-strong:         #EAE5CC;
+  --text-muted:          #C8C093; /* oldWhite */
+  --text-subtle:         #727169; /* fujiGray */
+
+  --border-subtle:       rgba(220, 215, 186, 0.075);
+  --border:              #363646;
+  --border-strong:       #54546D; /* sumiInk4 */
+
+  --focus:               #DCA561; /* autumnYellow */
+  --c-green:             #98BB6C; /* springGreen */
+  --c-blue:              #7E9CD8; /* crystalBlue */
+  --c-teal:              #6A9589; /* waveAqua1 */
+  --c-purple:            #957FB8; /* oniViolet */
+  --c-orange:            #FFA066; /* surimiOrange */
+  --c-coral:             #E46876; /* waveRed */
+  --c-red:               #E46876;
+  --c-yellow:            #E6C384; /* carpYellow */
+  --check-ink:           #16161D;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(22, 22, 29, 0.30) 0%, rgba(31, 31, 40, 0.60) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(22, 22, 29, 0.88) 0%, rgba(22, 22, 29, 0.56) 100%);
+  --cover-title:         #EAE5CC;
+  --cover-btn-bg:        rgba(22, 22, 29, 0.82);
+  --cover-btn-text:      #DCD7BA;
+  --ov-title:            #EAE5CC;
+  --ov-preview:          #C8C093;
+  --ov-age:              #8B897E;
+}
+
+/* ==========================================================================
+   Nord (verbatim from urza/yap themes.css & Arctic Ice Studio)
+   ========================================================================== */
+[data-theme="nord"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #242933;
+  --bg-chrome-deep:      #1C2129;
+  --bg-board:            #2E3440;
+  --bg-column:           #242933;
+  --bg-card:             #3B4252;
+  --bg-control:          #353C4A;
+  --bg-hover:            #434C5E;
+  --bg-recessed:         #2E3440;
+  --bg-inline-code:      #434C5E;
+  --bg-tint-subtle:      rgba(28, 33, 41, 0.34);
+
+  --text:                #E5E9F0;
+  --text-strong:         #ECEFF4;
+  --text-muted:          #D8DEE9;
+  --text-subtle:         #8D95A4;
+
+  --border-subtle:       rgba(216, 222, 233, 0.08);
+  --border:              rgba(216, 222, 233, 0.11);
+  --border-strong:       #4C566A;
+
+  --focus:               #88C0D0;
+  --c-green:             #A3BE8C;
+  --c-blue:              #81A1C1;
+  --c-teal:              #8FBCBB;
+  --c-purple:            #B48EAD;
+  --c-orange:            #D08770;
+  --c-coral:             #D08770;
+  --c-red:               #BF616A;
+  --c-yellow:            #EBCB8B;
+  --check-ink:           #1C2129;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(28, 33, 41, 0.30) 0%, rgba(36, 41, 51, 0.58) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(36, 41, 51, 0.88) 0%, rgba(36, 41, 51, 0.56) 100%);
+  --cover-title:         #ECEFF4;
+  --cover-btn-bg:        rgba(28, 33, 41, 0.82);
+  --cover-btn-text:      #E5E9F0;
+  --ov-title:            #ECEFF4;
+  --ov-preview:          #D8DEE9;
+  --ov-age:              #A3AAB8;
+}
+
+/* ==========================================================================
+   Gruvbox Dark (official morhetz/gruvbox)
+   ========================================================================== */
+[data-theme="gruvbox-dark"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #1D2021; /* bg0_h */
+  --bg-chrome-deep:      #161819;
+  --bg-board:            #282828; /* bg0 */
+  --bg-column:           #32302F; /* bg0_s */
+  --bg-card:             #3C3836; /* bg1 */
+  --bg-control:          #32302F;
+  --bg-hover:            #504945; /* bg2 */
+  --bg-recessed:         #282828;
+  --bg-inline-code:      #504945;
+  --bg-tint-subtle:      rgba(29, 32, 33, 0.34);
+
+  --text:                #EBDBB2; /* fg1 */
+  --text-strong:         #FBF1C7; /* fg0 */
+  --text-muted:          #BDAE93; /* fg3 */
+  --text-subtle:         #928374; /* gray */
+
+  --border-subtle:       rgba(235, 219, 178, 0.08);
+  --border:              #46403D;
+  --border-strong:       #504945;
+
+  --focus:               #FABD2F;
+  --c-green:             #B8BB26;
+  --c-blue:              #83A598;
+  --c-teal:              #8EC07C;
+  --c-purple:            #D3869B;
+  --c-orange:            #FE8019;
+  --c-coral:             #FE8019;
+  --c-red:               #FB4934;
+  --c-yellow:            #FABD2F;
+  --check-ink:           #1D2021;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(29, 32, 33, 0.32) 0%, rgba(40, 40, 40, 0.60) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(29, 32, 33, 0.90) 0%, rgba(29, 32, 33, 0.56) 100%);
+  --cover-title:         #FBF1C7;
+  --cover-btn-bg:        rgba(29, 32, 33, 0.82);
+  --cover-btn-text:      #EBDBB2;
+  --ov-title:            #FBF1C7;
+  --ov-preview:          #BDAE93;
+  --ov-age:              #928374;
+}
+
+/* ==========================================================================
+   Ocean (verbatim from urza/yap themes.css)
+   Teal-to-navy gradient canvas with cyan accent.
+   ========================================================================== */
+[data-theme="ocean"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #0A1929;
+  --bg-chrome-deep:      #061319;
+  --bg-board:            #0F2027;
+  --bg-column:           #0F2538;
+  --bg-card:             #14334A;
+  --bg-control:          #0F2538;
+  --bg-hover:            #1C3A52;
+  --bg-recessed:         #0A1929;
+  --bg-inline-code:      #1C3A52;
+  --bg-tint-subtle:      rgba(6, 19, 25, 0.38);
+
+  --board-bg-image:      linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+  --board-bg-size:       cover;
+  --board-bg-repeat:     no-repeat;
+  --board-bg-attach:     fixed;
+
+  --text:                #C9E8EE;
+  --text-strong:         #E0F7FA;
+  --text-muted:          #A0C5CE;
+  --text-subtle:         #7EA3AD;
+
+  --border-subtle:       rgba(201, 232, 238, 0.08);
+  --border:              #1C3A52;
+  --border-strong:       #2A4D68;
+
+  --focus:               #26D0CE;
+  --c-green:             #6EE7B7;
+  --c-blue:              #5CC8FF;
+  --c-teal:              #26D0CE;
+  --c-purple:            #C4B5FD;
+  --c-orange:            #FDBA74;
+  --c-coral:             #FB7185;
+  --c-red:               #F87171;
+  --c-yellow:            #FDE047;
+  --check-ink:           #061319;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(6, 19, 25, 0.34) 0%, rgba(15, 37, 56, 0.62) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(6, 19, 25, 0.90) 0%, rgba(6, 19, 25, 0.56) 100%);
+  --cover-title:         #E0F7FA;
+  --cover-btn-bg:        rgba(6, 19, 25, 0.82);
+  --cover-btn-text:      #C9E8EE;
+  --ov-title:            #E0F7FA;
+  --ov-preview:          #A0C5CE;
+  --ov-age:              #7EA3AD;
+}
+
+/* ==========================================================================
+   Aurora (verbatim from urza/yap themes.css)
+   Indigo-to-navy gradient canvas with violet accent.
+   ========================================================================== */
+[data-theme="aurora"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #120A2E;
+  --bg-chrome-deep:      #0A0420;
+  --bg-board:            #1A0A2E;
+  --bg-column:           #1A1240;
+  --bg-card:             #1F1850;
+  --bg-control:          #1F1645;
+  --bg-hover:            #261C60;
+  --bg-recessed:         #120A2E;
+  --bg-inline-code:      #382A78;
+  --bg-tint-subtle:      rgba(10, 4, 32, 0.42);
+
+  --board-bg-image:      linear-gradient(135deg, #1A0A2E 0%, #16213E 50%, #0F3460 100%);
+  --board-bg-size:       cover;
+  --board-bg-repeat:     no-repeat;
+  --board-bg-attach:     fixed;
+
+  --text:                #DCD0F7;
+  --text-strong:         #F0E8FF;
+  --text-muted:          #B5A8D8;
+  --text-subtle:         #8E82B0;
+
+  --border-subtle:       rgba(220, 208, 247, 0.08);
+  --border:              #2B2060;
+  --border-strong:       #382A78;
+
+  --focus:               #A78BFA;
+  --c-green:             #34D399;
+  --c-blue:              #38BDF8;
+  --c-teal:              #2DD4BF;
+  --c-purple:            #C4B5FD;
+  --c-orange:            #FBBF24;
+  --c-coral:             #FB7185;
+  --c-red:               #F87171;
+  --c-yellow:            #FDE047;
+  --check-ink:           #0A0420;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(10, 4, 32, 0.34) 0%, rgba(26, 18, 64, 0.62) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(10, 4, 32, 0.90) 0%, rgba(10, 4, 32, 0.56) 100%);
+  --cover-title:         #F0E8FF;
+  --cover-btn-bg:        rgba(10, 4, 32, 0.82);
+  --cover-btn-text:      #DCD0F7;
+  --ov-title:            #F0E8FF;
+  --ov-preview:          #B5A8D8;
+  --ov-age:              #8E82B0;
+}
+
+/* ==========================================================================
+   Mariana (vrtti) — Sublime Text 4 Mariana with quiet low-contrast seams
+   ========================================================================== */
+[data-theme="mariana"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #22262A;
+  --bg-chrome-deep:      #1C2024;
+  --bg-board:            #303841;
+  --bg-column:           #262D35;
+  --bg-card:             #303841;
+  --bg-control:          #2E3238;
+  --bg-hover:            #393F46;
+  --bg-recessed:         #22262A;
+  --bg-inline-code:      #393F46;
+  --bg-tint-subtle:      rgba(18, 23, 29, 0.28);
+
+  --text:                #D8DEE9;
+  --text-strong:         #E6E6E6;
+  --text-muted:          #A6ACB9;
+  --text-subtle:         #647382;
+
+  --border-subtle:       rgba(216, 222, 233, 0.06);
+  --border:              rgba(216, 222, 233, 0.10);
+  --border-strong:       #46515E;
+
+  --focus:               #F9AE58;
+  --c-green:             #99C794;
+  --c-blue:              #6699CC;
+  --c-teal:              #5FB4B4;
+  --c-purple:            #C695C6;
+  --c-orange:            #F9AE58;
+  --c-coral:             #F97B58;
+  --c-red:               #EC5F67;
+  --c-yellow:            #FAC761;
+  --check-ink:           #1A1E22;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(22, 26, 31, 0.28) 0%, rgba(28, 34, 42, 0.56) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(24, 29, 36, 0.88) 0%, rgba(24, 29, 36, 0.54) 100%);
+  --cover-title:         #F2F5FA;
+  --cover-btn-bg:        rgba(22, 26, 31, 0.80);
+  --cover-btn-text:      #D8DEE9;
+  --ov-title:            #F2F5FA;
+  --ov-preview:          #A6ACB9;
+  --ov-age:              #7D8C9C;
+}
+
+/* ==========================================================================
+   TEXTURED MATTE PAPER THEMES
+   No #FFFFFF anywhere: official low-glare ink-and-paper palettes multiplied
+   with seamless photographic paper grain textures so surfaces read as real
+   matte paper without screen glare.
+   ========================================================================== */
+
+/* Flexoki Paper (Steph Ango's official Flexoki + matte cotton book paper grain) */
+[data-theme="flexoki-paper"] {
   color-scheme: light;
 
-  --bg-chrome:           #E5DFD3;
-  --bg-chrome-deep:      #DAD2C4;
-  --bg-board:            #EFEAE0;
-  --bg-column:           #F6F2E9;
-  --bg-card:             #FCFBF7;
-  --bg-control:          #F4EFE5;
-  --bg-hover:            #E9E2D4;
-  --bg-recessed:         #EBE4D7;
-  --bg-inline-code:      #EAE2D3;
-  --bg-tint-subtle:      rgba(60, 48, 34, 0.055);
+  --bg-chrome:           #CECDC3; /* base-200 */
+  --bg-chrome-deep:      #C2C0B6;
+  --bg-board:            #DAD8CE; /* base-150 */
+  --bg-column:           #E6E4D9; /* base-100 */
+  --bg-card:             #F2F0E5; /* base-50 (matte cotton, multiplied ~#E6E4DA) */
+  --bg-control:          #E6E4D9;
+  --bg-hover:            #DAD8CE;
+  --bg-recessed:         #DAD8CE;
+  --bg-inline-code:      #DAD8CE;
+  --bg-tint-subtle:      rgba(40, 39, 38, 0.055);
 
-  --text:                #2E2924;
-  --text-strong:         #181410;
-  --text-muted:          #635A4F;
-  --text-subtle:         #857A6C;
+  --board-bg-image:      url("../assets/textures/paper-cotton.webp");
+  --board-bg-size:       384px 384px;
+  --board-bg-repeat:     repeat;
+  --board-bg-blend:      multiply;
+  --surface-texture:     url("../assets/textures/paper-cotton.webp");
+  --surface-tex-size:    384px 384px;
+  --surface-blend:       multiply;
+  --card-shadow:         0 1px 2px rgba(28, 27, 26, 0.08);
 
-  --border-subtle:       rgba(60, 48, 34, 0.10);
-  --border:              #D6CCBC;
-  --border-strong:       #B9AC98;
+  --text:                #282726; /* base-900 */
+  --text-strong:         #100F0F; /* black */
+  --text-muted:          #575653; /* base-700 */
+  --text-subtle:         #6F6E69; /* base-600 */
+
+  --border-subtle:       rgba(40, 39, 38, 0.09);
+  --border:              rgba(40, 39, 38, 0.16);
+  --border-strong:       rgba(40, 39, 38, 0.28);
+  --col-accent-mix:      55%;
+  --col-accent-mix-hov:  85%;
+
+  --focus:               #BC5215; /* orange-600 */
+  --c-green:             #66800B; /* green-600 */
+  --c-blue:              #205EA6; /* blue-600 */
+  --c-teal:              #24837B; /* cyan-600 */
+  --c-purple:            #5E409D; /* purple-600 */
+  --c-orange:            #BC5215; /* orange-600 */
+  --c-coral:             #AF3029; /* red-600 */
+  --c-red:               #AF3029;
+  --c-yellow:            #AD8301; /* yellow-600 */
+  --check-ink:           #100F0F;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(16, 15, 15, 0.22) 0%, rgba(16, 15, 15, 0.44) 56%, rgba(16, 15, 15, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(16, 15, 15, 0.18) 0%, rgba(16, 15, 15, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(230, 228, 217, 0.93) 0%, rgba(230, 228, 217, 0.72) 100%);
+  --cover-title:         #F2F0E5;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(16, 15, 15, 0.72);
+  --cover-btn-text:      #F2F0E5;
+  --cover-btn-border:    rgba(242, 240, 229, 0.22);
+  --cover-btn-hover-bg:  rgba(16, 15, 15, 0.90);
+  --cover-btn-hover-txt: #FFFCF0;
+  --ov-bg-opacity:       0.20;
+  --ov-title:            #100F0F;
+  --ov-preview:          #575653;
+  --ov-age:              #6F6E69;
+  --ov-pill-bg:          rgba(242, 240, 229, 0.86);
+  --ov-pill-border:      rgba(40, 39, 38, 0.16);
+  --ov-pill-text:        #575653;
+  --photo-more-bg:       rgba(16, 15, 15, 0.64);
+  --backdrop:            rgba(16, 15, 15, 0.50);
+  --lightbox-bg:         rgba(16, 15, 15, 0.90);
+  --lightbox-text:       #F2F0E5;
+  --lightbox-muted:      #CECDC3;
+  --shadow-pop:          0 12px 30px rgba(16, 15, 15, 0.16);
+  --shadow-modal:        0 22px 56px rgba(16, 15, 15, 0.26);
+  --scrollbar-thumb:     rgba(40, 39, 38, 0.24);
+  --scrollbar-thumb-hov: rgba(40, 39, 38, 0.38);
+}
+
+/* Kanagawa Washi (official Kanagawa Lotus + handmade mulberry washi texture) */
+[data-theme="kanagawa-washi"] {
+  color-scheme: light;
+
+  --bg-chrome:           #CCC496;
+  --bg-chrome-deep:      #C2BA8E;
+  --bg-board:            #D5CEA3; /* lotusWhite0 */
+  --bg-column:           #DCD5AC; /* lotusWhite1 */
+  --bg-card:             #E5DDB0; /* lotusWhite2 (warm handmade washi, zero white) */
+  --bg-control:          #DCD5AC;
+  --bg-hover:            #D5CEA3;
+  --bg-recessed:         #D5CEA3;
+  --bg-inline-code:      #D5CEA3;
+  --bg-tint-subtle:      rgba(67, 67, 108, 0.06);
+
+  --board-bg-image:      url("../assets/textures/paper-washi.webp");
+  --board-bg-size:       384px 384px;
+  --board-bg-repeat:     repeat;
+  --board-bg-blend:      multiply;
+  --surface-texture:     url("../assets/textures/paper-washi.webp");
+  --surface-tex-size:    384px 384px;
+  --surface-blend:       multiply;
+  --card-shadow:         0 1px 2px rgba(67, 67, 108, 0.10);
+
+  --text:                #4A4A5E; /* lotusInk1 deepened */
+  --text-strong:         #2E2E4D; /* lotusInk2 deepened */
+  --text-muted:          #656578;
+  --text-subtle:         #78788B;
+
+  --border-subtle:       rgba(67, 67, 108, 0.10);
+  --border:              rgba(67, 67, 108, 0.18);
+  --border-strong:       rgba(67, 67, 108, 0.32);
   --col-accent-mix:      58%;
   --col-accent-mix-hov:  86%;
 
-  --focus:               #C4651A;
-  --c-green:             #2E7D4A;
-  --c-blue:              #2A6AA3;
-  --c-teal:              #1E7A78;
-  --c-purple:            #8A4A8C;
-  --c-orange:            #C4651A;
-  --c-coral:             #C84B31;
-  --c-red:               #C4323B;
-  --c-yellow:            #A37008;
-  --check-ink:           #1C1814;
+  --focus:               #CC6D00; /* lotusOrange */
+  --c-green:             #5A7740; /* lotusGreen */
+  --c-blue:              #4D699B; /* lotusBlue4 */
+  --c-teal:              #4E726C; /* lotusAqua */
+  --c-purple:            #624C83; /* lotusViolet4 */
+  --c-orange:            #CC6D00;
+  --c-coral:             #C84053; /* lotusRed */
+  --c-red:               #C84053;
+  --c-yellow:            #836F30; /* lotusYellow */
+  --check-ink:           #2E2E4D;
 
-  /* Cover headers stay photo-rich with dark lower scrim so white titles remain high-contrast. */
-  --cover-scrim:         linear-gradient(180deg, rgba(24, 20, 16, 0.22) 0%, rgba(24, 20, 16, 0.44) 56%, rgba(24, 20, 16, 0.80) 100%);
-  --solo-scrim:          linear-gradient(180deg, rgba(24, 20, 16, 0.18) 0%, rgba(24, 20, 16, 0.80) 100%);
-  --ov-scrim:            linear-gradient(90deg, rgba(246, 242, 233, 0.93) 0%, rgba(246, 242, 233, 0.70) 100%);
-  --cover-title:         #FFFFFF;
+  --cover-scrim:         linear-gradient(180deg, rgba(30, 28, 42, 0.24) 0%, rgba(30, 28, 42, 0.46) 56%, rgba(30, 28, 42, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(30, 28, 42, 0.20) 0%, rgba(30, 28, 42, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(220, 213, 172, 0.93) 0%, rgba(220, 213, 172, 0.72) 100%);
+  --cover-title:         #F2ECBC;
   --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
-  --cover-btn-bg:        rgba(24, 20, 16, 0.72);
-  --cover-btn-text:      #F7F3EC;
-  --cover-btn-border:    rgba(255, 255, 255, 0.22);
-  --cover-btn-hover-bg:  rgba(24, 20, 16, 0.90);
-  --cover-btn-hover-txt: #FFFFFF;
-  --ov-bg-opacity:       0.22;
-  --ov-title:            #181410;
-  --ov-preview:          #5B5247;
-  --ov-age:              #786D5F;
-  --ov-pill-bg:          rgba(252, 251, 247, 0.88);
-  --ov-pill-border:      rgba(60, 48, 34, 0.18);
-  --ov-pill-text:        #52493F;
-  --photo-more-bg:       rgba(24, 20, 16, 0.64);
-  --backdrop:            rgba(24, 20, 16, 0.52);
-  --lightbox-bg:         rgba(18, 15, 12, 0.90);
-  --lightbox-text:       #F7F3EC;
-  --lightbox-muted:      #C9C0B4;
-  --shadow-pop:          0 12px 30px rgba(42, 32, 20, 0.16);
-  --shadow-modal:        0 22px 56px rgba(42, 32, 20, 0.26);
-  --scrollbar-thumb:     rgba(46, 41, 36, 0.22);
-  --scrollbar-thumb-hov: rgba(46, 41, 36, 0.36);
+  --cover-btn-bg:        rgba(30, 28, 42, 0.74);
+  --cover-btn-text:      #F2ECBC;
+  --cover-btn-border:    rgba(242, 236, 188, 0.24);
+  --cover-btn-hover-bg:  rgba(30, 28, 42, 0.90);
+  --cover-btn-hover-txt: #FFF9D6;
+  --ov-bg-opacity:       0.20;
+  --ov-title:            #2E2E4D;
+  --ov-preview:          #545464;
+  --ov-age:              #6E6E80;
+  --ov-pill-bg:          rgba(229, 221, 176, 0.88);
+  --ov-pill-border:      rgba(67, 67, 108, 0.18);
+  --ov-pill-text:        #4A4A5E;
+  --photo-more-bg:       rgba(30, 28, 42, 0.64);
+  --backdrop:            rgba(30, 28, 42, 0.52);
+  --lightbox-bg:         rgba(22, 22, 29, 0.92);
+  --lightbox-text:       #F2ECBC;
+  --lightbox-muted:      #D5CEA3;
+  --shadow-pop:          0 12px 30px rgba(46, 46, 77, 0.18);
+  --shadow-modal:        0 22px 56px rgba(46, 46, 77, 0.28);
+  --scrollbar-thumb:     rgba(67, 67, 108, 0.26);
+  --scrollbar-thumb-hov: rgba(67, 67, 108, 0.40);
 }
 
-/* Paper Crisp
-   Clean cool-neutral daylight workspace with pure white cards and cobalt focus. */
-[data-theme="paper-crisp"] {
+/* Solarized Paper (verbatim Ethan Schoonover / urza/yap Solarized Light + cotton grain) */
+[data-theme="solarized-paper"] {
   color-scheme: light;
 
-  --bg-chrome:           #E1E6EE;
-  --bg-chrome-deep:      #D5DCE6;
-  --bg-board:            #EBF0F6;
-  --bg-column:           #F4F7FA;
-  --bg-card:             #FFFFFF;
-  --bg-control:          #F8FAFC;
-  --bg-hover:            #E5ECF4;
-  --bg-recessed:         #E8EEF5;
-  --bg-inline-code:      #E6ECF3;
-  --bg-tint-subtle:      rgba(15, 23, 42, 0.045);
+  --bg-chrome:           #D3CBB7;
+  --bg-chrome-deep:      #C8C0AB;
+  --bg-board:            #DDD6C1;
+  --bg-column:           #E3DCC8;
+  --bg-card:             #EEE8D5; /* base2 (matte book stock, no harsh white) */
+  --bg-control:          #E3DCC8;
+  --bg-hover:            #DDD6C1;
+  --bg-recessed:         #DDD6C1;
+  --bg-inline-code:      #DDD6C1;
+  --bg-tint-subtle:      rgba(7, 54, 66, 0.055);
 
-  --text:                #1E293B;
-  --text-strong:         #0F172A;
-  --text-muted:          #4E5D70;
-  --text-subtle:         #748498;
+  --board-bg-image:      url("../assets/textures/paper-cotton.webp");
+  --board-bg-size:       384px 384px;
+  --board-bg-repeat:     repeat;
+  --board-bg-blend:      multiply;
+  --surface-texture:     url("../assets/textures/paper-cotton.webp");
+  --surface-tex-size:    384px 384px;
+  --surface-blend:       multiply;
+  --card-shadow:         0 1px 2px rgba(7, 54, 66, 0.09);
 
-  --border-subtle:       rgba(15, 23, 42, 0.08);
-  --border:              #CBD5E1;
-  --border-strong:       #A9B8CA;
-  --col-accent-mix:      58%;
+  --text:                #485C63; /* base01 deepened slightly for matte stock */
+  --text-strong:         #073642; /* base02 */
+  --text-muted:          #657B83; /* base00 */
+  --text-subtle:         #788B90;
+
+  --border-subtle:       rgba(7, 54, 66, 0.09);
+  --border:              rgba(7, 54, 66, 0.16);
+  --border-strong:       rgba(7, 54, 66, 0.28);
+  --col-accent-mix:      56%;
+  --col-accent-mix-hov:  85%;
+
+  --focus:               #268BD2; /* Solarized blue */
+  --c-green:             #5E7800; /* Solarized green deepened */
+  --c-blue:              #2072AC;
+  --c-teal:              #21857D;
+  --c-purple:            #6C71C4;
+  --c-orange:            #CB4B16;
+  --c-coral:             #DC322F;
+  --c-red:               #DC322F;
+  --c-yellow:            #9A7400;
+  --check-ink:           #073642;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(7, 54, 66, 0.24) 0%, rgba(7, 54, 66, 0.48) 56%, rgba(7, 54, 66, 0.82) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(7, 54, 66, 0.20) 0%, rgba(7, 54, 66, 0.82) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(227, 220, 200, 0.93) 0%, rgba(227, 220, 200, 0.72) 100%);
+  --cover-title:         #FDF6E3;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(7, 54, 66, 0.76);
+  --cover-btn-text:      #FDF6E3;
+  --cover-btn-border:    rgba(253, 246, 227, 0.22);
+  --cover-btn-hover-bg:  rgba(7, 54, 66, 0.92);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.20;
+  --ov-title:            #073642;
+  --ov-preview:          #586E75;
+  --ov-age:              #657B83;
+  --ov-pill-bg:          rgba(238, 232, 213, 0.88);
+  --ov-pill-border:      rgba(7, 54, 66, 0.16);
+  --ov-pill-text:        #586E75;
+  --photo-more-bg:       rgba(7, 54, 66, 0.66);
+  --backdrop:            rgba(7, 54, 66, 0.52);
+  --lightbox-bg:         rgba(7, 36, 44, 0.92);
+  --lightbox-text:       #FDF6E3;
+  --lightbox-muted:      #DDD6C1;
+  --shadow-pop:          0 12px 30px rgba(7, 54, 66, 0.16);
+  --shadow-modal:        0 22px 56px rgba(7, 54, 66, 0.26);
+  --scrollbar-thumb:     rgba(7, 54, 66, 0.24);
+  --scrollbar-thumb-hov: rgba(7, 54, 66, 0.38);
+}
+
+/* Catppuccin Stone (official Catppuccin Latte muted tones + archival stone linen grain) */
+[data-theme="stone-paper"] {
+  color-scheme: light;
+
+  --bg-chrome:           #BCC0CC; /* Surface1 */
+  --bg-chrome-deep:      #B0B4C2;
+  --bg-board:            #CCD0DA; /* Surface0 */
+  --bg-column:           #DCE0E8; /* Crust */
+  --bg-card:             #E6E9EF; /* Mantle (matte stone drafting paper, zero white) */
+  --bg-control:          #DCE0E8;
+  --bg-hover:            #CCD0DA;
+  --bg-recessed:         #CCD0DA;
+  --bg-inline-code:      #CCD0DA;
+  --bg-tint-subtle:      rgba(76, 79, 105, 0.06);
+
+  --board-bg-image:      url("../assets/textures/paper-stone.webp");
+  --board-bg-size:       384px 384px;
+  --board-bg-repeat:     repeat;
+  --board-bg-blend:      multiply;
+  --surface-texture:     url("../assets/textures/paper-stone.webp");
+  --surface-tex-size:    384px 384px;
+  --surface-blend:       multiply;
+  --card-shadow:         0 1px 2px rgba(44, 46, 63, 0.09);
+
+  --text:                #3C3F56;
+  --text-strong:         #232536;
+  --text-muted:          #5C5F77; /* Subtext1 */
+  --text-subtle:         #6C6F85; /* Subtext0 */
+
+  --border-subtle:       rgba(76, 79, 105, 0.10);
+  --border:              rgba(76, 79, 105, 0.18);
+  --border-strong:       rgba(76, 79, 105, 0.30);
+  --col-accent-mix:      56%;
   --col-accent-mix-hov:  86%;
 
-  --focus:               #2563EB;
-  --c-green:             #1E7A46;
-  --c-blue:              #2563EB;
-  --c-teal:              #0F766E;
-  --c-purple:            #7C3AED;
-  --c-orange:            #C2590F;
-  --c-coral:             #C9402C;
-  --c-red:               #C82D37;
-  --c-yellow:            #A16207;
-  --check-ink:           #0F172A;
+  --focus:               #8839EF; /* Latte Mauve */
+  --c-green:             #3A8C27; /* Latte Green */
+  --c-blue:              #1E66F5; /* Latte Blue */
+  --c-teal:              #17888F; /* Latte Teal */
+  --c-purple:            #8839EF; /* Latte Mauve */
+  --c-orange:            #E05A0A; /* Latte Peach */
+  --c-coral:             #D20F39; /* Latte Red */
+  --c-red:               #D20F39;
+  --c-yellow:            #B87412; /* Latte Yellow */
+  --check-ink:           #232536;
 
-  --cover-scrim:         linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.44) 56%, rgba(15, 23, 42, 0.80) 100%);
-  --solo-scrim:          linear-gradient(180deg, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0.80) 100%);
-  --ov-scrim:            linear-gradient(90deg, rgba(244, 247, 250, 0.93) 0%, rgba(244, 247, 250, 0.70) 100%);
-  --cover-title:         #FFFFFF;
+  --cover-scrim:         linear-gradient(180deg, rgba(30, 32, 48, 0.24) 0%, rgba(30, 32, 48, 0.46) 56%, rgba(30, 32, 48, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(30, 32, 48, 0.20) 0%, rgba(30, 32, 48, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(220, 224, 232, 0.93) 0%, rgba(220, 224, 232, 0.72) 100%);
+  --cover-title:         #EFF1F5;
   --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
-  --cover-btn-bg:        rgba(15, 23, 42, 0.72);
-  --cover-btn-text:      #F1F5F9;
-  --cover-btn-border:    rgba(255, 255, 255, 0.22);
-  --cover-btn-hover-bg:  rgba(15, 23, 42, 0.90);
+  --cover-btn-bg:        rgba(30, 32, 48, 0.76);
+  --cover-btn-text:      #EFF1F5;
+  --cover-btn-border:    rgba(239, 241, 245, 0.22);
+  --cover-btn-hover-bg:  rgba(30, 32, 48, 0.92);
   --cover-btn-hover-txt: #FFFFFF;
-  --ov-bg-opacity:       0.22;
-  --ov-title:            #0F172A;
-  --ov-preview:          #475569;
-  --ov-age:              #64748B;
-  --ov-pill-bg:          rgba(255, 255, 255, 0.88);
-  --ov-pill-border:      rgba(15, 23, 42, 0.14);
-  --ov-pill-text:        #475569;
-  --photo-more-bg:       rgba(15, 23, 42, 0.64);
-  --backdrop:            rgba(15, 23, 42, 0.48);
-  --lightbox-bg:         rgba(12, 17, 26, 0.90);
-  --lightbox-text:       #F1F5F9;
-  --lightbox-muted:      #CBD5E1;
-  --shadow-pop:          0 12px 30px rgba(15, 23, 42, 0.14);
-  --shadow-modal:        0 22px 56px rgba(15, 23, 42, 0.24);
-  --scrollbar-thumb:     rgba(15, 23, 42, 0.20);
-  --scrollbar-thumb-hov: rgba(15, 23, 42, 0.34);
+  --ov-bg-opacity:       0.20;
+  --ov-title:            #232536;
+  --ov-preview:          #4C4F69;
+  --ov-age:              #6C6F85;
+  --ov-pill-bg:          rgba(230, 233, 239, 0.88);
+  --ov-pill-border:      rgba(76, 79, 105, 0.18);
+  --ov-pill-text:        #4C4F69;
+  --photo-more-bg:       rgba(30, 32, 48, 0.66);
+  --backdrop:            rgba(30, 32, 48, 0.50);
+  --lightbox-bg:         rgba(17, 17, 27, 0.92);
+  --lightbox-text:       #EFF1F5;
+  --lightbox-muted:      #BCC0CC;
+  --shadow-pop:          0 12px 30px rgba(35, 37, 54, 0.16);
+  --shadow-modal:        0 22px 56px rgba(35, 37, 54, 0.26);
+  --scrollbar-thumb:     rgba(76, 79, 105, 0.25);
+  --scrollbar-thumb-hov: rgba(76, 79, 105, 0.40);
 }
 
 * { box-sizing: border-box; }
@@ -371,7 +852,12 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: var(--bg-board);
+  background-color: var(--bg-board);
+  background-image: var(--board-bg-image);
+  background-size: var(--board-bg-size);
+  background-repeat: var(--board-bg-repeat);
+  background-attachment: var(--board-bg-attach);
+  background-blend-mode: var(--board-bg-blend);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;

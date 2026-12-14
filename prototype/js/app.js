@@ -106,7 +106,9 @@ function renderThemeSwitcher() {
   themeDdBtnEl.innerHTML = `${renderThemeSwatchesHtml(cur.swatches)}<span>${escapeHtml(cur.name)}</span><span>▾</span>`;
   themeDdBtnEl.setAttribute('aria-expanded', String(themeDdOpen));
   themeDdMenuEl.classList.toggle('open', themeDdOpen);
-  themeDdMenuEl.innerHTML = THEMES.map(t => `
+  const darkThemes = THEMES.filter(t => t.group === 'dark');
+  const paperThemes = THEMES.filter(t => t.group === 'paper');
+  const itemHtml = t => `
     <button class="theme-dd-item ${t.id === activeTheme ? 'is-active' : ''}" type="button" role="menuitemradio" aria-checked="${t.id === activeTheme}" data-pick-theme="${t.id}">
       <span class="theme-dd-label">
         <span class="theme-dd-name">${escapeHtml(t.name)}</span>
@@ -114,7 +116,13 @@ function renderThemeSwitcher() {
       </span>
       ${renderThemeSwatchesHtml(t.swatches)}
     </button>
-  `).join('');
+  `;
+  themeDdMenuEl.innerHTML = `
+    <div class="theme-dd-group">Dark Themes</div>
+    ${darkThemes.map(itemHtml).join('')}
+    <div class="theme-dd-group">Textured Paper</div>
+    ${paperThemes.map(itemHtml).join('')}
+  `;
 }
 
 function applyTheme(themeId, { persist = true, syncFrame = true } = {}) {
@@ -603,22 +611,28 @@ function renderMobile() {
       </div>
     `;
   } else if (sheetMode === 'theme') {
+    const darkThemes = THEMES.filter(t => t.group === 'dark');
+    const paperThemes = THEMES.filter(t => t.group === 'paper');
+    const mobItemHtml = t => `
+      <button class="sheet-opt ${t.id === activeTheme ? 'current' : ''}" type="button" data-pick-theme-mob="${t.id}">
+        ${renderThemeSwatchesHtml(t.swatches)}
+        <div class="sheet-opt-grow">
+          <div class="sheet-opt-name">${escapeHtml(t.name)}</div>
+          <div class="sheet-opt-note">${escapeHtml(t.sub)}</div>
+        </div>
+        ${t.id === activeTheme ? `<span class="sheet-opt-cta">Active</span>` : ''}
+      </button>
+    `;
     sheetEl.innerHTML = `
       <div class="sheet-pill"></div>
       <div class="sheet-head">
         <span>Theme</span>
         <button class="tool-ico" type="button" data-mob-sheet="ws">← Workspaces</button>
       </div>
-      ${THEMES.map(t => `
-        <button class="sheet-opt ${t.id === activeTheme ? 'current' : ''}" type="button" data-pick-theme-mob="${t.id}">
-          ${renderThemeSwatchesHtml(t.swatches)}
-          <div class="sheet-opt-grow">
-            <div class="sheet-opt-name">${escapeHtml(t.name)}</div>
-            <div class="sheet-opt-note">${escapeHtml(t.sub)}</div>
-          </div>
-          ${t.id === activeTheme ? `<span class="sheet-opt-cta">Active</span>` : ''}
-        </button>
-      `).join('')}
+      <div class="sheet-group-label">Dark Themes</div>
+      ${darkThemes.map(mobItemHtml).join('')}
+      <div class="sheet-group-label">Textured Paper</div>
+      ${paperThemes.map(mobItemHtml).join('')}
     `;
   } else if (sheetMode === 'shelf') {
     sheetEl.innerHTML = `

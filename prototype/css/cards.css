@@ -10,9 +10,13 @@
 }
 
 .snip-card {
-  background: var(--bg-card);
+  background-color: var(--bg-card);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-tex-size);
+  background-blend-mode: var(--surface-blend);
   border: 1px solid var(--border);
   border-radius: 6px;
+  box-shadow: var(--card-shadow);
   padding: 9px 11px;
 }
 .snip-card:hover { border-color: var(--border-strong); }

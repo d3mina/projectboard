@@ -25,37 +25,49 @@ It targets a **27″ widescreen desktop monitor** (`2560×1440` / `1920×1080`) 
 
 ProjectBoard uses semantic CSS custom properties in `prototype/css/theme.css` driven by `html[data-theme="..."]` (persisted per device in `localStorage` under `projectboard_prototype_theme`, with an inline pre-paint script in `index.html` to avoid flash on reload). All layout, card, and mobile stylesheets consume semantic tokens and `color-mix()` tints rather than hardcoded hex colors.
 
-### 2.1 Core Semantic Tokens (`Mariana A` default, shared with `vrtti`)
+### 2.1 Core Semantic Tokens (Default: `Midnight`, sourced from `urza/yap`)
 
-| Role | Token | `Mariana A` Default | Usage |
+| Role | Token | `Midnight` Default | Usage |
 | :--- | :--- | :--- | :--- |
-| Outer Chrome | `--bg-chrome` | `#22262A` | Topbar, Workspaces rail, Minimap bar, Shelf, mobile thumb bar (matches `vrtti` sidebar) |
-| Deep Chrome | `--bg-chrome-deep` | `#1C2024` | Minimap track, search well, rail count dots, Archive modal header |
-| Board Canvas | `--bg-board` | `#303841` | Open page backdrop behind columns (`Mariana blue3`, matches `vrtti` editor canvas) |
-| Column Tray | `--bg-column` | `#262D35` | Project column outer container (recessed cool blue-slate tray) |
-| Card Surface | `--bg-card` | `#303841` | Individual cards inside columns (`Mariana blue3`) |
-| Controls & Overlays | `--bg-control` | `#2E3238` | Buttons, popovers, dropdown menus, modals, mobile sheets (`vrtti` `--st-ui-bg`) |
-| Hover / Selected | `--bg-hover` | `#393F46` | Active menu items, hover fills (`vrtti` `--st-sidebar-selected`) |
-| Recessed Wells | `--bg-recessed` | `#222830` | Inputs, checkboxes, code blocks, AI rows inside cards |
-| Primary Text | `--text` | `#D8DEE9` | Body copy, task items, commit/PR titles (`Mariana white3`) |
-| Headings | `--text-strong` | `#E8EEF5` | Project titles, card headers, active labels |
-| Muted Text | `--text-muted` | `#A6ACB9` | Secondary copy, summaries, inactive controls |
-| Quiet Metadata | `--text-subtle` | `#6D7C8C` | Timestamps, grips, disclosure links, counts |
-| Borders | `--border-subtle`, `--border`, `--border-strong` | `rgba(...)`, `#3D4753`, `#53606F` | Card seams, column frames, popover/modal borders |
-| Primary Focus / Lens | `--focus` | `#F9AE58` | Minimap viewport lens, active borders, input focus (`Mariana orange`) |
+| Outer Chrome | `--bg-chrome` | `#0D0D18` | Topbar, Workspaces rail, Minimap bar, Shelf, mobile thumb bar |
+| Deep Chrome | `--bg-chrome-deep` | `#050510` | Minimap track, search well, rail count dots, Archive modal header |
+| Board Canvas | `--bg-board` | `#0A0A14` | Open page backdrop behind columns (plus optional gradient or paper grain texture via `--board-bg-image`) |
+| Column Tray | `--bg-column` | `#14141E` | Project column outer container |
+| Card Surface | `--bg-card` | `#1A1A26` | Individual cards inside columns |
+| Controls & Overlays | `--bg-control` | `#161620` | Buttons, popovers, dropdown menus, modals, mobile sheets |
+| Hover / Selected | `--bg-hover` | `#242434` | Active menu items, hover fills |
+| Recessed Wells | `--bg-recessed` | `#0E0E18` | Inputs, checkboxes, code blocks, AI rows inside cards |
+| Paper Texture Layer | `--surface-texture`, `--surface-blend` | `none` / `multiply` | Seamless photographic paper grain `.webp` tiles blended onto matte paper themes |
+| Primary Text | `--text` | `#D4D4E0` | Body copy, task items, commit/PR titles |
+| Headings | `--text-strong` | `#FFFFFF` | Project titles, card headers, active labels |
+| Muted Text | `--text-muted` | `#A0A0B0` | Secondary copy, summaries, inactive controls |
+| Quiet Metadata | `--text-subtle` | `#7A7A90` | Timestamps, grips, disclosure links, counts |
+| Borders | `--border-subtle`, `--border`, `--border-strong` | `rgba(...)`, `#232334`, `#383850` | Card seams, column frames, popover/modal borders |
+| Primary Focus / Lens | `--focus` | `#B388FF` | Minimap viewport lens, active borders, input focus |
 | Status & Project Accents | `--c-green`, `--c-blue`, `--c-teal`, `--c-purple`, `--c-orange`, `--c-coral`, `--c-red`, `--c-yellow`, `--accent` | Theme-tuned semantic set | PR/issue pills, diff stats, AI dots, column border tint, Minimap dots, checkbox fills |
-| Photo & Cover Scrims | `--cover-scrim`, `--ov-scrim`, `--cover-title`, `--cover-btn-*`, `--ov-*` | Theme-tuned per dark/light | Keeps cover titles and mobile overview cards legible on both dark and light themes |
+| Photo & Cover Scrims | `--cover-scrim`, `--ov-scrim`, `--cover-title`, `--cover-btn-*`, `--ov-*` | Theme-tuned per dark/light | Keeps cover titles and mobile overview cards legible on both dark and paper themes |
 
 ### 2.2 Built-In Themes & Switcher
 
-- **Theme Switcher:** Available in the desktop topbar (3-color swatch dropdown menu) and on phone inside the `Workspaces` bottom sheet (`Theme` sub-sheet, keeping the 4-control bottom thumb bar intact). Changes sync immediately across tabs and with the desktop Phone Preview iframe.
-- **Included Themes:**
-  1. **`mariana-a` (Mariana A, default):** True `vrtti` canvas balance (`#303841` board and cards, `#262D35` recessed blue-slate column trays, `#22262A` chrome, `#F9AE58` focus).
-  2. **`mariana-b` (Mariana B):** Stepped dark-to-light blue-slate (`#22262A` chrome -> `#262E37` board -> `#303841` columns -> `#38424D` cards, `#F9AE58` focus).
-  3. **`midnight` (Midnight):** Adapted from `urza/yap`'s Midnight theme (`#0A0A14` near-black board, `#14141E` columns, `#1A1A26` cards, `#B388FF` violet focus).
-  4. **`everforest` (Everforest):** Calm warm forest-slate dark (`#2B3339` board, `#323C41` columns, `#3A454A` cards, `#DBBC7F` gold focus).
-  5. **`paper-warm` (Paper Warm):** Low-glare warm linen light (`#EFEAE0` board, `#F6F2E9` columns, `#FCFBF7` cards, `#C4651A` terracotta focus).
-  6. **`paper-crisp` (Paper Crisp):** Clean cool daylight light (`#EBF0F6` board, `#F4F7FA` columns, `#FFFFFF` cards, `#2563EB` blue focus).
+All palettes are sourced verbatim from established themes rather than hand-invented colors. Textured paper themes avoid `#FFFFFF` completely and multiply seamless photographic paper grain tiles (`prototype/assets/textures/paper-{cotton,washi,stone}.webp`) across chrome, board, columns, and cards for low-glare matte reading.
+
+- **Theme Switcher:** Grouped dropdown (`Dark Themes` and `Textured Paper`) in the desktop topbar and inside the phone `Workspaces -> Theme` bottom sheet (keeping the 4-control bottom thumb bar intact). Changes sync immediately across tabs and with the desktop Phone Preview iframe.
+- **Dark Themes (10):**
+  1. **`midnight` (Midnight, default):** Verbatim `urza/yap` Midnight (`#0A0A14` / `#14141E` / `#1A1A26`, `#B388FF` violet focus).
+  2. **`tokyo-night` (Tokyo Night):** Official Enkia / folke palette (`#1A1B26` / `#1F2335` / `#24283B`, `#7AA2F7` blue focus).
+  3. **`catppuccin-mocha` (Catppuccin Mocha):** Official Catppuccin Mocha (`#181825` / `#1E1E2E` / `#313244`, `#CBA6F7` mauve focus).
+  4. **`rose-pine` (Rosé Pine):** Official Rosé Pine Main (`#191724` / `#1F1D2E` / `#26233A`, `#EBBCBA` rose focus).
+  5. **`kanagawa` (Kanagawa Wave):** Official `rebelot/kanagawa.nvim` (`#1F1F28` / `#2A2A37` / `#363646`, `#DCA561` autumn yellow focus).
+  6. **`nord` (Nord):** Verbatim `urza/yap` & Arctic Ice Studio Nord (`#2E3440` / `#242933` / `#3B4252`, `#88C0D0` frost focus).
+  7. **`gruvbox-dark` (Gruvbox Dark):** Official `morhetz/gruvbox` (`#282828` / `#32302F` / `#3C3836`, `#FABD2F` yellow focus).
+  8. **`ocean` (Ocean):** Verbatim `urza/yap` teal-to-navy gradient + `#26D0CE` cyan focus.
+  9. **`aurora` (Aurora):** Verbatim `urza/yap` indigo-to-navy gradient + `#A78BFA` violet focus.
+  10. **`mariana` (Mariana / vrtti):** Sublime Text 4 Mariana `#303841` blue-slate with quiet low-contrast borders and `#F9AE58` focus.
+- **Textured Paper Themes (4, matte low-glare, zero `#FFFFFF`):**
+  11. **`flexoki-paper` (Flexoki Paper):** Steph Ango's official Flexoki palette (`#DAD8CE` / `#E6E4D9` / `#F2F0E5`) + matte cotton grain (`paper-cotton.webp`).
+  12. **`kanagawa-washi` (Kanagawa Washi):** Official Kanagawa Lotus palette (`#D5CEA3` / `#DCD5AC` / `#E5DDB0`) + handmade mulberry fiber (`paper-washi.webp`).
+  13. **`solarized-paper` (Solarized Paper):** Verbatim Ethan Schoonover / `urza/yap` Solarized Light (`#DDD6C1` / `#E3DCC8` / `#EEE8D5`) + matte cotton grain (`paper-cotton.webp`).
+  14. **`stone-paper` (Catppuccin Stone):** Official Catppuccin Latte muted stone tones (`#CCD0DA` / `#DCE0E8` / `#E6E9EF`) + archival linen drafting paper (`paper-stone.webp`).
 
 - **Crisp Text Invariant:** Keep text-bearing card containers free of CSS `transform`, fractional scaling, and `backdrop-filter` blur so OS subpixel/grayscale font rasterization stays sharp.
 - **Fonts:** System sans-serif (`Inter` / `Segoe UI` / `-apple-system`) for prose and titles; monospace (`JetBrains Mono` / `Consolas`) for metadata, git SHAs, counts, tags, and raw card editors.
@@ -124,7 +136,7 @@ The desktop viewport is organized into three horizontal zones:
 
 ## 4. Settled Card Types (Unified Column Stack)
 
-All cards share the `var(--bg-card)` surface (`#303841` in `Mariana A`), subtle `1px solid var(--border)` border, top `⠿` drag grip, and `↑` / `↓` reorder buttons. Freeform snippet cards can also be dragged across different projects; repo/API-bound cards reorder freely within their own project column.
+All cards share the `var(--bg-card)` surface, subtle `1px solid var(--border)` border, top `⠿` drag grip, and `↑` / `↓` reorder buttons. Freeform snippet cards can also be dragged across different projects; repo/API-bound cards reorder freely within their own project column.
 
 1. **Freeform Snippet Cards (`.md`, `.txt`, `.html`):**
    - Backed by real `.md`, `.txt`, or `.html` files on disk and synced with `vrtti` (`urza/editor`) for editing across devices (see §7.4). *(The UI prototype includes an inline `<textarea>` fallback; whether the production web UI delegates prose editing strictly to `vrtti` is tracked in §9.1.)*
