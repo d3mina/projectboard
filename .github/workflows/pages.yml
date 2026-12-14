@@ -1,4 +1,4 @@
-name: Deploy Static Prototypes to GitHub Pages
+name: Deploy Reference Prototype to GitHub Pages
 
 on:
   push:
@@ -28,7 +28,7 @@ jobs:
       - name: Upload static site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "explorations"
+          path: "prototype"
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
