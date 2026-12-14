@@ -817,6 +817,191 @@
   }
 }
 
+/* ==========================================================================
+   Solarized Light II (cool-frame / warm-card Yin-Yang figure-ground balance)
+   Fixes the yellow-on-yellow "tinted glass" flatness of single-ramp Solarized:
+   anchors the board and column trays in Solarized's cool base1 slate-mist
+   (#C4D0CF / #E0E6E4) so verbatim base3 (#FDF6E3) cards pop cleanly as warm
+   sunlit paper with Solarized's deepest base03 (#002B36) ink contrast.
+   ========================================================================== */
+[data-theme="solarized-v2"] {
+  color-scheme: light;
+
+  --bg-chrome:           #E4E8E5; /* Calm desaturated Solarized sage-stone rail */
+  --bg-chrome-deep:      #D8DFDC;
+  --bg-board:            #C3D0CF; /* Grounded Solarized base1 (#93A1A1) cool slate gap */
+  --bg-column:           #DFE6E4; /* Cool mist tray: crisp separation below warm base3 cards */
+  --bg-card:             #FDF6E3; /* Verbatim Solarized base3 reading cards */
+  --bg-control:          #FDF6E3;
+  --bg-hover:            #EFEAD8;
+  --bg-recessed:         #F2ECDA;
+  --bg-inline-code:      #ECE6D4;
+  --bg-tint-subtle:      rgba(0, 43, 54, 0.045);
+
+  --text:                #142E35; /* Near-base03 high-contrast ink (13:1 on base3) */
+  --text-strong:         #002B36; /* Verbatim Solarized base03 */
+  --text-muted:          #4E646B; /* Deepened base01 */
+  --text-subtle:         #697E84;
+
+  --border-subtle:       rgba(0, 43, 54, 0.075);
+  --border:              rgba(0, 43, 54, 0.13);
+  --border-strong:       rgba(0, 43, 54, 0.24);
+  --radius-col:          11px;
+  --radius-card:         7px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 2px 8px rgba(0, 43, 54, 0.07);
+  --card-shadow:         0 1px 3px rgba(0, 43, 54, 0.07), 0 3px 8px rgba(0, 43, 54, 0.03);
+
+  --focus:               #268BD2; /* Verbatim Solarized Blue */
+  --lens-bg:             color-mix(in srgb, var(--focus) 12%, transparent);
+  --c-green:             #2D7A31;
+  --c-blue:              #1E6FA8;
+  --c-teal:              #1B7F77;
+  --c-purple:            #6368BD;
+  --c-orange:            #C44714;
+  --c-coral:             #CC3825;
+  --c-red:               #D62E2B;
+  --c-yellow:            #9C7200;
+  --check-ink:           #002B36;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(0, 34, 43, 0.18) 0%, rgba(0, 34, 43, 0.42) 58%, rgba(0, 34, 43, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(0, 34, 43, 0.16) 0%, rgba(0, 34, 43, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(253, 246, 227, 0.94) 0%, rgba(253, 246, 227, 0.76) 100%);
+  --cover-title:         #FDF6E3;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(0, 34, 43, 0.74);
+  --cover-btn-text:      #FDF6E3;
+  --cover-btn-border:    rgba(253, 246, 227, 0.24);
+  --cover-btn-hover-bg:  rgba(0, 34, 43, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #002B36;
+  --ov-preview:          #4E646B;
+  --ov-age:              #697E84;
+  --ov-pill-bg:          rgba(253, 246, 227, 0.92);
+  --ov-pill-border:      rgba(0, 43, 54, 0.14);
+  --ov-pill-text:        #3F555C;
+  --photo-more-bg:       rgba(0, 34, 43, 0.64);
+  --backdrop:            rgba(0, 34, 43, 0.46);
+  --lightbox-bg:         rgba(0, 26, 33, 0.92);
+  --lightbox-text:       #FDF6E3;
+  --lightbox-muted:      #C3D0CF;
+  --shadow-pop:          0 4px 14px rgba(0, 43, 54, 0.10), 0 12px 30px rgba(0, 43, 54, 0.08);
+  --shadow-modal:        0 22px 56px rgba(0, 43, 54, 0.22);
+  --scrollbar-thumb:     rgba(0, 43, 54, 0.22);
+  --scrollbar-thumb-hov: rgba(0, 43, 54, 0.36);
+}
+/* Keep utility circles on the left rail airy instead of muddy dark holes */
+[data-theme="solarized-v2"] .ws-util-btn {
+  background: rgba(0, 43, 54, 0.035);
+}
+
+/* ==========================================================================
+   Tea House Afternoon (sourced from urza/yap 6pm golden late-afternoon scene)
+   Warm golden-hour sky & garden (fox playing flute to ducklings), shaded
+   verandah column trays, and soft warm sand/oat reading cards (not white bg).
+   ========================================================================== */
+[data-theme="teahouse-afternoon"] {
+  color-scheme: light;
+
+  --scene-display:       block;
+  --scene-footer:        url("../assets/teahouse-6pm/footer_bg_rside.webp");
+  --scene-footertile:    url("../assets/teahouse-6pm/footertile_bg_rside.webp");
+  --scene-header:        none;
+  --scene-headertile:    url("../assets/teahouse-6pm/headertile_bg.webp");
+  --scene-canvastile:    url("../assets/teahouse-6pm/canvastile_bg.webp");
+  --scene-sizes:         auto min(399px, 42.49svh), auto min(399px, 42.49svh), auto, auto min(540px, 57.51svh), auto;
+
+  --bg-board:            #E0C060; /* Fallback matching 6pm golden sky */
+  --bg-chrome:           rgba(230, 219, 198, 0.78);
+  --bg-chrome-deep:      rgba(214, 202, 179, 0.74);
+  --bg-column:           rgba(66, 48, 24, 0.20); /* Warm shaded verandah tray over golden sky */
+  --bg-card:             rgba(239, 233, 220, 0.94); /* Warm matte sand/oat cards, not white */
+  --bg-control:          rgba(241, 235, 223, 0.93);
+  --bg-hover:            rgba(226, 218, 202, 0.95);
+  --bg-recessed:         rgba(228, 220, 205, 0.90);
+  --bg-inline-code:      rgba(221, 213, 196, 0.92);
+  --bg-tint-subtle:      rgba(36, 26, 14, 0.055);
+
+  --text:                #221C15; /* Deep warm espresso-charcoal ink */
+  --text-strong:         #120E0A;
+  --text-muted:          #5A4F42;
+  --text-subtle:         #7A6E5F;
+
+  --border-subtle:       rgba(36, 26, 14, 0.085);
+  --border:              rgba(36, 26, 14, 0.14);
+  --border-strong:       rgba(36, 26, 14, 0.26);
+  --radius-col:          12px;
+  --radius-card:         8px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 2px 10px rgba(36, 26, 14, 0.10);
+  --card-shadow:         0 1px 3px rgba(36, 26, 14, 0.09), 0 4px 10px rgba(36, 26, 14, 0.04);
+
+  --focus:               #B45916;
+  --lens-bg:             color-mix(in srgb, var(--focus) 13%, transparent);
+  --c-green:             #2D7538;
+  --c-blue:              #236496;
+  --c-teal:              #1B736E;
+  --c-purple:            #6E4694;
+  --c-orange:            #A65518;
+  --c-coral:             #BA3E2C;
+  --c-red:               #C0322E;
+  --c-yellow:            #946800;
+  --check-ink:           #120E0A;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(22, 17, 12, 0.18) 0%, rgba(22, 17, 12, 0.42) 58%, rgba(22, 17, 12, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(22, 17, 12, 0.16) 0%, rgba(22, 17, 12, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(239, 233, 220, 0.94) 0%, rgba(239, 233, 220, 0.78) 100%);
+  --cover-title:         #FAF6EE;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.58);
+  --cover-btn-bg:        rgba(24, 18, 13, 0.74);
+  --cover-btn-text:      #F5EFE4;
+  --cover-btn-border:    rgba(255, 248, 236, 0.22);
+  --cover-btn-hover-bg:  rgba(24, 18, 13, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #120E0A;
+  --ov-preview:          #5A4F42;
+  --ov-age:              #7A6E5F;
+  --ov-pill-bg:          rgba(241, 235, 223, 0.92);
+  --ov-pill-border:      rgba(36, 26, 14, 0.15);
+  --ov-pill-text:        #4A4035;
+  --photo-more-bg:       rgba(24, 18, 13, 0.64);
+  --backdrop:            rgba(22, 17, 12, 0.48);
+  --lightbox-bg:         rgba(16, 12, 9, 0.92);
+  --lightbox-text:       #F5EFE4;
+  --lightbox-muted:      #CEBFA8;
+  --shadow-pop:          0 4px 14px rgba(30, 22, 12, 0.14), 0 14px 32px rgba(30, 22, 12, 0.12);
+  --shadow-modal:        0 22px 58px rgba(30, 22, 12, 0.26);
+  --scrollbar-thumb:     rgba(36, 26, 14, 0.24);
+  --scrollbar-thumb-hov: rgba(36, 26, 14, 0.38);
+}
+
+[data-theme="teahouse-afternoon"] .add-card-btn {
+  background: rgba(239, 233, 220, 0.80);
+  color: var(--text-muted);
+}
+[data-theme="teahouse-afternoon"] .theme-dd-menu,
+[data-theme="teahouse-afternoon"] .resize-dd-menu,
+[data-theme="teahouse-afternoon"] .ws-popover,
+[data-theme="teahouse-afternoon"] .col-more-menu,
+[data-theme="teahouse-afternoon"] .arch-modal,
+[data-theme="teahouse-afternoon"] .mob-sheet {
+  background: rgba(241, 235, 223, 0.97);
+}
+@media (max-width: 768px) {
+  [data-theme="teahouse-afternoon"] .topbar,
+  [data-theme="teahouse-afternoon"] .mob-bar {
+    background: rgba(230, 219, 198, 0.90);
+  }
+}
+
 * { box-sizing: border-box; }
 
 /* Slim quiet scrollbars on fine-pointer desktops */
