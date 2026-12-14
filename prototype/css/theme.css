@@ -1,0 +1,125 @@
+/* Core design tokens, typography, base reset, scrollbars, and shared controls.
+   Text containers avoid CSS transforms, opacity layers, and backdrop-filter blur
+   so subpixel / grayscale font rasterization stays sharp. */
+
+:root {
+  /* Surfaces */
+  --st-background:       #303841; /* Primary card surface */
+  --st-ui-bg:            #2E3238; /* Column frame, drawers, popovers, buttons */
+  --st-sidebar-bg:       #22262A; /* App backdrop, inputs, recessed checkboxes */
+  --st-recessed:         #1C2024; /* Topbar, shelf rail, minimap controls */
+  --st-selected:         #393F46; /* Active menu items, hover surface */
+  --st-raw-bg:           #3B444E; /* Inline code & subtle dividers */
+  --st-selection-border: #647382; /* Quiet metadata, grips, secondary icons */
+
+  /* Text & accents */
+  --st-foreground:       #D8DEE9;
+  --st-heading:          #E6EDF5;
+  --st-muted:            #A6ACB9;
+  --st-danger:           #EC5F67;
+  --st-caret:            #F9AE58;
+  --st-blue:             #6699CC;
+  --st-green:            #99C794;
+  --st-teal:             #5FB4B4;
+
+  /* Lines */
+  --st-line:             rgba(255, 255, 255, 0.075);
+  --st-line-strong:      #46515E;
+
+  /* Layout geometry */
+  --topbar-h:            38px;
+  --mm-track-h:          42px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, Menlo, "DejaVu Sans Mono", "Cascadia Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+/* Slim quiet scrollbars on fine-pointer desktops */
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.16) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.28); }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+  }
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--st-sidebar-bg);
+  color: var(--st-foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hide topbar when rendered inside the desktop Phone Preview iframe */
+html.in-sim-iframe { --topbar-h: 0px; }
+html.in-sim-iframe .topbar { display: none; }
+
+/* Shared buttons & compact controls */
+.st-btn {
+  background: var(--st-ui-bg);
+  color: var(--st-foreground);
+  border: 1px solid #3C444F;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.st-btn:hover {
+  background: var(--st-selected);
+  border-color: var(--st-selection-border);
+}
+.st-btn.is-active {
+  border-color: var(--st-caret);
+  color: var(--st-heading);
+  background: #363C44;
+}
+
+.tool-ico {
+  background: transparent;
+  border: none;
+  color: var(--st-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.tool-ico:hover {
+  background: var(--st-selected);
+  color: var(--st-heading);
+}
+
+.field-input {
+  width: 100%;
+  height: 30px;
+  background: var(--st-recessed);
+  border: 1px solid #303741;
+  border-radius: 5px;
+  color: var(--st-foreground);
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--st-caret);
+}
