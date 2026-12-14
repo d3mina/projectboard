@@ -56,11 +56,13 @@ All palettes and structural treatments are modeled directly on real production d
   3. **`vercel-noir` (Vercel Noir):** Official Vercel Geist Dark (`#000000` OLED floor / `#0A0A0A` / `#111111`), tighter `6px` radii, `#0072F5` blue focus.
   4. **`raycast-dark` (Raycast):** Official Raycast Dark (`#07080A` / `#111214` / `#18191C`), inset glass top sheen, `#FF6363` coral-red focus.
   5. **`github-dark` (GitHub Dark):** Official Primer Dark Default (`#0D1117` / `#161B22` / `#1C2128`), `#30363D` borders, `#2F81F7` blue focus.
-- **Light & Paper (4, low-glare neutral backdrops + clean elevated matte cards):**
-  6. **`notion-paper` (Notion Warm):** Official Notion stone neutrals (`#E8E7E3` backdrop / `#F2F1ED` columns / `#FAF9F6` ivory cards, `#373530` ink, `#2383E2` blue focus).
-  7. **`linear-light` (Linear Light):** Official Linear Light cool neutrals (`#EDEEF3` / `#F5F6F9` / `#FCFCFE`), razor 1px hairlines, `#5E6AD2` indigo focus.
-  8. **`things-light` (Things / Apple):** Apple HIG `systemGray5`/`6` (`#E5E5EA` / `#F2F2F7` / `#FAFBFD`) with diffused Things-style ambient elevation shadows and `#007AFF` blue focus.
-  9. **`editorial-desk` (Editorial Desk):** Whisper-fine monochrome grain (`prototype/assets/textures/desk-grain.webp`) applied strictly to the `#E3E1DB` outer desk backdrop while cards (`#FAF9F5`) and chrome stay clean, paired with editorial serif headings and `#2F5D8A` ink focus.
+- **Light & Paper (6, low-glare backdrops + clean elevated matte cards, zero tinted-glass cast):**
+  6. **`teahouse` (Tea House):** Static daytime port of `urza/yap`'s `4pm` Meomi Tea House scene (`prototype/assets/teahouse/*.webp`, 5 proportionally scaled fixed background layers), translucent chrome and column trays (`rgba(246, 247, 244, 0.56)`), untinted high-contrast ivory reading cards (`rgba(252, 251, 248, 0.93)`), neutral charcoal ink, and Yap's Tea-Gold accent (`#B67120`).
+  7. **`solarized-light` (Solarized Light):** Proper Ethan Schoonover / `urza/yap` Solarized Light using verbatim `base3` (`#FDF6E3`) on cards and `base2` (`#EEE8D5`) on the board so the view stays airy without a dark yellow-tan filter, paired with deepened Solarized ink (`#073642` / `#223B42`) and `#268BD2` blue focus.
+  8. **`notion-paper` (Notion Warm):** Official Notion stone neutrals (`#E8E7E3` backdrop / `#F2F1ED` columns / `#FAF9F6` ivory cards, `#373530` ink, `#2383E2` blue focus).
+  9. **`linear-light` (Linear Light):** Official Linear Light cool neutrals (`#EDEEF3` / `#F5F6F9` / `#FCFCFE`), razor 1px hairlines, `#5E6AD2` indigo focus.
+  10. **`things-light` (Things / Apple):** Apple HIG `systemGray5`/`6` (`#E5E5EA` / `#F2F2F7` / `#FAFBFD`) with diffused Things-style ambient elevation shadows and `#007AFF` blue focus.
+  11. **`editorial-desk` (Editorial Desk):** Whisper-fine monochrome grain (`prototype/assets/textures/desk-grain.webp`) applied strictly to the `#E3E1DB` outer desk backdrop while cards (`#FAF9F5`) and chrome stay clean, paired with editorial serif headings and `#2F5D8A` ink focus.
 
 - **Crisp Text Invariant:** Keep text-bearing card containers free of CSS `transform`, fractional scaling, and `backdrop-filter` blur so OS subpixel/grayscale font rasterization stays sharp.
 - **Fonts:** System sans-serif (`Inter` / `Segoe UI` / `-apple-system`) for prose and titles; monospace (`JetBrains Mono` / `Consolas`) for metadata, git SHAs, counts, tags, and raw card editors.

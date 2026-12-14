@@ -25,11 +25,18 @@
   --bg-inline-code:      #262636;
   --bg-tint-subtle:      rgba(5, 5, 16, 0.45);
 
-  /* Optional desk-only texture (never applied to text cards or chrome) */
+  /* Optional desk-only texture or multi-layer illustrated scene */
   --board-bg-image:      none;
   --board-bg-size:       auto;
   --board-bg-repeat:     repeat;
   --board-bg-blend:      normal;
+  --scene-display:       none;
+  --scene-footer:        none;
+  --scene-footertile:    none;
+  --scene-header:        none;
+  --scene-headertile:    none;
+  --scene-canvastile:    none;
+  --scene-sizes:         auto;
 
   /* Text (neutral crisp ink) */
   --text:                #D4D4E0;
@@ -353,7 +360,7 @@
   --card-shadow:         0 1px 2px rgba(55, 53, 47, 0.06), 0 2px 6px rgba(55, 53, 47, 0.025);
 
   --focus:               #2383E2;
-  --lens-bg:             rgba(250, 249, 246, 0.62);
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
   --c-green:             #2D7A47;
   --c-blue:              #2383E2;
   --c-teal:              #1C7C7A;
@@ -428,7 +435,7 @@
   --card-shadow:         0 1px 2px rgba(16, 24, 40, 0.05);
 
   --focus:               #5E6AD2;
-  --lens-bg:             rgba(252, 252, 254, 0.66);
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
   --c-green:             #1E824C;
   --c-blue:              #3B6CE7;
   --c-teal:              #117A74;
@@ -503,7 +510,7 @@
   --card-shadow:         0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.035);
 
   --focus:               #007AFF;
-  --lens-bg:             rgba(250, 251, 253, 0.68);
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
   --c-green:             #248A3D;
   --c-blue:              #007AFF;
   --c-teal:              #0C817B;
@@ -586,7 +593,7 @@
   --card-shadow:         0 1px 2px rgba(28, 25, 23, 0.06), 0 3px 10px rgba(28, 25, 23, 0.03);
 
   --focus:               #2F5D8A;
-  --lens-bg:             rgba(250, 249, 245, 0.66);
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
   --c-green:             #2E6F40;
   --c-blue:              #2F5D8A;
   --c-teal:              #1F6F6D;
@@ -627,6 +634,189 @@
   --font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
+/* ==========================================================================
+   Solarized Light (Ethan Schoonover / urza/yap Solarized Light, high-contrast)
+   Uses verbatim base3 (#FDF6E3) on cards and base2 (#EEE8D5) on the board
+   so the screen stays bright and airy without a dark yellow-tan filter, paired
+   with deepened Solarized ink (#073642 / #223B42) for crisp AAA readability.
+   ========================================================================== */
+[data-theme="solarized-light"] {
+  color-scheme: light;
+
+  --bg-chrome:           #EAE3CF;
+  --bg-chrome-deep:      #E1DAC5;
+  --bg-board:            #EEE8D5; /* Solarized base2 */
+  --bg-column:           #F5EFE0; /* Midpoint step between base2 and base3 */
+  --bg-card:             #FDF6E3; /* Solarized base3 (clean reading surface) */
+  --bg-control:          #FDF6E3;
+  --bg-hover:            #EDE6D3;
+  --bg-recessed:         #EFE9D6;
+  --bg-inline-code:      #ECE5D2;
+  --bg-tint-subtle:      rgba(7, 54, 66, 0.04);
+
+  --text:                #223B42; /* Deepened between base02 and base01 for crisp contrast */
+  --text-strong:         #073642; /* Verbatim Solarized base02 */
+  --text-muted:          #586E75; /* Verbatim Solarized base01 (5.0:1 AA) */
+  --text-subtle:         #74888D; /* Yap Solarized midpoint */
+
+  --border-subtle:       rgba(7, 54, 66, 0.07);
+  --border:              rgba(7, 54, 66, 0.12);
+  --border-strong:       rgba(7, 54, 66, 0.22);
+  --radius-col:          10px;
+  --radius-card:         7px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 1px 2px rgba(7, 54, 66, 0.05);
+  --card-shadow:         0 1px 2px rgba(7, 54, 66, 0.06), 0 2px 6px rgba(7, 54, 66, 0.025);
+
+  --focus:               #268BD2; /* Verbatim Solarized Blue */
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
+  --c-green:             #2F7D32; /* Distinct green per Yap Solarized spec */
+  --c-blue:              #2072AC; /* AA-contrasted Solarized blue */
+  --c-teal:              #1F827A; /* AA-contrasted Solarized cyan */
+  --c-purple:            #6C71C4; /* Verbatim Solarized violet */
+  --c-orange:            #CB4B16; /* Verbatim Solarized orange */
+  --c-coral:             #D03B28;
+  --c-red:               #DC322F; /* Verbatim Solarized red */
+  --c-yellow:            #A17600;
+  --check-ink:           #073642;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(7, 36, 44, 0.18) 0%, rgba(7, 36, 44, 0.42) 58%, rgba(7, 36, 44, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(7, 36, 44, 0.16) 0%, rgba(7, 36, 44, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(253, 246, 227, 0.94) 0%, rgba(253, 246, 227, 0.74) 100%);
+  --cover-title:         #FDF6E3;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(7, 36, 44, 0.74);
+  --cover-btn-text:      #FDF6E3;
+  --cover-btn-border:    rgba(253, 246, 227, 0.24);
+  --cover-btn-hover-bg:  rgba(7, 36, 44, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #073642;
+  --ov-preview:          #586E75;
+  --ov-age:              #74888D;
+  --ov-pill-bg:          rgba(253, 246, 227, 0.92);
+  --ov-pill-border:      rgba(7, 54, 66, 0.14);
+  --ov-pill-text:        #475E65;
+  --photo-more-bg:       rgba(7, 36, 44, 0.64);
+  --backdrop:            rgba(7, 36, 44, 0.45);
+  --lightbox-bg:         rgba(7, 28, 34, 0.92);
+  --lightbox-text:       #FDF6E3;
+  --lightbox-muted:      #D3CBB7;
+  --shadow-pop:          0 4px 12px rgba(7, 54, 66, 0.08), 0 12px 28px rgba(7, 54, 66, 0.08);
+  --shadow-modal:        0 20px 54px rgba(7, 54, 66, 0.20);
+  --scrollbar-thumb:     rgba(7, 54, 66, 0.20);
+  --scrollbar-thumb-hov: rgba(7, 54, 66, 0.34);
+}
+
+/* ==========================================================================
+   Tea House (sourced from urza/yap 4pm daytime scene by Meomi)
+   Static afternoon garden & tea house illustration behind translucent chrome
+   and lightly frosted column trays, paired with untinted high-contrast ivory
+   cards and Yap's Tea-Gold accent so text stays razor-sharp without color cast.
+   ========================================================================== */
+[data-theme="teahouse"] {
+  color-scheme: light;
+
+  --scene-display:       block;
+  --scene-footer:        url("../assets/teahouse/footer_bg_rside.webp");
+  --scene-footertile:    url("../assets/teahouse/footertile_bg_rside.webp");
+  --scene-header:        url("../assets/teahouse/header_bg.webp");
+  --scene-headertile:    url("../assets/teahouse/headertile_bg.webp");
+  --scene-canvastile:    url("../assets/teahouse/canvastile_bg.webp");
+  --scene-sizes:         auto min(399px, 47.00svh), auto min(399px, 47.00svh), auto min(90px, 10.60svh), auto min(450px, 53.00svh), auto;
+
+  --bg-board:            #A0C0C0; /* Fallback matching 4pm canvastile_bg */
+  --bg-chrome:           rgba(232, 237, 235, 0.74); /* Translucent so peach tree & tea house show through rails */
+  --bg-chrome-deep:      rgba(218, 225, 223, 0.72);
+  --bg-column:           rgba(246, 247, 244, 0.56); /* Airy translucent column tray */
+  --bg-card:             rgba(252, 251, 248, 0.93); /* Clean untinted ivory reading cards */
+  --bg-control:          rgba(251, 250, 247, 0.92);
+  --bg-hover:            rgba(235, 237, 232, 0.94);
+  --bg-recessed:         rgba(238, 240, 236, 0.88);
+  --bg-inline-code:      rgba(230, 233, 228, 0.92);
+  --bg-tint-subtle:      rgba(20, 28, 28, 0.045);
+
+  --text:                #1E2424; /* Crisp neutral charcoal ink */
+  --text-strong:         #101515;
+  --text-muted:          #4E5959;
+  --text-subtle:         #6D7A7A;
+
+  --border-subtle:       rgba(18, 28, 28, 0.08);
+  --border:              rgba(18, 28, 28, 0.13);
+  --border-strong:       rgba(18, 28, 28, 0.24);
+  --radius-col:          12px;
+  --radius-card:         8px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 2px 10px rgba(18, 28, 28, 0.07);
+  --card-shadow:         0 1px 3px rgba(18, 28, 28, 0.07), 0 4px 10px rgba(18, 28, 28, 0.03);
+
+  /* Yap daytime Tea-Gold accent: hsl(32 62% 38%) / focus hsl(32 70% 42%) */
+  --focus:               #B67120;
+  --lens-bg:             color-mix(in srgb, var(--focus) 12%, transparent);
+  --c-green:             #2D7A3E;
+  --c-blue:              #246B9E;
+  --c-teal:              #1C7A74;
+  --c-purple:            #734B9C;
+  --c-orange:            #9D6525;
+  --c-coral:             #BF4332;
+  --c-red:               #C43632;
+  --c-yellow:            #9E7208;
+  --check-ink:           #101515;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(16, 21, 21, 0.16) 0%, rgba(16, 21, 21, 0.40) 58%, rgba(16, 21, 21, 0.78) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(16, 21, 21, 0.14) 0%, rgba(16, 21, 21, 0.78) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(252, 251, 248, 0.93) 0%, rgba(252, 251, 248, 0.76) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(18, 24, 24, 0.72);
+  --cover-btn-text:      #F5F6F4;
+  --cover-btn-border:    rgba(255, 255, 255, 0.22);
+  --cover-btn-hover-bg:  rgba(18, 24, 24, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #101515;
+  --ov-preview:          #4E5959;
+  --ov-age:              #6D7A7A;
+  --ov-pill-bg:          rgba(252, 251, 248, 0.92);
+  --ov-pill-border:      rgba(18, 28, 28, 0.13);
+  --ov-pill-text:        #424D4D;
+  --photo-more-bg:       rgba(18, 24, 24, 0.64);
+  --backdrop:            rgba(16, 22, 22, 0.46);
+  --lightbox-bg:         rgba(12, 16, 16, 0.90);
+  --lightbox-text:       #F7F7F5;
+  --lightbox-muted:      #C2CACA;
+  --shadow-pop:          0 4px 14px rgba(16, 24, 24, 0.12), 0 14px 32px rgba(16, 24, 24, 0.10);
+  --shadow-modal:        0 22px 58px rgba(16, 24, 24, 0.24);
+  --scrollbar-thumb:     rgba(18, 28, 28, 0.22);
+  --scrollbar-thumb-hov: rgba(18, 28, 28, 0.36);
+}
+
+/* Keep floating popovers, dropdown menus, modals, and mobile sheets opaque enough over the Tea House scene */
+[data-theme="teahouse"] .add-card-btn {
+  background: rgba(252, 251, 248, 0.74);
+  color: var(--text-muted);
+}
+[data-theme="teahouse"] .theme-dd-menu,
+[data-theme="teahouse"] .resize-dd-menu,
+[data-theme="teahouse"] .ws-popover,
+[data-theme="teahouse"] .col-more-menu,
+[data-theme="teahouse"] .arch-modal,
+[data-theme="teahouse"] .mob-sheet {
+  background: rgba(251, 250, 247, 0.97);
+}
+@media (max-width: 768px) {
+  [data-theme="teahouse"] .topbar,
+  [data-theme="teahouse"] .mob-bar {
+    background: rgba(236, 240, 238, 0.88);
+  }
+}
+
 * { box-sizing: border-box; }
 
 /* Slim quiet scrollbars on fine-pointer desktops */
@@ -645,7 +835,7 @@
   }
 }
 
-html, body {
+html {
   margin: 0;
   padding: 0;
   min-height: 100%;
@@ -654,11 +844,48 @@ html, body {
   background-size: var(--board-bg-size);
   background-repeat: var(--board-bg-repeat);
   background-blend-mode: var(--board-bg-blend);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: transparent;
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Fixed 5-layer illustrated scene backdrop (used by Yap's Tea House theme).
+   Paints above html's root canvas and strictly behind all UI containers. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  display: var(--scene-display);
+  background-image:
+    var(--scene-footer),
+    var(--scene-footertile),
+    var(--scene-header),
+    var(--scene-headertile),
+    var(--scene-canvastile);
+  background-repeat:
+    no-repeat,
+    repeat-x,
+    no-repeat,
+    repeat-x,
+    repeat;
+  background-position:
+    right bottom,
+    right bottom,
+    left top,
+    left top,
+    left top;
+  background-size: var(--scene-sizes);
 }
 
 /* Hide topbar when rendered inside the desktop Phone Preview iframe */

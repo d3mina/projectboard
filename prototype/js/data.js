@@ -10,10 +10,12 @@ export const THEMES = [
   { id: 'raycast-dark',   group: 'dark',  name: 'Raycast',        sub: 'Raycast · neutral dark + coral',  swatches: ['#07080A', '#18191C', '#FF6363'] },
   { id: 'github-dark',    group: 'dark',  name: 'GitHub Dark',    sub: 'Primer · charcoal + blue',        swatches: ['#0D1117', '#1C2128', '#2F81F7'] },
   // Clean light & paper themes (low-glare backdrop, elevated matte cards, neutral ink)
-  { id: 'notion-paper',   group: 'light', name: 'Notion Warm',    sub: 'Notion · warm stone + ivory',     swatches: ['#E8E7E3', '#FAF9F6', '#2383E2'] },
-  { id: 'linear-light',   group: 'light', name: 'Linear Light',   sub: 'Linear · cool crisp hairlines',   swatches: ['#EDEEF3', '#FCFCFE', '#5E6AD2'] },
-  { id: 'things-light',   group: 'light', name: 'Things / Apple', sub: 'HIG · soft ambient elevation',    swatches: ['#E5E5EA', '#FAFBFD', '#007AFF'] },
-  { id: 'editorial-desk', group: 'light', name: 'Editorial Desk', sub: 'Subtle desk grain + serif titles', swatches: ['#E3E1DB', '#FAF9F5', '#2F5D8A'] }
+  { id: 'teahouse',        group: 'light', name: 'Tea House',       sub: 'urza/yap · afternoon garden scene', swatches: ['#A0C0C0', '#FCFBF8', '#B67120'] },
+  { id: 'solarized-light', group: 'light', name: 'Solarized Light', sub: 'Schoonover · base3 cream + blue',   swatches: ['#EEE8D5', '#FDF6E3', '#268BD2'] },
+  { id: 'notion-paper',    group: 'light', name: 'Notion Warm',     sub: 'Notion · warm stone + ivory',       swatches: ['#E8E7E3', '#FAF9F6', '#2383E2'] },
+  { id: 'linear-light',    group: 'light', name: 'Linear Light',    sub: 'Linear · cool crisp hairlines',     swatches: ['#EDEEF3', '#FCFCFE', '#5E6AD2'] },
+  { id: 'things-light',    group: 'light', name: 'Things / Apple',  sub: 'HIG · soft ambient elevation',      swatches: ['#E5E5EA', '#FAFBFD', '#007AFF'] },
+  { id: 'editorial-desk',  group: 'light', name: 'Editorial Desk',  sub: 'Subtle desk grain + serif titles',  swatches: ['#E3E1DB', '#FAF9F5', '#2F5D8A'] }
 ];
 
 export const PROJECT_ACCENTS = [
