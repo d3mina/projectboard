@@ -54,13 +54,10 @@
   /* 2-state overview cards */
   .ov-item {
     --accent: var(--c-green);
-    background-color: var(--bg-column);
-    background-image: var(--surface-texture);
-    background-size: var(--surface-tex-size);
-    background-blend-mode: var(--surface-blend);
+    background: var(--bg-column);
     border: 1px solid color-mix(in srgb, var(--accent) var(--col-accent-mix), var(--border));
-    border-radius: 10px;
-    box-shadow: var(--card-shadow);
+    border-radius: var(--radius-col);
+    box-shadow: var(--col-shadow);
     overflow: hidden;
   }
   .ov-header {
@@ -177,10 +174,7 @@
   .ov-todos-tray {
     display: none;
     padding: 8px 11px 10px;
-    background-color: var(--bg-card);
-    background-image: var(--surface-texture);
-    background-size: var(--surface-tex-size);
-    background-blend-mode: var(--surface-blend);
+    background: var(--bg-card);
     border-top: 1px solid var(--border);
   }
   .ov-item.with-todos .ov-todos-tray { display: block; }
@@ -256,10 +250,7 @@
     right: 0;
     bottom: 0;
     height: 50px;
-    background-color: var(--bg-chrome);
-    background-image: var(--surface-texture);
-    background-size: var(--surface-tex-size);
-    background-blend-mode: var(--surface-blend);
+    background: var(--bg-chrome);
     border-top: 1px solid var(--border);
     display: flex;
     align-items: center;

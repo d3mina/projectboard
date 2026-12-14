@@ -3,22 +3,17 @@
 export const DEFAULT_THEME = 'midnight';
 
 export const THEMES = [
-  // Dark themes (verbatim sourced palettes)
-  { id: 'midnight',         group: 'dark',  name: 'Midnight',         sub: 'urza/yap · near-black + violet',  swatches: ['#0A0A14', '#1A1A26', '#B388FF'] },
-  { id: 'tokyo-night',      group: 'dark',  name: 'Tokyo Night',      sub: 'Enkia / folke · deep indigo',     swatches: ['#1A1B26', '#24283B', '#7AA2F7'] },
-  { id: 'catppuccin-mocha', group: 'dark',  name: 'Catppuccin Mocha', sub: 'Catppuccin · pastel charcoal',    swatches: ['#181825', '#313244', '#CBA6F7'] },
-  { id: 'rose-pine',        group: 'dark',  name: 'Rosé Pine',        sub: 'Rosé Pine · muted plum + rose',   swatches: ['#191724', '#26233A', '#EBBCBA'] },
-  { id: 'kanagawa',         group: 'dark',  name: 'Kanagawa Wave',    sub: 'rebelot/kanagawa · sumi ink',     swatches: ['#1F1F28', '#363646', '#DCA561'] },
-  { id: 'nord',             group: 'dark',  name: 'Nord',             sub: 'urza/yap · Arctic slate + frost', swatches: ['#2E3440', '#3B4252', '#88C0D0'] },
-  { id: 'gruvbox-dark',     group: 'dark',  name: 'Gruvbox Dark',     sub: 'morhetz/gruvbox · warm retro',    swatches: ['#282828', '#3C3836', '#FABD2F'] },
-  { id: 'ocean',            group: 'dark',  name: 'Ocean',            sub: 'urza/yap · teal-navy gradient',   swatches: ['#0F2027', '#14334A', '#26D0CE'] },
-  { id: 'aurora',           group: 'dark',  name: 'Aurora',           sub: 'urza/yap · indigo-navy gradient', swatches: ['#1A0A2E', '#1F1850', '#A78BFA'] },
-  { id: 'mariana',          group: 'dark',  name: 'Mariana (vrtti)',  sub: 'Sublime Text 4 · quiet slate',    swatches: ['#303841', '#262D35', '#F9AE58'] },
-  // Textured matte paper themes (zero #FFFFFF, real seamless paper grain)
-  { id: 'flexoki-paper',    group: 'paper', name: 'Flexoki Paper',    sub: 'Steph Ango Flexoki · cotton grain', swatches: ['#DAD8CE', '#F2F0E5', '#BC5215'] },
-  { id: 'kanagawa-washi',   group: 'paper', name: 'Kanagawa Washi',   sub: 'Kanagawa Lotus · mulberry fiber',   swatches: ['#D5CEA3', '#E5DDB0', '#CC6D00'] },
-  { id: 'solarized-paper',  group: 'paper', name: 'Solarized Paper',  sub: 'Solarized Light · matte book',      swatches: ['#DDD6C1', '#EEE8D5', '#268BD2'] },
-  { id: 'stone-paper',      group: 'paper', name: 'Catppuccin Stone', sub: 'Catppuccin Latte · linen drafting', swatches: ['#CCD0DA', '#E6E9EF', '#8839EF'] }
+  // Neutral dark themes (real production design systems, zero color cast)
+  { id: 'midnight',       group: 'dark',  name: 'Midnight',       sub: 'urza/yap · near-black + violet',  swatches: ['#0A0A14', '#1A1A26', '#B388FF'] },
+  { id: 'linear-dark',    group: 'dark',  name: 'Linear Dark',    sub: 'Linear · luminance hairlines',    swatches: ['#08090A', '#151619', '#5E6AD2'] },
+  { id: 'vercel-noir',    group: 'dark',  name: 'Vercel Noir',    sub: 'Geist · OLED black + sharp edge', swatches: ['#000000', '#111111', '#0072F5'] },
+  { id: 'raycast-dark',   group: 'dark',  name: 'Raycast',        sub: 'Raycast · neutral dark + coral',  swatches: ['#07080A', '#18191C', '#FF6363'] },
+  { id: 'github-dark',    group: 'dark',  name: 'GitHub Dark',    sub: 'Primer · charcoal + blue',        swatches: ['#0D1117', '#1C2128', '#2F81F7'] },
+  // Clean light & paper themes (low-glare backdrop, elevated matte cards, neutral ink)
+  { id: 'notion-paper',   group: 'light', name: 'Notion Warm',    sub: 'Notion · warm stone + ivory',     swatches: ['#E8E7E3', '#FAF9F6', '#2383E2'] },
+  { id: 'linear-light',   group: 'light', name: 'Linear Light',   sub: 'Linear · cool crisp hairlines',   swatches: ['#EDEEF3', '#FCFCFE', '#5E6AD2'] },
+  { id: 'things-light',   group: 'light', name: 'Things / Apple', sub: 'HIG · soft ambient elevation',    swatches: ['#E5E5EA', '#FAFBFD', '#007AFF'] },
+  { id: 'editorial-desk', group: 'light', name: 'Editorial Desk', sub: 'Subtle desk grain + serif titles', swatches: ['#E3E1DB', '#FAF9F5', '#2F5D8A'] }
 ];
 
 export const PROJECT_ACCENTS = [

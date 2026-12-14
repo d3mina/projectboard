@@ -11,10 +11,7 @@
   z-index: 30;
   height: var(--topbar-h);
   padding: 4px 12px;
-  background-color: var(--bg-chrome);
-  background-image: var(--surface-texture);
-  background-size: var(--surface-tex-size);
-  background-blend-mode: var(--surface-blend);
+  background: var(--bg-chrome);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -63,12 +60,9 @@
   min-width: 244px;
   max-height: min(74dvh, 540px);
   overflow-y: auto;
-  background-color: var(--bg-control);
-  background-image: var(--surface-texture);
-  background-size: var(--surface-tex-size);
-  background-blend-mode: var(--surface-blend);
+  background: var(--bg-control);
   border: 1px solid var(--border-strong);
-  border-radius: 7px;
+  border-radius: 8px;
   padding: 5px;
   box-shadow: var(--shadow-pop);
   display: none;
@@ -139,10 +133,7 @@
   height: calc(100dvh - var(--topbar-h));
   width: 60px;
   flex-shrink: 0;
-  background-color: var(--bg-chrome);
-  background-image: var(--surface-texture);
-  background-size: var(--surface-tex-size);
-  background-blend-mode: var(--surface-blend);
+  background: var(--bg-chrome);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -339,10 +330,7 @@
   position: sticky;
   top: var(--topbar-h);
   z-index: 26;
-  background-color: var(--bg-chrome);
-  background-image: var(--surface-texture);
-  background-size: var(--surface-tex-size);
-  background-blend-mode: var(--surface-blend);
+  background: var(--bg-chrome);
   border-bottom: 1px solid var(--border);
   padding: 5px 10px 7px;
   display: flex;
@@ -491,7 +479,7 @@
   width: 40%;
   border: 1.5px solid var(--focus);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--focus) 14%, transparent);
+  background: var(--lens-bg);
   pointer-events: none;
   z-index: 4;
 }
@@ -596,13 +584,12 @@
   width: var(--col-w, 340px);
   min-width: 185px;
   max-width: 820px;
-  background-color: var(--bg-column);
-  background-image: var(--surface-texture);
-  background-size: var(--surface-tex-size);
-  background-blend-mode: var(--surface-blend);
+  background: var(--bg-column);
   border: 1px solid color-mix(in srgb, var(--accent) var(--col-accent-mix), var(--border));
-  border-radius: 10px;
-  box-shadow: var(--card-shadow);
+  border-top-width: max(1px, var(--col-top-bar));
+  border-top-color: var(--col-top-color, color-mix(in srgb, var(--accent) var(--col-accent-mix), var(--border)));
+  border-radius: var(--radius-col);
+  box-shadow: var(--col-shadow);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -690,8 +677,10 @@
 }
 .col-title {
   margin: 0;
+  font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 600;
+  letter-spacing: -0.015em;
   color: var(--cover-title);
   line-height: 1.22;
   text-shadow: var(--cover-title-shadow);
@@ -779,10 +768,7 @@
   height: calc(100dvh - var(--topbar-h));
   width: 54px;
   flex-shrink: 0;
-  background-color: var(--bg-chrome);
-  background-image: var(--surface-texture);
-  background-size: var(--surface-tex-size);
-  background-blend-mode: var(--surface-blend);
+  background: var(--bg-chrome);
   border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;

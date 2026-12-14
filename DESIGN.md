@@ -27,47 +27,40 @@ ProjectBoard uses semantic CSS custom properties in `prototype/css/theme.css` dr
 
 ### 2.1 Core Semantic Tokens (Default: `Midnight`, sourced from `urza/yap`)
 
+Every theme stays near-neutral on surfaces and text so photos and project accents carry color without creating a tinted-glass cast across the screen. Themes control the full visual treatment: surface elevation ladder, hairline borders, corner radii, column top accent ribbons, card shadows or inset highlights, minimap lens tint, and heading font stack.
+
 | Role | Token | `Midnight` Default | Usage |
 | :--- | :--- | :--- | :--- |
 | Outer Chrome | `--bg-chrome` | `#0D0D18` | Topbar, Workspaces rail, Minimap bar, Shelf, mobile thumb bar |
 | Deep Chrome | `--bg-chrome-deep` | `#050510` | Minimap track, search well, rail count dots, Archive modal header |
-| Board Canvas | `--bg-board` | `#0A0A14` | Open page backdrop behind columns (plus optional gradient or paper grain texture via `--board-bg-image`) |
-| Column Tray | `--bg-column` | `#14141E` | Project column outer container |
+| Board Canvas | `--bg-board` | `#0A0A14` | Open page backdrop behind columns (plus optional subtle desk-only grain via `--board-bg-image`) |
+| Column Container | `--bg-column` | `#14141E` | Project column outer container |
 | Card Surface | `--bg-card` | `#1A1A26` | Individual cards inside columns |
 | Controls & Overlays | `--bg-control` | `#161620` | Buttons, popovers, dropdown menus, modals, mobile sheets |
 | Hover / Selected | `--bg-hover` | `#242434` | Active menu items, hover fills |
 | Recessed Wells | `--bg-recessed` | `#0E0E18` | Inputs, checkboxes, code blocks, AI rows inside cards |
-| Paper Texture Layer | `--surface-texture`, `--surface-blend` | `none` / `multiply` | Seamless photographic paper grain `.webp` tiles blended onto matte paper themes |
-| Primary Text | `--text` | `#D4D4E0` | Body copy, task items, commit/PR titles |
-| Headings | `--text-strong` | `#FFFFFF` | Project titles, card headers, active labels |
-| Muted Text | `--text-muted` | `#A0A0B0` | Secondary copy, summaries, inactive controls |
-| Quiet Metadata | `--text-subtle` | `#7A7A90` | Timestamps, grips, disclosure links, counts |
-| Borders | `--border-subtle`, `--border`, `--border-strong` | `rgba(...)`, `#232334`, `#383850` | Card seams, column frames, popover/modal borders |
-| Primary Focus / Lens | `--focus` | `#B388FF` | Minimap viewport lens, active borders, input focus |
-| Status & Project Accents | `--c-green`, `--c-blue`, `--c-teal`, `--c-purple`, `--c-orange`, `--c-coral`, `--c-red`, `--c-yellow`, `--accent` | Theme-tuned semantic set | PR/issue pills, diff stats, AI dots, column border tint, Minimap dots, checkbox fills |
-| Photo & Cover Scrims | `--cover-scrim`, `--ov-scrim`, `--cover-title`, `--cover-btn-*`, `--ov-*` | Theme-tuned per dark/light | Keeps cover titles and mobile overview cards legible on both dark and paper themes |
+| Geometry & Elevation | `--radius-col`, `--radius-card`, `--col-top-bar`, `--col-shadow`, `--card-shadow` | `10px`, `7px`, `0px`, `none` | Controls full theme character (machined dark top-edge sheen vs. diffused daylight card shadows) |
+| Primary Text | `--text`, `--text-strong`, `--text-muted`, `--text-subtle` | `#D4D4E0`, `#FFFFFF`, `#A0A0B0`, `#7A7A90` | Neutral high-contrast ink hierarchy |
+| Borders | `--border-subtle`, `--border`, `--border-strong` | `rgba(...)`, `#232334`, `#383850` | Hairlines, card seams, popover/modal borders |
+| Primary Focus / Lens | `--focus`, `--lens-bg` | `#B388FF`, tinted/frosted lens | Minimap viewport lens, active borders, input focus |
+| Status & Project Accents | `--c-green`, `--c-blue`, `--c-teal`, `--c-purple`, `--c-orange`, `--c-coral`, `--c-red`, `--c-yellow`, `--accent` | Theme-tuned semantic set | PR/issue pills, diff stats, AI dots, column top accent, Minimap dots, checkbox fills |
+| Photo & Cover Scrims | `--cover-scrim`, `--ov-scrim`, `--cover-title`, `--cover-btn-*`, `--ov-*` | Theme-tuned per dark/light | Keeps cover titles and mobile overview cards legible on both dark and light themes |
 
 ### 2.2 Built-In Themes & Switcher
 
-All palettes are sourced verbatim from established themes rather than hand-invented colors. Textured paper themes avoid `#FFFFFF` completely and multiply seamless photographic paper grain tiles (`prototype/assets/textures/paper-{cotton,washi,stone}.webp`) across chrome, board, columns, and cards for low-glare matte reading.
+All palettes and structural treatments are modeled directly on real production design systems, grouped into **Dark** and **Light & Paper** in the desktop topbar dropdown and the phone `Workspaces -> Theme` sheet (keeping the 4-control bottom thumb bar intact). Changes persist in `localStorage` and sync live across tabs and with the Phone Preview iframe.
 
-- **Theme Switcher:** Grouped dropdown (`Dark Themes` and `Textured Paper`) in the desktop topbar and inside the phone `Workspaces -> Theme` bottom sheet (keeping the 4-control bottom thumb bar intact). Changes sync immediately across tabs and with the desktop Phone Preview iframe.
-- **Dark Themes (10):**
+- **Dark (5, neutral surfaces + crisp white/silver ink):**
   1. **`midnight` (Midnight, default):** Verbatim `urza/yap` Midnight (`#0A0A14` / `#14141E` / `#1A1A26`, `#B388FF` violet focus).
-  2. **`tokyo-night` (Tokyo Night):** Official Enkia / folke palette (`#1A1B26` / `#1F2335` / `#24283B`, `#7AA2F7` blue focus).
-  3. **`catppuccin-mocha` (Catppuccin Mocha):** Official Catppuccin Mocha (`#181825` / `#1E1E2E` / `#313244`, `#CBA6F7` mauve focus).
-  4. **`rose-pine` (Rosé Pine):** Official Rosé Pine Main (`#191724` / `#1F1D2E` / `#26233A`, `#EBBCBA` rose focus).
-  5. **`kanagawa` (Kanagawa Wave):** Official `rebelot/kanagawa.nvim` (`#1F1F28` / `#2A2A37` / `#363646`, `#DCA561` autumn yellow focus).
-  6. **`nord` (Nord):** Verbatim `urza/yap` & Arctic Ice Studio Nord (`#2E3440` / `#242933` / `#3B4252`, `#88C0D0` frost focus).
-  7. **`gruvbox-dark` (Gruvbox Dark):** Official `morhetz/gruvbox` (`#282828` / `#32302F` / `#3C3836`, `#FABD2F` yellow focus).
-  8. **`ocean` (Ocean):** Verbatim `urza/yap` teal-to-navy gradient + `#26D0CE` cyan focus.
-  9. **`aurora` (Aurora):** Verbatim `urza/yap` indigo-to-navy gradient + `#A78BFA` violet focus.
-  10. **`mariana` (Mariana / vrtti):** Sublime Text 4 Mariana `#303841` blue-slate with quiet low-contrast borders and `#F9AE58` focus.
-- **Textured Paper Themes (4, matte low-glare, zero `#FFFFFF`):**
-  11. **`flexoki-paper` (Flexoki Paper):** Steph Ango's official Flexoki palette (`#DAD8CE` / `#E6E4D9` / `#F2F0E5`) + matte cotton grain (`paper-cotton.webp`).
-  12. **`kanagawa-washi` (Kanagawa Washi):** Official Kanagawa Lotus palette (`#D5CEA3` / `#DCD5AC` / `#E5DDB0`) + handmade mulberry fiber (`paper-washi.webp`).
-  13. **`solarized-paper` (Solarized Paper):** Verbatim Ethan Schoonover / `urza/yap` Solarized Light (`#DDD6C1` / `#E3DCC8` / `#EEE8D5`) + matte cotton grain (`paper-cotton.webp`).
-  14. **`stone-paper` (Catppuccin Stone):** Official Catppuccin Latte muted stone tones (`#CCD0DA` / `#DCE0E8` / `#E6E9EF`) + archival linen drafting paper (`paper-stone.webp`).
+  2. **`linear-dark` (Linear Dark):** Official Linear elevation ladder (`#08090A` / `#0F1012` / `#151619`), white-alpha hairlines, machined inset top highlight, `#5E6AD2` indigo focus.
+  3. **`vercel-noir` (Vercel Noir):** Official Vercel Geist Dark (`#000000` OLED floor / `#0A0A0A` / `#111111`), tighter `6px` radii, `#0072F5` blue focus.
+  4. **`raycast-dark` (Raycast):** Official Raycast Dark (`#07080A` / `#111214` / `#18191C`), inset glass top sheen, `#FF6363` coral-red focus.
+  5. **`github-dark` (GitHub Dark):** Official Primer Dark Default (`#0D1117` / `#161B22` / `#1C2128`), `#30363D` borders, `#2F81F7` blue focus.
+- **Light & Paper (4, low-glare neutral backdrops + clean elevated matte cards):**
+  6. **`notion-paper` (Notion Warm):** Official Notion stone neutrals (`#E8E7E3` backdrop / `#F2F1ED` columns / `#FAF9F6` ivory cards, `#373530` ink, `#2383E2` blue focus).
+  7. **`linear-light` (Linear Light):** Official Linear Light cool neutrals (`#EDEEF3` / `#F5F6F9` / `#FCFCFE`), razor 1px hairlines, `#5E6AD2` indigo focus.
+  8. **`things-light` (Things / Apple):** Apple HIG `systemGray5`/`6` (`#E5E5EA` / `#F2F2F7` / `#FAFBFD`) with diffused Things-style ambient elevation shadows and `#007AFF` blue focus.
+  9. **`editorial-desk` (Editorial Desk):** Whisper-fine monochrome grain (`prototype/assets/textures/desk-grain.webp`) applied strictly to the `#E3E1DB` outer desk backdrop while cards (`#FAF9F5`) and chrome stay clean, paired with editorial serif headings and `#2F5D8A` ink focus.
 
 - **Crisp Text Invariant:** Keep text-bearing card containers free of CSS `transform`, fractional scaling, and `backdrop-filter` blur so OS subpixel/grayscale font rasterization stays sharp.
 - **Fonts:** System sans-serif (`Inter` / `Segoe UI` / `-apple-system`) for prose and titles; monospace (`JetBrains Mono` / `Consolas`) for metadata, git SHAs, counts, tags, and raw card editors.

@@ -107,7 +107,7 @@ function renderThemeSwitcher() {
   themeDdBtnEl.setAttribute('aria-expanded', String(themeDdOpen));
   themeDdMenuEl.classList.toggle('open', themeDdOpen);
   const darkThemes = THEMES.filter(t => t.group === 'dark');
-  const paperThemes = THEMES.filter(t => t.group === 'paper');
+  const lightThemes = THEMES.filter(t => t.group === 'light');
   const itemHtml = t => `
     <button class="theme-dd-item ${t.id === activeTheme ? 'is-active' : ''}" type="button" role="menuitemradio" aria-checked="${t.id === activeTheme}" data-pick-theme="${t.id}">
       <span class="theme-dd-label">
@@ -118,10 +118,10 @@ function renderThemeSwitcher() {
     </button>
   `;
   themeDdMenuEl.innerHTML = `
-    <div class="theme-dd-group">Dark Themes</div>
+    <div class="theme-dd-group">Dark</div>
     ${darkThemes.map(itemHtml).join('')}
-    <div class="theme-dd-group">Textured Paper</div>
-    ${paperThemes.map(itemHtml).join('')}
+    <div class="theme-dd-group">Light &amp; Paper</div>
+    ${lightThemes.map(itemHtml).join('')}
   `;
 }
 
@@ -612,7 +612,7 @@ function renderMobile() {
     `;
   } else if (sheetMode === 'theme') {
     const darkThemes = THEMES.filter(t => t.group === 'dark');
-    const paperThemes = THEMES.filter(t => t.group === 'paper');
+    const lightThemes = THEMES.filter(t => t.group === 'light');
     const mobItemHtml = t => `
       <button class="sheet-opt ${t.id === activeTheme ? 'current' : ''}" type="button" data-pick-theme-mob="${t.id}">
         ${renderThemeSwatchesHtml(t.swatches)}
@@ -629,10 +629,10 @@ function renderMobile() {
         <span>Theme</span>
         <button class="tool-ico" type="button" data-mob-sheet="ws">← Workspaces</button>
       </div>
-      <div class="sheet-group-label">Dark Themes</div>
+      <div class="sheet-group-label">Dark</div>
       ${darkThemes.map(mobItemHtml).join('')}
-      <div class="sheet-group-label">Textured Paper</div>
-      ${paperThemes.map(mobItemHtml).join('')}
+      <div class="sheet-group-label">Light &amp; Paper</div>
+      ${lightThemes.map(mobItemHtml).join('')}
     `;
   } else if (sheetMode === 'shelf') {
     sheetEl.innerHTML = `
