@@ -1,7 +1,8 @@
 // Main interactive controller for the ProjectBoard reference prototype (desktop & phone).
 
-import { PROJECT_ACCENTS, RESIZE_ICONS, ICONS } from './data.js';
+import { THEMES, PROJECT_ACCENTS, RESIZE_ICONS, ICONS } from './data.js';
 import {
+  THEME_STORAGE_KEY, resolveThemeId, loadTheme, saveTheme,
   uid, loadState, saveState, resetState,
   getActiveWorkspace, getWorkspaceLists,
   firstLinePreview, countOpenTodos,
@@ -18,6 +19,8 @@ if (window.self !== window.top) {
 }
 
 let appState = loadState();
+let activeTheme = loadTheme();
+let themeDdOpen = false;
 let shelfWide = false;
 let editingKey = null;
 let searchQuery = '';
@@ -46,6 +49,9 @@ let mobQuery = '';
 let sheetMode = null;
 
 // DOM references
+const themeDdWrapEl = document.getElementById('themeDdWrap');
+const themeDdBtnEl = document.getElementById('themeDdBtn');
+const themeDdMenuEl = document.getElementById('themeDdMenu');
 const wsRailEl = document.getElementById('wsRail');
 const wsPopoverEl = document.getElementById('wsPopover');
 const minimapRowEl = document.getElementById('minimapRow');
@@ -81,6 +87,64 @@ resizeDdMenu.innerHTML = `
   <button class="resize-dd-item" type="button" data-dd-variant="wide">${RESIZE_ICONS.wide} Wide (445px)</button>
 `;
 searchBtnEl.innerHTML = ICONS.search;
+
+function renderThemeSwatchesHtml(swatches) {
+  return `
+    <span class="theme-swatches" aria-hidden="true">
+      ${swatches.map(hex => `<span class="theme-swatch" style="background:${hex};"></span>`).join('')}
+    </span>
+  `;
+}
+
+function getThemeMeta(themeId) {
+  return THEMES.find(t => t.id === themeId) || THEMES[0];
+}
+
+function renderThemeSwitcher() {
+  if (!themeDdBtnEl || !themeDdMenuEl) return;
+  const cur = getThemeMeta(activeTheme);
+  themeDdBtnEl.innerHTML = `${renderThemeSwatchesHtml(cur.swatches)}<span>${escapeHtml(cur.name)}</span><span>▾</span>`;
+  themeDdBtnEl.setAttribute('aria-expanded', String(themeDdOpen));
+  themeDdMenuEl.classList.toggle('open', themeDdOpen);
+  themeDdMenuEl.innerHTML = THEMES.map(t => `
+    <button class="theme-dd-item ${t.id === activeTheme ? 'is-active' : ''}" type="button" role="menuitemradio" aria-checked="${t.id === activeTheme}" data-pick-theme="${t.id}">
+      <span class="theme-dd-label">
+        <span class="theme-dd-name">${escapeHtml(t.name)}</span>
+        <span class="theme-dd-sub">${escapeHtml(t.sub)}</span>
+      </span>
+      ${renderThemeSwatchesHtml(t.swatches)}
+    </button>
+  `).join('');
+}
+
+function applyTheme(themeId, { persist = true, syncFrame = true } = {}) {
+  activeTheme = resolveThemeId(themeId);
+  document.documentElement.dataset.theme = activeTheme;
+  if (persist) saveTheme(activeTheme);
+  renderThemeSwitcher();
+
+  // Keep the desktop Phone Preview iframe visually in sync when open.
+  if (syncFrame) {
+    try {
+      const frame = document.getElementById('phoneSimFrame');
+      if (frame?.contentDocument?.documentElement) {
+        frame.contentDocument.documentElement.dataset.theme = activeTheme;
+      }
+    } catch {
+      // Ignore cross-origin frame access if hosted differently.
+    }
+  }
+}
+
+// Mirror theme switches across open tabs and between the desktop host and Phone Preview iframe.
+window.addEventListener('storage', ev => {
+  if (ev.key === THEME_STORAGE_KEY && ev.newValue) {
+    applyTheme(ev.newValue, { persist: false, syncFrame: false });
+    if (sheetMode === 'ws' || sheetMode === 'theme') renderMobile();
+  }
+});
+
+applyTheme(activeTheme, { persist: false, syncFrame: false });
 
 function applyMinimapHeight(h) {
   const clamped = Math.max(26, Math.min(130, Math.round(h)));
@@ -505,6 +569,7 @@ function renderMobile() {
   if (sheetMode === 'ws') {
     const fin = archivedProjects.filter(p => p.archive?.status === 'finished').length;
     const can = archivedProjects.filter(p => p.archive?.status === 'cancelled').length;
+    const curTheme = getThemeMeta(activeTheme);
     sheetEl.innerHTML = `
       <div class="sheet-pill"></div>
       <div class="sheet-head"><span>Workspaces</span><button class="tool-ico" type="button" data-close-sheet>✕</button></div>
@@ -519,6 +584,14 @@ function renderMobile() {
         `;
       }).join('')}
       <div class="sheet-arch-wrap">
+        <button class="sheet-opt sheet-arch-btn" type="button" data-mob-sheet="theme">
+          <span class="sheet-arch-icon">${ICONS.palette}</span>
+          <div class="sheet-opt-grow">
+            <div class="sheet-arch-title">Theme · ${escapeHtml(curTheme.name)}</div>
+            <div class="sheet-arch-sub">${escapeHtml(curTheme.sub)}</div>
+          </div>
+          ${renderThemeSwatchesHtml(curTheme.swatches)}
+        </button>
         <button class="sheet-opt sheet-arch-btn" type="button" data-open-archive-modal>
           <span class="sheet-arch-icon">${ICONS.archive}</span>
           <div class="sheet-opt-grow">
@@ -528,6 +601,24 @@ function renderMobile() {
           <span class="sheet-opt-meta">View →</span>
         </button>
       </div>
+    `;
+  } else if (sheetMode === 'theme') {
+    sheetEl.innerHTML = `
+      <div class="sheet-pill"></div>
+      <div class="sheet-head">
+        <span>Theme</span>
+        <button class="tool-ico" type="button" data-mob-sheet="ws">← Workspaces</button>
+      </div>
+      ${THEMES.map(t => `
+        <button class="sheet-opt ${t.id === activeTheme ? 'current' : ''}" type="button" data-pick-theme-mob="${t.id}">
+          ${renderThemeSwatchesHtml(t.swatches)}
+          <div class="sheet-opt-grow">
+            <div class="sheet-opt-name">${escapeHtml(t.name)}</div>
+            <div class="sheet-opt-note">${escapeHtml(t.sub)}</div>
+          </div>
+          ${t.id === activeTheme ? `<span class="sheet-opt-cta">Active</span>` : ''}
+        </button>
+      `).join('')}
     `;
   } else if (sheetMode === 'shelf') {
     sheetEl.innerHTML = `
@@ -916,6 +1007,11 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') { galLb.idx -= 1; renderGalleryLightbox(); return; }
     if (e.key === 'ArrowRight') { galLb.idx += 1; renderGalleryLightbox(); return; }
   }
+  if (e.key === 'Escape' && themeDdOpen) {
+    themeDdOpen = false;
+    renderThemeSwitcher();
+    return;
+  }
   if (e.key === 'Escape' && archModalOpen) {
     archModalOpen = false;
     render();
@@ -929,6 +1025,29 @@ document.addEventListener('keydown', e => {
 
 // Delegated click handlers
 document.addEventListener('click', e => {
+  if (e.target.closest('#themeDdBtn')) {
+    themeDdOpen = !themeDdOpen;
+    renderThemeSwitcher();
+    return;
+  }
+  const pickTheme = e.target.closest('[data-pick-theme]');
+  if (pickTheme) {
+    themeDdOpen = false;
+    applyTheme(pickTheme.dataset.pickTheme);
+    renderMobile();
+    return;
+  }
+  const pickThemeMob = e.target.closest('[data-pick-theme-mob]');
+  if (pickThemeMob) {
+    applyTheme(pickThemeMob.dataset.pickThemeMob);
+    renderMobile();
+    return;
+  }
+  if (themeDdOpen && !e.target.closest('#themeDdWrap')) {
+    themeDdOpen = false;
+    renderThemeSwitcher();
+  }
+
   if (e.target.closest('[data-open-phone-sim]')) {
     const modal = document.getElementById('phoneSimModal');
     const frame = document.getElementById('phoneSimFrame');

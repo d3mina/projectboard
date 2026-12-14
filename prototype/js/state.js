@@ -1,8 +1,29 @@
 // Local persistence, workspace/archive queries, markdown todo mutations, and search matching.
 
-import { buildDefaultState } from './data.js';
+import { buildDefaultState, DEFAULT_THEME, THEMES } from './data.js';
 
 export const STORAGE_KEY = 'projectboard_prototype_state';
+export const THEME_STORAGE_KEY = 'projectboard_prototype_theme';
+
+export function resolveThemeId(id) {
+  return THEMES.some(t => t.id === id) ? id : DEFAULT_THEME;
+}
+
+export function loadTheme() {
+  try {
+    return resolveThemeId(localStorage.getItem(THEME_STORAGE_KEY));
+  } catch {
+    return DEFAULT_THEME;
+  }
+}
+
+export function saveTheme(themeId) {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, resolveThemeId(themeId));
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
+}
 
 export function uid(prefix = 'c') {
   return `${prefix}_${Math.random().toString(36).slice(2, 8)}`;

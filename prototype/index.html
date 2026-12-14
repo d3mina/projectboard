@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ProjectBoard · Reference Prototype</title>
+<link rel="icon" href="data:,">
+<script>
+  // Apply saved theme before stylesheets paint to prevent a flash of the default palette.
+  try {
+    const t = localStorage.getItem('projectboard_prototype_theme');
+    if (t) document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/cards.css">
@@ -15,6 +23,10 @@
       <span class="brand-badge">ProjectBoard · Reference Prototype</span>
     </div>
     <div class="top-actions">
+      <div class="theme-dd-wrap" id="themeDdWrap">
+        <button class="st-btn" id="themeDdBtn" type="button" title="Switch theme" aria-haspopup="menu" aria-expanded="false"></button>
+        <div class="theme-dd-menu" id="themeDdMenu" role="menu"></div>
+      </div>
       <button class="st-btn desktop-phone-sim-btn" type="button" data-open-phone-sim>📱 Phone Preview</button>
       <button class="st-btn" id="btnReset" type="button">Reset</button>
     </div>

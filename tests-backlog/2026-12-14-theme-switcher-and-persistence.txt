@@ -1,0 +1,9 @@
+Change: Added a semantic CSS variable theme system with 6 themes (Mariana A, Mariana B, Midnight, Everforest, Paper Warm, Paper Crisp) and a persisted theme switcher on desktop and phone.
+Preconditions: Prototype opened at prototype/index.html with default localStorage state.
+User Flow:
+1. On desktop (> 768px), confirm default theme loads as Mariana A.
+2. Open the topbar theme dropdown, select each theme (Mariana B, Midnight, Everforest, Paper Warm, Paper Crisp), and reload the page.
+3. Open Phone Preview and verify the preview iframe reflects the active theme.
+4. On phone viewport (<= 768px), open the Workspaces bottom sheet, tap Theme, switch to another theme, and reload.
+Expected Result: Every theme applies immediately with legible contrast across columns, cards, covers, and controls; the selected theme persists across reloads in localStorage and stays synced between desktop and phone views.
+Edge Cases: Switching between dark themes (e.g. Everforest or Midnight) and light themes (Paper Warm, Paper Crisp) keeps cover photo titles, mobile overview cards, and inline HTML card progress bars readable.

@@ -1,30 +1,79 @@
-/* Core design tokens, typography, base reset, scrollbars, and shared controls.
+/* Semantic design tokens, theme definitions, typography, scrollbars, and shared controls.
    Text containers avoid CSS transforms, opacity layers, and backdrop-filter blur
    so subpixel / grayscale font rasterization stays sharp. */
 
-:root {
+/* Default theme: Mariana A (vrtti Canvas)
+   True vrtti surface balance: Mariana #303841 blue-slate owns both the open board
+   canvas and the reading cards, framed by vrtti's #22262A chrome and recessed blue-slate
+   column trays (#262D35). */
+:root,
+[data-theme="mariana-a"] {
+  color-scheme: dark;
+
   /* Surfaces */
-  --st-background:       #303841; /* Primary card surface */
-  --st-ui-bg:            #2E3238; /* Column frame, drawers, popovers, buttons */
-  --st-sidebar-bg:       #22262A; /* App backdrop, inputs, recessed checkboxes */
-  --st-recessed:         #1C2024; /* Topbar, shelf rail, minimap controls */
-  --st-selected:         #393F46; /* Active menu items, hover surface */
-  --st-raw-bg:           #3B444E; /* Inline code & subtle dividers */
-  --st-selection-border: #647382; /* Quiet metadata, grips, secondary icons */
+  --bg-chrome:           #22262A; /* Topbar, workspaces rail, minimap bar, shelf, mobile bar */
+  --bg-chrome-deep:      #1C2024; /* Minimap track, search well, rail badges, modal headers */
+  --bg-board:            #303841; /* Main board canvas (Mariana blue3) */
+  --bg-column:           #262D35; /* Project column tray carved into the canvas */
+  --bg-card:             #303841; /* Individual cards (Mariana blue3) */
+  --bg-control:          #2E3238; /* Buttons, popovers, dropdown menus, modals, sheets */
+  --bg-hover:            #393F46; /* Active/selected menu items and hover fills */
+  --bg-recessed:         #222830; /* Inputs, checkboxes, code blocks, AI rows inside cards */
+  --bg-inline-code:      #3B444E; /* Inline code chips inside rendered markdown */
+  --bg-tint-subtle:      rgba(18, 23, 29, 0.30);
 
-  /* Text & accents */
-  --st-foreground:       #D8DEE9;
-  --st-heading:          #E6EDF5;
-  --st-muted:            #A6ACB9;
-  --st-danger:           #EC5F67;
-  --st-caret:            #F9AE58;
-  --st-blue:             #6699CC;
-  --st-green:            #99C794;
-  --st-teal:             #5FB4B4;
+  /* Text */
+  --text:                #D8DEE9; /* Body copy, task items, titles (Mariana white3) */
+  --text-strong:         #E8EEF5; /* Headings, active labels */
+  --text-muted:          #A6ACB9; /* Secondary copy, previews, inactive labels */
+  --text-subtle:         #6D7C8C; /* Timestamps, grips, quiet metadata */
 
-  /* Lines */
-  --st-line:             rgba(255, 255, 255, 0.075);
-  --st-line-strong:      #46515E;
+  /* Borders */
+  --border-subtle:       rgba(216, 222, 233, 0.08);
+  --border:              #3D4753;
+  --border-strong:       #53606F;
+  --col-accent-mix:      48%;
+  --col-accent-mix-hov:  78%;
+
+  /* Focus & status accents */
+  --focus:               #F9AE58; /* Minimap lens, active rings, input focus (Mariana orange) */
+  --c-green:             #99C794;
+  --c-blue:              #6699CC;
+  --c-teal:              #5FB4B4;
+  --c-purple:            #C695C6;
+  --c-orange:            #F9AE58;
+  --c-coral:             #F97B58;
+  --c-red:               #EC5F67;
+  --c-yellow:            #FAC761;
+  --check-ink:           #1A1E22;
+
+  /* Cover headers, photo overlays, backdrops, shadows & scrollbars */
+  --cover-scrim:         linear-gradient(180deg, rgba(22, 26, 31, 0.30) 0%, rgba(28, 34, 42, 0.56) 56%, var(--bg-column) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(20, 24, 30, 0.22) 0%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(24, 29, 36, 0.88) 0%, rgba(24, 29, 36, 0.54) 100%);
+  --cover-title:         #F2F5FA;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.65);
+  --cover-btn-bg:        rgba(22, 26, 31, 0.80);
+  --cover-btn-text:      #D8DEE9;
+  --cover-btn-border:    rgba(255, 255, 255, 0.16);
+  --cover-btn-hover-bg:  rgba(57, 63, 70, 0.94);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.34;
+  --ov-title:            #F2F5FA;
+  --ov-preview:          #B2BCC9;
+  --ov-age:              #8B99A8;
+  --ov-pill-bg:          rgba(18, 22, 28, 0.74);
+  --ov-pill-border:      rgba(255, 255, 255, 0.14);
+  --ov-pill-text:        #B2BCC9;
+  --photo-more-bg:       rgba(18, 22, 27, 0.64);
+  --backdrop:            rgba(12, 15, 19, 0.78);
+  --lightbox-bg:         rgba(14, 17, 21, 0.90);
+  --lightbox-text:       #E6EDF5;
+  --lightbox-muted:      #A6ACB9;
+  --shadow-pop:          0 14px 36px rgba(0, 0, 0, 0.52);
+  --shadow-modal:        0 24px 64px rgba(0, 0, 0, 0.70);
+  --scrollbar-thumb:     rgba(255, 255, 255, 0.16);
+  --scrollbar-thumb-hov: rgba(255, 255, 255, 0.28);
 
   /* Layout geometry */
   --topbar-h:            38px;
@@ -33,6 +82,271 @@
   /* Typography */
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, Menlo, "DejaVu Sans Mono", "Cascadia Mono", monospace;
+}
+
+/* Mariana B (Stepped Slate)
+   Monotonic dark-to-light blue-slate depth from outer chrome inward:
+   #22262A chrome -> #262E37 board -> #303841 columns -> #38424D cards. */
+[data-theme="mariana-b"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #22262A;
+  --bg-chrome-deep:      #1C2024;
+  --bg-board:            #262E37;
+  --bg-column:           #303841;
+  --bg-card:             #38424D;
+  --bg-control:          #2E3238;
+  --bg-hover:            #414C58;
+  --bg-recessed:         #283038;
+  --bg-inline-code:      #44505D;
+  --bg-tint-subtle:      rgba(18, 24, 30, 0.28);
+
+  --text:                #D8DEE9;
+  --text-strong:         #ECF1F7;
+  --text-muted:          #AAB2BF;
+  --text-subtle:         #788796;
+
+  --border-subtle:       rgba(216, 222, 233, 0.08);
+  --border:              #44505D;
+  --border-strong:       #5A6878;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(22, 26, 31, 0.28) 0%, rgba(30, 37, 45, 0.56) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(28, 34, 42, 0.88) 0%, rgba(28, 34, 42, 0.54) 100%);
+}
+
+/* Midnight (from urza/yap)
+   Near-black indigo-tinted surfaces with vivid violet focus (#B388FF / #7C4DFF). */
+[data-theme="midnight"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #0D0D18;
+  --bg-chrome-deep:      #050510;
+  --bg-board:            #0A0A14;
+  --bg-column:           #14141E;
+  --bg-card:             #1A1A26;
+  --bg-control:          #161620;
+  --bg-hover:            #242434;
+  --bg-recessed:         #0E0E18;
+  --bg-inline-code:      #2A2A38;
+  --bg-tint-subtle:      rgba(5, 5, 16, 0.45);
+
+  --text:                #D4D4E0;
+  --text-strong:         #FFFFFF;
+  --text-muted:          #A0A0B0;
+  --text-subtle:         #7A7A90;
+
+  --border-subtle:       rgba(212, 212, 224, 0.075);
+  --border:              #262638;
+  --border-strong:       #3B3B54;
+
+  --focus:               #B388FF;
+  --c-green:             #7CD992;
+  --c-blue:              #7AA2F7;
+  --c-teal:              #5CD6D6;
+  --c-purple:            #B388FF;
+  --c-orange:            #FFB86C;
+  --c-coral:             #FF7E6B;
+  --c-red:               #FF5C72;
+  --c-yellow:            #FACC6B;
+  --check-ink:           #050510;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(5, 5, 16, 0.34) 0%, rgba(12, 12, 22, 0.62) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(10, 10, 20, 0.90) 0%, rgba(10, 10, 20, 0.56) 100%);
+  --cover-btn-bg:        rgba(10, 10, 20, 0.82);
+  --cover-btn-hover-bg:  rgba(36, 36, 52, 0.96);
+  --ov-pill-bg:          rgba(8, 8, 18, 0.78);
+  --ov-preview:          #A0A0B0;
+  --ov-age:              #7A7A90;
+  --backdrop:            rgba(4, 4, 12, 0.82);
+  --lightbox-bg:         rgba(5, 5, 14, 0.94);
+  --scrollbar-thumb:     rgba(212, 212, 224, 0.16);
+  --scrollbar-thumb-hov: rgba(212, 212, 224, 0.30);
+}
+
+/* Everforest
+   Calm, low-glare warm forest-slate dark theme with warm gold focus. */
+[data-theme="everforest"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #232A2E;
+  --bg-chrome-deep:      #1D2327;
+  --bg-board:            #2B3339;
+  --bg-column:           #323C41;
+  --bg-card:             #3A454A;
+  --bg-control:          #2E373C;
+  --bg-hover:            #445055;
+  --bg-recessed:         #262E33;
+  --bg-inline-code:      #475258;
+  --bg-tint-subtle:      rgba(22, 28, 26, 0.28);
+
+  --text:                #D3C6AA;
+  --text-strong:         #EAE0C8;
+  --text-muted:          #9DA9A0;
+  --text-subtle:         #7A8478;
+
+  --border-subtle:       rgba(211, 198, 170, 0.085);
+  --border:              #49545A;
+  --border-strong:       #5E6C73;
+
+  --focus:               #DBBC7F;
+  --c-green:             #A7C080;
+  --c-blue:              #7FBBB3;
+  --c-teal:              #83C092;
+  --c-purple:            #D699B6;
+  --c-orange:            #E69875;
+  --c-coral:             #E68183;
+  --c-red:               #E67E80;
+  --c-yellow:            #DBBC7F;
+  --check-ink:           #232A2E;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(24, 30, 32, 0.28) 0%, rgba(35, 42, 46, 0.56) 56%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(35, 42, 46, 0.88) 0%, rgba(35, 42, 46, 0.54) 100%);
+  --cover-title:         #F2EBD9;
+  --cover-btn-bg:        rgba(28, 34, 37, 0.82);
+  --cover-btn-text:      #D3C6AA;
+  --cover-btn-hover-bg:  rgba(68, 80, 85, 0.94);
+  --ov-title:            #F2EBD9;
+  --ov-preview:          #B2BDB4;
+  --ov-age:              #8B968D;
+  --ov-pill-bg:          rgba(24, 30, 32, 0.74);
+  --ov-pill-text:        #B2BDB4;
+  --backdrop:            rgba(18, 23, 25, 0.78);
+  --lightbox-bg:         rgba(18, 23, 25, 0.92);
+  --scrollbar-thumb:     rgba(211, 198, 170, 0.18);
+  --scrollbar-thumb-hov: rgba(211, 198, 170, 0.32);
+}
+
+/* Paper Warm
+   Soft warm linen/cream paper for low-glare daylight reading with terracotta focus. */
+[data-theme="paper-warm"] {
+  color-scheme: light;
+
+  --bg-chrome:           #E5DFD3;
+  --bg-chrome-deep:      #DAD2C4;
+  --bg-board:            #EFEAE0;
+  --bg-column:           #F6F2E9;
+  --bg-card:             #FCFBF7;
+  --bg-control:          #F4EFE5;
+  --bg-hover:            #E9E2D4;
+  --bg-recessed:         #EBE4D7;
+  --bg-inline-code:      #EAE2D3;
+  --bg-tint-subtle:      rgba(60, 48, 34, 0.055);
+
+  --text:                #2E2924;
+  --text-strong:         #181410;
+  --text-muted:          #635A4F;
+  --text-subtle:         #857A6C;
+
+  --border-subtle:       rgba(60, 48, 34, 0.10);
+  --border:              #D6CCBC;
+  --border-strong:       #B9AC98;
+  --col-accent-mix:      58%;
+  --col-accent-mix-hov:  86%;
+
+  --focus:               #C4651A;
+  --c-green:             #2E7D4A;
+  --c-blue:              #2A6AA3;
+  --c-teal:              #1E7A78;
+  --c-purple:            #8A4A8C;
+  --c-orange:            #C4651A;
+  --c-coral:             #C84B31;
+  --c-red:               #C4323B;
+  --c-yellow:            #A37008;
+  --check-ink:           #1C1814;
+
+  /* Cover headers stay photo-rich with dark lower scrim so white titles remain high-contrast. */
+  --cover-scrim:         linear-gradient(180deg, rgba(24, 20, 16, 0.22) 0%, rgba(24, 20, 16, 0.44) 56%, rgba(24, 20, 16, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(24, 20, 16, 0.18) 0%, rgba(24, 20, 16, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(246, 242, 233, 0.93) 0%, rgba(246, 242, 233, 0.70) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(24, 20, 16, 0.72);
+  --cover-btn-text:      #F7F3EC;
+  --cover-btn-border:    rgba(255, 255, 255, 0.22);
+  --cover-btn-hover-bg:  rgba(24, 20, 16, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.22;
+  --ov-title:            #181410;
+  --ov-preview:          #5B5247;
+  --ov-age:              #786D5F;
+  --ov-pill-bg:          rgba(252, 251, 247, 0.88);
+  --ov-pill-border:      rgba(60, 48, 34, 0.18);
+  --ov-pill-text:        #52493F;
+  --photo-more-bg:       rgba(24, 20, 16, 0.64);
+  --backdrop:            rgba(24, 20, 16, 0.52);
+  --lightbox-bg:         rgba(18, 15, 12, 0.90);
+  --lightbox-text:       #F7F3EC;
+  --lightbox-muted:      #C9C0B4;
+  --shadow-pop:          0 12px 30px rgba(42, 32, 20, 0.16);
+  --shadow-modal:        0 22px 56px rgba(42, 32, 20, 0.26);
+  --scrollbar-thumb:     rgba(46, 41, 36, 0.22);
+  --scrollbar-thumb-hov: rgba(46, 41, 36, 0.36);
+}
+
+/* Paper Crisp
+   Clean cool-neutral daylight workspace with pure white cards and cobalt focus. */
+[data-theme="paper-crisp"] {
+  color-scheme: light;
+
+  --bg-chrome:           #E1E6EE;
+  --bg-chrome-deep:      #D5DCE6;
+  --bg-board:            #EBF0F6;
+  --bg-column:           #F4F7FA;
+  --bg-card:             #FFFFFF;
+  --bg-control:          #F8FAFC;
+  --bg-hover:            #E5ECF4;
+  --bg-recessed:         #E8EEF5;
+  --bg-inline-code:      #E6ECF3;
+  --bg-tint-subtle:      rgba(15, 23, 42, 0.045);
+
+  --text:                #1E293B;
+  --text-strong:         #0F172A;
+  --text-muted:          #4E5D70;
+  --text-subtle:         #748498;
+
+  --border-subtle:       rgba(15, 23, 42, 0.08);
+  --border:              #CBD5E1;
+  --border-strong:       #A9B8CA;
+  --col-accent-mix:      58%;
+  --col-accent-mix-hov:  86%;
+
+  --focus:               #2563EB;
+  --c-green:             #1E7A46;
+  --c-blue:              #2563EB;
+  --c-teal:              #0F766E;
+  --c-purple:            #7C3AED;
+  --c-orange:            #C2590F;
+  --c-coral:             #C9402C;
+  --c-red:               #C82D37;
+  --c-yellow:            #A16207;
+  --check-ink:           #0F172A;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.44) 56%, rgba(15, 23, 42, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(244, 247, 250, 0.93) 0%, rgba(244, 247, 250, 0.70) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(15, 23, 42, 0.72);
+  --cover-btn-text:      #F1F5F9;
+  --cover-btn-border:    rgba(255, 255, 255, 0.22);
+  --cover-btn-hover-bg:  rgba(15, 23, 42, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.22;
+  --ov-title:            #0F172A;
+  --ov-preview:          #475569;
+  --ov-age:              #64748B;
+  --ov-pill-bg:          rgba(255, 255, 255, 0.88);
+  --ov-pill-border:      rgba(15, 23, 42, 0.14);
+  --ov-pill-text:        #475569;
+  --photo-more-bg:       rgba(15, 23, 42, 0.64);
+  --backdrop:            rgba(15, 23, 42, 0.48);
+  --lightbox-bg:         rgba(12, 17, 26, 0.90);
+  --lightbox-text:       #F1F5F9;
+  --lightbox-muted:      #CBD5E1;
+  --shadow-pop:          0 12px 30px rgba(15, 23, 42, 0.14);
+  --shadow-modal:        0 22px 56px rgba(15, 23, 42, 0.24);
+  --scrollbar-thumb:     rgba(15, 23, 42, 0.20);
+  --scrollbar-thumb-hov: rgba(15, 23, 42, 0.34);
 }
 
 * { box-sizing: border-box; }
@@ -45,11 +359,11 @@
   ::-webkit-scrollbar-thumb {
     border: 3px solid transparent;
     border-radius: 6px;
-    background: rgba(255, 255, 255, 0.16) padding-box;
+    background: var(--scrollbar-thumb) padding-box;
   }
-  ::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.28); }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hov); }
   @supports not selector(::-webkit-scrollbar) {
-    * { scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+    * { scrollbar-color: var(--scrollbar-thumb) transparent; }
   }
 }
 
@@ -57,8 +371,8 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  background: var(--st-sidebar-bg);
-  color: var(--st-foreground);
+  background: var(--bg-board);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.55;
@@ -71,9 +385,9 @@ html.in-sim-iframe .topbar { display: none; }
 
 /* Shared buttons & compact controls */
 .st-btn {
-  background: var(--st-ui-bg);
-  color: var(--st-foreground);
-  border: 1px solid #3C444F;
+  background: var(--bg-control);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 5px;
   padding: 4px 10px;
   font-size: 12px;
@@ -84,19 +398,19 @@ html.in-sim-iframe .topbar { display: none; }
   gap: 6px;
 }
 .st-btn:hover {
-  background: var(--st-selected);
-  border-color: var(--st-selection-border);
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 .st-btn.is-active {
-  border-color: var(--st-caret);
-  color: var(--st-heading);
-  background: #363C44;
+  border-color: var(--focus);
+  color: var(--text-strong);
+  background: color-mix(in srgb, var(--focus) 14%, var(--bg-control));
 }
 
 .tool-ico {
   background: transparent;
   border: none;
-  color: var(--st-muted);
+  color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 11px;
   padding: 1px 4px;
@@ -104,22 +418,36 @@ html.in-sim-iframe .topbar { display: none; }
   cursor: pointer;
 }
 .tool-ico:hover {
-  background: var(--st-selected);
-  color: var(--st-heading);
+  background: var(--bg-hover);
+  color: var(--text-strong);
 }
 
 .field-input {
   width: 100%;
   height: 30px;
-  background: var(--st-recessed);
-  border: 1px solid #303741;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border);
   border-radius: 5px;
-  color: var(--st-foreground);
+  color: var(--text);
   padding: 0 9px;
   font-family: var(--font-mono);
   font-size: 11.5px;
 }
 .field-input:focus {
   outline: none;
-  border-color: var(--st-caret);
+  border-color: var(--focus);
+}
+
+/* Shared 3-swatch preview pill for theme picker (desktop dropdown & phone sheet) */
+.theme-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.theme-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
 }

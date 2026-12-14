@@ -1,5 +1,16 @@
 // Seed data, project accent palette, and compact inline SVG icons for the reference prototype.
 
+export const DEFAULT_THEME = 'mariana-a';
+
+export const THEMES = [
+  { id: 'mariana-a',   name: 'Mariana A',   sub: 'vrtti canvas (#303841)',   swatches: ['#303841', '#262D35', '#F9AE58'] },
+  { id: 'mariana-b',   name: 'Mariana B',   sub: 'Stepped blue-slate',       swatches: ['#262E37', '#303841', '#F9AE58'] },
+  { id: 'midnight',    name: 'Midnight',    sub: 'Yap near-black + violet',  swatches: ['#0A0A14', '#1A1A26', '#B388FF'] },
+  { id: 'everforest',  name: 'Everforest',  sub: 'Warm forest-slate dark',   swatches: ['#2B3339', '#3A454A', '#DBBC7F'] },
+  { id: 'paper-warm',  name: 'Paper Warm',  sub: 'Soft warm linen light',    swatches: ['#EFEAE0', '#FCFBF7', '#C4651A'] },
+  { id: 'paper-crisp', name: 'Paper Crisp', sub: 'Clean daylight white',     swatches: ['#EBF0F6', '#FFFFFF', '#2563EB'] }
+];
+
 export const PROJECT_ACCENTS = [
   { name: 'Green',  hex: '#99C794' },
   { name: 'Blue',   hex: '#6699CC' },
@@ -29,7 +40,8 @@ export const ICONS = {
   issue: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>`,
   spark: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l1.6 4.2 4.2 1.6-4.2 1.6L8 13.4 6.4 9.2 2.2 7.6l4.2-1.6z"/></svg>`,
   pin: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 2.5h5l-.8 4.2 2.3 2.1v1.2H4V8.8l2.3-2.1z"/><path d="M8 10v4"/></svg>`,
-  photo: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/><circle cx="5.5" cy="6.3" r="1.2"/><path d="M2.4 11.6l3.6-3.2 2.6 2.3 2.2-1.9 3 2.8"/></svg>`
+  photo: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/><circle cx="5.5" cy="6.3" r="1.2"/><path d="M2.4 11.6l3.6-3.2 2.6 2.3 2.2-1.9 3 2.8"/></svg>`,
+  palette: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12h1.2a1.6 1.6 0 0 0 1.2-2.6 1.4 1.4 0 0 1 1-2.4H12a2 2 0 0 0 2-2A5 5 0 0 0 8 2z"/><circle cx="5.4" cy="6.6" r="0.8" fill="currentColor" stroke="none"/><circle cx="8" cy="5.2" r="0.8" fill="currentColor" stroke="none"/><circle cx="10.6" cy="6.6" r="0.8" fill="currentColor" stroke="none"/></svg>`
 };
 
 const UNFEED_COVER = `data:image/svg+xml;utf8,` + encodeURIComponent(`
@@ -353,10 +365,10 @@ export function buildDefaultState() {
             raw: `<div style="font-size:12px;">
   <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
     <span>Budget: <strong>€3,420</strong> / €5,500</span>
-    <span style="color:var(--st-muted);">62% · 1160×1420 mm</span>
+    <span style="color:var(--text-muted);">62% · 1160×1420 mm</span>
   </div>
-  <div style="height:5px;background:var(--st-sidebar-bg);border-radius:99px;overflow:hidden;">
-    <div style="width:62%;height:100%;background:var(--st-caret);"></div>
+  <div style="height:5px;background:var(--bg-recessed);border-radius:99px;overflow:hidden;">
+    <div style="width:62%;height:100%;background:var(--focus);"></div>
   </div>
 </div>`
           },

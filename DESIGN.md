@@ -21,23 +21,41 @@ It targets a **27″ widescreen desktop monitor** (`2560×1440` / `1920×1080`) 
 
 ---
 
-## 2. Settled Visual Theme & Typography
+## 2. Settled Visual Theme System & Typography
 
-ProjectBoard uses the **Sublime Text 4 Mariana + Default Dark** palette (shared with `urza/editor`):
+ProjectBoard uses semantic CSS custom properties in `prototype/css/theme.css` driven by `html[data-theme="..."]` (persisted per device in `localStorage` under `projectboard_prototype_theme`, with an inline pre-paint script in `index.html` to avoid flash on reload). All layout, card, and mobile stylesheets consume semantic tokens and `color-mix()` tints rather than hardcoded hex colors.
 
-| Role | Token | Hex | Usage |
+### 2.1 Core Semantic Tokens (`Mariana A` default, shared with `vrtti`)
+
+| Role | Token | `Mariana A` Default | Usage |
 | :--- | :--- | :--- | :--- |
-| App Backdrop | `--st-sidebar-bg` | `#22262A` | Page background, recessed checkboxes, code blocks |
-| Chrome Surface | `--st-ui-bg` | `#2E3238` | Column outer container, drawers, popovers, buttons |
-| Card Surface | `--st-background` | `#303841` | Individual cards inside columns (`Mariana blue3`) |
-| Recessed Chrome | `--st-recessed` | `#1C2024` | Topbar, narrow Shelf rail, Minimap controls |
-| Selected / Hover | `--st-selected` | `#393F46` | Active menu items, button hover |
-| Primary Text | `--st-foreground` | `#D8DEE9` | Body copy, task items, commit/PR titles |
-| Headings | `--st-heading` | `#E6EDF5` | Project titles, card headers, active labels |
-| Muted Text | `--st-muted` | `#A6ACB9` | Secondary copy, summaries, inactive controls |
-| Quiet Metadata | `--st-selection-border` | `#647382` | Timestamps, grips, disclosure links, counts |
-| Primary Focus / Lens | `--st-caret` | `#F9AE58` | Minimap viewport lens, active borders, input focus (`Mariana orange`) |
-| Per-Project Accents | `--accent` | `#99C794`, `#6699CC`, `#F9AE58`, `#5FB4B4`, `#C695C6`, `#F97B58`, `#EC5F67`, `#FAC761` | Thin column border tint, Minimap dot, checkbox fill |
+| Outer Chrome | `--bg-chrome` | `#22262A` | Topbar, Workspaces rail, Minimap bar, Shelf, mobile thumb bar (matches `vrtti` sidebar) |
+| Deep Chrome | `--bg-chrome-deep` | `#1C2024` | Minimap track, search well, rail count dots, Archive modal header |
+| Board Canvas | `--bg-board` | `#303841` | Open page backdrop behind columns (`Mariana blue3`, matches `vrtti` editor canvas) |
+| Column Tray | `--bg-column` | `#262D35` | Project column outer container (recessed cool blue-slate tray) |
+| Card Surface | `--bg-card` | `#303841` | Individual cards inside columns (`Mariana blue3`) |
+| Controls & Overlays | `--bg-control` | `#2E3238` | Buttons, popovers, dropdown menus, modals, mobile sheets (`vrtti` `--st-ui-bg`) |
+| Hover / Selected | `--bg-hover` | `#393F46` | Active menu items, hover fills (`vrtti` `--st-sidebar-selected`) |
+| Recessed Wells | `--bg-recessed` | `#222830` | Inputs, checkboxes, code blocks, AI rows inside cards |
+| Primary Text | `--text` | `#D8DEE9` | Body copy, task items, commit/PR titles (`Mariana white3`) |
+| Headings | `--text-strong` | `#E8EEF5` | Project titles, card headers, active labels |
+| Muted Text | `--text-muted` | `#A6ACB9` | Secondary copy, summaries, inactive controls |
+| Quiet Metadata | `--text-subtle` | `#6D7C8C` | Timestamps, grips, disclosure links, counts |
+| Borders | `--border-subtle`, `--border`, `--border-strong` | `rgba(...)`, `#3D4753`, `#53606F` | Card seams, column frames, popover/modal borders |
+| Primary Focus / Lens | `--focus` | `#F9AE58` | Minimap viewport lens, active borders, input focus (`Mariana orange`) |
+| Status & Project Accents | `--c-green`, `--c-blue`, `--c-teal`, `--c-purple`, `--c-orange`, `--c-coral`, `--c-red`, `--c-yellow`, `--accent` | Theme-tuned semantic set | PR/issue pills, diff stats, AI dots, column border tint, Minimap dots, checkbox fills |
+| Photo & Cover Scrims | `--cover-scrim`, `--ov-scrim`, `--cover-title`, `--cover-btn-*`, `--ov-*` | Theme-tuned per dark/light | Keeps cover titles and mobile overview cards legible on both dark and light themes |
+
+### 2.2 Built-In Themes & Switcher
+
+- **Theme Switcher:** Available in the desktop topbar (3-color swatch dropdown menu) and on phone inside the `Workspaces` bottom sheet (`Theme` sub-sheet, keeping the 4-control bottom thumb bar intact). Changes sync immediately across tabs and with the desktop Phone Preview iframe.
+- **Included Themes:**
+  1. **`mariana-a` (Mariana A, default):** True `vrtti` canvas balance (`#303841` board and cards, `#262D35` recessed blue-slate column trays, `#22262A` chrome, `#F9AE58` focus).
+  2. **`mariana-b` (Mariana B):** Stepped dark-to-light blue-slate (`#22262A` chrome -> `#262E37` board -> `#303841` columns -> `#38424D` cards, `#F9AE58` focus).
+  3. **`midnight` (Midnight):** Adapted from `urza/yap`'s Midnight theme (`#0A0A14` near-black board, `#14141E` columns, `#1A1A26` cards, `#B388FF` violet focus).
+  4. **`everforest` (Everforest):** Calm warm forest-slate dark (`#2B3339` board, `#323C41` columns, `#3A454A` cards, `#DBBC7F` gold focus).
+  5. **`paper-warm` (Paper Warm):** Low-glare warm linen light (`#EFEAE0` board, `#F6F2E9` columns, `#FCFBF7` cards, `#C4651A` terracotta focus).
+  6. **`paper-crisp` (Paper Crisp):** Clean cool daylight light (`#EBF0F6` board, `#F4F7FA` columns, `#FFFFFF` cards, `#2563EB` blue focus).
 
 - **Crisp Text Invariant:** Keep text-bearing card containers free of CSS `transform`, fractional scaling, and `backdrop-filter` blur so OS subpixel/grayscale font rasterization stays sharp.
 - **Fonts:** System sans-serif (`Inter` / `Segoe UI` / `-apple-system`) for prose and titles; monospace (`JetBrains Mono` / `Consolas`) for metadata, git SHAs, counts, tags, and raw card editors.
@@ -90,8 +108,8 @@ The desktop viewport is organized into three horizontal zones:
 - **Right Control — Full-Height Icon-Only Expandable Search:** Matches exact Minimap track height. At rest it is a minimal `38px` magnifying-glass icon button (`🔍`) so the Minimap gets maximum width. Clicking it (or pressing `/`) expands it smoothly to `228px` to filter projects, highlight matching cards/Minimap segments, and collapse back to `38px` on `Escape` or empty blur.
 
 ### 3.3 Project Columns & Per-Column Resize Gutters
-- **Outer Frame:** `border-radius: 10px` surface (`#2E3238`) with a thin Mariana colored border (`1px solid color-mix(in srgb, var(--accent) 48%, #38404A)`).
-- **Picture Header (`122px`):** Full-bleed cover image fading smoothly via bottom gradient scrim into `#2E3238`.
+- **Outer Frame:** `border-radius: 10px` surface (`var(--bg-column)`) with a thin accent-tinted border (`1px solid color-mix(in srgb, var(--accent) var(--col-accent-mix), var(--border))`).
+- **Picture Header (`122px`):** Full-bleed cover image with theme-aware gradient scrim (`var(--cover-scrim)`).
   - **Bottom overlay:** Project title on left, relative last-updated badge (`4h ago`, `5d ago`) on right.
   - **Top-right hover/action pills:** `←` / `→` step reorder (in addition to header drag-and-drop), `Shelve →`, and a quiet `⋯` menu containing `✓ Archive as Finished` and `✕ Archive as Cancelled`.
 - **Individual Column Resize Gutter (`14px`):** Placed after each column; dragging resizes that column (`185px`–`820px`) while updating the Minimap proportions live. Double-clicking a gutter resets that column to `340px`.
@@ -106,7 +124,7 @@ The desktop viewport is organized into three horizontal zones:
 
 ## 4. Settled Card Types (Unified Column Stack)
 
-All cards share the `#303841` Mariana card surface, subtle `1px solid #3B444E` border, top `⠿` drag grip, and `↑` / `↓` reorder buttons. Freeform snippet cards can also be dragged across different projects; repo/API-bound cards reorder freely within their own project column.
+All cards share the `var(--bg-card)` surface (`#303841` in `Mariana A`), subtle `1px solid var(--border)` border, top `⠿` drag grip, and `↑` / `↓` reorder buttons. Freeform snippet cards can also be dragged across different projects; repo/API-bound cards reorder freely within their own project column.
 
 1. **Freeform Snippet Cards (`.md`, `.txt`, `.html`):**
    - Backed by real `.md`, `.txt`, or `.html` files on disk and synced with `vrtti` (`urza/editor`) for editing across devices (see §7.4). *(The UI prototype includes an inline `<textarea>` fallback; whether the production web UI delegates prose editing strictly to `vrtti` is tracked in §9.1.)*
@@ -161,7 +179,7 @@ While 27″ desktop is the primary workspace, phone is a first-class companion f
    - Supports `← Back` in the bottom thumb bar as well as native browser/OS back navigation (`history.pushState` / `popstate`), restoring the exact overview scroll position.
 3. **Minimal Fixed Bottom Thumb Bar (`50px`):**
    - **In Overview (strictly 4 controls):**
-     - Left: `[● ALL ▾]` Workspace selector (opens Workspaces bottom sheet, with `🗄 Archive` tucked at the bottom of that sheet).
+     - Left: `[● ALL ▾]` Workspace selector (opens Workspaces bottom sheet, with `Theme` and `🗄 Archive` tucked at the bottom of that sheet).
      - Right: `[Todos Toggle Icon]` (binary expand/collapse `With Todos` across all visible projects), `[Search Icon]` (toggles sticky top search input + Archive ghost hits), and `[Shelf Icon + Count]` (opens Shelf bottom sheet to open shelved projects).
    - **In Focus Alone:** `[← Back]` on the left; `[⋯]` (Archive as Finished/Cancelled) and `[Shelve →]` on the right.
 
@@ -232,7 +250,7 @@ _board/
 }
 ```
 - **`autoIncludeNew: true`:** Any new folder created under `_board/projects/<slug>/` automatically joins the `ALL` workspace without touching focused workspaces like `DEV` or `IRL`.
-- **Per-Device Screen State (`localStorage` only):** Column pixel `widths` per workspace, `activeWorkspaceId`, Minimap bar height, Shelf narrow/wide toggle (`54px` vs `288px`), and temporary card disclosure toggles stay local to each browser so a 27″ monitor, 14″ laptop, and phone never overwrite each other's view geometry.
+- **Per-Device Screen State (`localStorage` only):** Active theme (`projectboard_prototype_theme`), column pixel `widths` per workspace, `activeWorkspaceId`, Minimap bar height, Shelf narrow/wide toggle (`54px` vs `288px`), and temporary card disclosure toggles stay local to each browser so a 27″ monitor, 14″ laptop, and phone never overwrite each other's view geometry.
 
 #### `_board/projects/<slug>/project.json`
 ```json
