@@ -4,8 +4,8 @@ ProjectBoard is a personal, non-Kanban **column-per-project** overview dashboard
 
 It targets a **27″ widescreen desktop monitor** (`2560×1440` / `1920×1080`) as its primary workspace while adapting fluidly down to **phones (`<= 768px`)** for checking status and todos on the go.
 
-- **Canonical UI Reference Prototype:** [26-converged-v2.html](./26-converged-v2.html) + [v10-converged.js](./v10-converged.js)
-  *(Earlier HTML files `01`–`25` in the repository are historical visual-exploration snapshots kept for archive reference only; `26-converged-v2.html` reflects the settled UI design documented below.)*
+- **Canonical UI Reference Prototype:** [explorations/26-converged-v2.html](./explorations/26-converged-v2.html) + [explorations/v10-converged.js](./explorations/v10-converged.js)
+  *(Earlier HTML files `01`-`25` inside `explorations/` are historical visual-exploration snapshots kept for archive reference only; `explorations/26-converged-v2.html` reflects the settled UI design documented below.)*
 
 ---
 
