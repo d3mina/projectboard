@@ -1,6 +1,6 @@
 services:
   projectboard:
-    build: .
+    image: ghcr.io/d3mina/projectboard:latest
     container_name: projectboard
     restart: unless-stopped
     ports:

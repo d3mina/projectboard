@@ -6,23 +6,33 @@ Personal, non-Kanban **column-per-project** overview dashboard targeting a **27"
 - **Design Spec:** [DESIGN.md](./DESIGN.md) covers the UI/UX design, `_board/` layout, future `vrtti` sync design, and REST API.
 - **Static Reference Prototype:** [prototype/index.html](./prototype/index.html) is kept untouched as the standalone visual/interaction reference.
 
-## Quick Start (Local)
+## Quick Start (Docker / GHCR)
+
+```bash
+docker run -d \
+  --name projectboard \
+  --restart unless-stopped \
+  -p 127.0.0.1:8080:8080 \
+  -e PROJECTBOARD_TOKEN=your-secret-token \
+  -v "$(pwd)/_board:/data/_board" \
+  ghcr.io/d3mina/projectboard:latest
+```
+
+Or with [docker-compose.yml](./docker-compose.yml):
+
+```bash
+PROJECTBOARD_TOKEN=your-secret-token docker compose up -d
+```
+
+Point Caddy at `http://127.0.0.1:8080` (health endpoint: `GET /api/health`). On first boot, ProjectBoard creates `_board/` with an empty `ALL` workspace ready for your projects. Omit `PROJECTBOARD_TOKEN` only if you want open local-only access without a login gate.
+
+## Quick Start (Local .NET 11)
 
 ```bash
 export PROJECTBOARD_DATA_DIR=./_board
 export PROJECTBOARD_TOKEN=dev-secret   # optional; omit for open local mode
 dotnet run --project src/ProjectBoard
 ```
-
-Open `http://localhost:5000` (or the URL printed by ASP.NET Core). On first boot, ProjectBoard creates `_board/` with an empty `ALL` workspace ready for your projects.
-
-## Docker (Behind Caddy)
-
-```bash
-PROJECTBOARD_TOKEN=your-secret-token docker compose up -d --build
-```
-
-Point Caddy at `http://127.0.0.1:8080` (health endpoint: `GET /api/health`).
 
 ## Agent API
 
