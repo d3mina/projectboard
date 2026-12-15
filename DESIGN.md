@@ -120,7 +120,8 @@ The desktop viewport is organized into three horizontal zones:
 - **Outer Frame:** `border-radius: 10px` surface (`var(--bg-column)`) with a thin accent-tinted border (`1px solid color-mix(in srgb, var(--accent) var(--col-accent-mix), var(--border))`).
 - **Picture Header (`122px`):** Full-bleed cover image with theme-aware gradient scrim (`var(--cover-scrim)`).
   - **Bottom overlay:** Project title on left, relative last-updated badge (`4h ago`, `5d ago`) on right.
-  - **Top-right hover/action pills:** `←` / `→` step reorder (in addition to header drag-and-drop), `Shelve →`, and a quiet `⋯` menu containing `✓ Archive as Finished` and `✕ Archive as Cancelled`.
+  - **Top-right hover/action pills:** `←` / `→` step reorder (in addition to header drag-and-drop), `Shelve →`, an optional per-device local-folder shortcut pill when configured on that desktop, and a quiet `⋯` menu containing `Local folder on this device...`, `✓ Archive as Finished`, and `✕ Archive as Cancelled`.
+  - **Per-Device Local Folder Shortcut (`> 768px` only):** Stored strictly in browser `localStorage` (`localPaths[slug]`, never sent to the server and omitted on phones) so each workstation, VM, or laptop remembers its own disk path for a project. Because browser sandboxes block opening raw `file://` directories from `https://`, clicking the header's folder shortcut copies the path (or `cd <path>`) in one click or launches a configured editor URI scheme such as `vscode://file/...`.
 - **Individual Column Resize Gutter (`14px`):** Placed after each column; dragging resizes that column (`185px`–`820px`) while updating the Minimap proportions live. Double-clicking a gutter resets that column to `340px`.
 
 ### 3.4 Right-Edge Sticky Shelf (`Shelf / Shelve / Open`)
@@ -259,7 +260,8 @@ _board/
 }
 ```
 - **`autoIncludeNew: true`:** Any new folder created under `_board/projects/<slug>/` automatically joins the `ALL` workspace without touching focused workspaces like `DEV` or `IRL`.
-- **Per-Device Screen State (`localStorage` only):** Active theme (`projectboard_prototype_theme`), column pixel `widths` per workspace, `activeWorkspaceId`, Minimap bar height, Shelf narrow/wide toggle (`54px` vs `288px`), and temporary card disclosure toggles stay local to each browser so a 27″ monitor, 14″ laptop, and phone never overwrite each other's view geometry.
+- **Cross-Device Synced Workspaces:** Because `_board/workspaces.json` lives on the ProjectBoard server, workspace definitions, project membership, column order, and open vs. shelved state sync across all devices automatically.
+- **Per-Device Screen & Local Path State (`localStorage` only):** Active theme (`projectboard_prototype_theme`), column pixel `widths` per workspace, `activeWorkspaceId`, Minimap bar height, Shelf narrow/wide toggle (`54px` vs `288px`), temporary card disclosure toggles, and optional per-device project folder paths (`localPaths[slug]`) stay local to each browser so a 27″ monitor, 14″ laptop, and phone never overwrite each other's view geometry or disk paths.
 
 #### `_board/projects/<slug>/project.json`
 ```json
@@ -310,8 +312,9 @@ When archived (`Finished` or `Cancelled`), `archive` stores:
  └──────────────────────────────┘
 ```
 
-- **One Dedicated `board` Space:** ProjectBoard holds its own `vrtti` device keypair (`.vrtti-device.json`) and is invited to **only** one dedicated `board` space in `vrtti`. It never receives keys, notes, or titles from `personal` or other spaces. Using a single `board` space keeps `vrtti`'s `Settings › Devices` grid clean, and phones/laptops can set `board` to `Titles only` so closed cards rest quietly in the `board` drawer.
-- **File Mapping:** Each active text card file in `_board/projects/<slug>/<file>` maps via `vrttiId` in `project.json` to a synced document in the `board` space titled `<slug> / <file>`. Edits in `vrtti` on any device pull down to disk and update ProjectBoard; cards in ProjectBoard can link straight to `vrtti` (`#note=<vrttiId>`). Non-text data (photos, covers, workspaces, GitHub cache, AI sessions) never enters `vrtti`.
+- **One Dedicated `board` Space:** ProjectBoard holds its own `vrtti` device keypair (`.vrtti-device.json`) and is invited to **only** one dedicated `board` space in `vrtti`. It never receives keys, notes, or titles from `personal` or other spaces. Using a single `board` space keeps `vrtti`'s `Settings › Devices` grid clean, and phones/laptops can set `board` to `Keep in drawer` (`Titles only`) so closed cards rest quietly in the `board` drawer.
+- **File Mapping:** Each active text card file in `_board/projects/<slug>/<file>` maps via `vrttiId` in `project.json` to a synced document in the `board` space titled `<slug> / <file>`. Edits in `vrtti` on any device pull down to disk and update ProjectBoard; cards in ProjectBoard can link straight to `vrtti` (`#note=<vrttiId>`). Non-text data (photos, covers, `workspaces.json`, GitHub cache, AI sessions) syncs via the ProjectBoard server directly and never enters `vrtti`.
+- **Linking a Card into a Project's Local Working Folder (Per Desktop):** Because `vrtti` supports per-note `Save to disk...` on plain synced files, any `board` note (such as `yap / next-up.md`) can optionally be linked on a desktop machine to a plain `.md` file inside that project's own local folder (for example `D:\PROJECTS\yap\TODO.md`). Local edits to that file on disk sync through `vrtti` to ProjectBoard and phones, and mobile todo toggles write back to that file, requiring zero extra machinery in ProjectBoard.
 
 ### 7.5 Archive Lifecycle on Disk & in `vrtti`
 
