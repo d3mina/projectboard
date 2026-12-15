@@ -9,6 +9,9 @@
 @media (max-width: 768px) {
   .app-body { display: none !important; }
   .desktop-phone-sim-btn { display: none; }
+  .desktop-only { display: none !important; }
+  .proj-modal-backdrop { padding: 10px; }
+  .proj-grid-2 { grid-template-columns: 1fr; }
   .topbar { gap: 8px; padding: 4px 10px; }
   .topbar .theme-dd-wrap > .st-btn .theme-swatches { display: none; }
   .card-tools { opacity: 1; }
@@ -71,6 +74,7 @@
     cursor: pointer;
     overflow: hidden;
     user-select: none;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--bg-chrome-deep)), var(--bg-column));
   }
   .ov-bg {
     position: absolute;
@@ -210,6 +214,7 @@
     height: 136px;
     position: relative;
     overflow: hidden;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 28%, var(--bg-chrome-deep)), var(--bg-column));
   }
   .solo-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .solo-cover::after {

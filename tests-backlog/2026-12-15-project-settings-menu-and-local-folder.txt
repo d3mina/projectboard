@@ -1,0 +1,10 @@
+Change: Replaced the archive-only "..." column header dropdown with a full Project Menu containing Project Settings (name, slug, cover picture upload/preset/clear, accent color, GitHub repo, shelf note, workspace membership), a desktop-only per-device Local Folder shortcut, and Archive confirmation dialogs with custom outcome summaries.
+Preconditions: Prototype opened at prototype/index.html with default state.
+User Flow:
+1. On desktop (> 768px), click "..." on a project column header and open "Project settings...".
+2. Update the project name, slug, accent color, cover picture (upload an image, select a preset, or clear the cover), GitHub repository, shelf note, and workspace checkboxes, then save.
+3. Click "..." -> "Local folder...", enter a local path on this machine, save, and click the new folder button on the project column header.
+4. Click "..." -> "Archive as Finished...", enter a custom 1-line outcome summary, confirm, and open the Archive modal to verify the stored summary.
+5. On a phone viewport (<= 768px), open a project in Focus Alone, tap "..." in the bottom bar, and open "Project settings...".
+Expected Result: All edited project settings immediately update the column header, minimap, GitHub cards, shelf, and workspaces and persist across reloads; the desktop folder shortcut copies the local path (or triggers the chosen editor URI) while remaining hidden on phone viewports; archiving records the custom summary in Archive.
+Edge Cases: Renaming a project slug to an existing project's slug or unchecking every workspace shows a validation error instead of overwriting or orphaning the project; clearing a cover picture renders an accent gradient backdrop with no broken image icon.

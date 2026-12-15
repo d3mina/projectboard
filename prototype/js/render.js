@@ -361,9 +361,9 @@ export function renderSearchGhostHtml(archivedProjects, term) {
 
 export function renderUnifiedCardStackHtml(p, { term, editingKey, expandedMoreSet, expandedAiIds }) {
   const cards = (p.cards || []).filter(card => {
-    if (card.kind === 'commits') return !!p.git?.commits?.length;
-    if (card.kind === 'prs') return !!p.github?.prs?.length;
-    if (card.kind === 'issues') return !!p.github?.issues?.length;
+    if (card.kind === 'commits') return !p.githubDisabled && !!p.git?.commits?.length;
+    if (card.kind === 'prs') return !p.githubDisabled && !!p.github?.prs?.length;
+    if (card.kind === 'issues') return !p.githubDisabled && !!p.github?.issues?.length;
     if (card.kind === 'ai') return !!p.aiSessions?.length;
     if (card.kind === 'gallery') return !!p.gallery?.photos?.length;
     return true;

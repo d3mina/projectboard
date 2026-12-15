@@ -50,8 +50,20 @@ export const ICONS = {
   spark: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l1.6 4.2 4.2 1.6-4.2 1.6L8 13.4 6.4 9.2 2.2 7.6l4.2-1.6z"/></svg>`,
   pin: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.5 2.5h5l-.8 4.2 2.3 2.1v1.2H4V8.8l2.3-2.1z"/><path d="M8 10v4"/></svg>`,
   photo: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.6"/><circle cx="5.5" cy="6.3" r="1.2"/><path d="M2.4 11.6l3.6-3.2 2.6 2.3 2.2-1.9 3 2.8"/></svg>`,
-  palette: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12h1.2a1.6 1.6 0 0 0 1.2-2.6 1.4 1.4 0 0 1 1-2.4H12a2 2 0 0 0 2-2A5 5 0 0 0 8 2z"/><circle cx="5.4" cy="6.6" r="0.8" fill="currentColor" stroke="none"/><circle cx="8" cy="5.2" r="0.8" fill="currentColor" stroke="none"/><circle cx="10.6" cy="6.6" r="0.8" fill="currentColor" stroke="none"/></svg>`
+  palette: `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a6 6 0 1 0 0 12h1.2a1.6 1.6 0 0 0 1.2-2.6 1.4 1.4 0 0 1 1-2.4H12a2 2 0 0 0 2-2A5 5 0 0 0 8 2z"/><circle cx="5.4" cy="6.6" r="0.8" fill="currentColor" stroke="none"/><circle cx="8" cy="5.2" r="0.8" fill="currentColor" stroke="none"/><circle cx="10.6" cy="6.6" r="0.8" fill="currentColor" stroke="none"/></svg>`,
+  settings: `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><line x1="2.2" y1="4.2" x2="13.8" y2="4.2"/><circle cx="5.6" cy="4.2" r="1.5" fill="var(--bg-control)"/><line x1="2.2" y1="8" x2="13.8" y2="8"/><circle cx="10.6" cy="8" r="1.5" fill="var(--bg-control)"/><line x1="2.2" y1="11.8" x2="13.8" y2="11.8"/><circle cx="6.8" cy="11.8" r="1.5" fill="var(--bg-control)"/></svg>`,
+  folder: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 4.2a1.2 1.2 0 0 1 1.2-1.2h3.1l1.4 1.6h5.5a1.2 1.2 0 0 1 1.2 1.2v6a1.2 1.2 0 0 1-1.2 1.2H3a1.2 1.2 0 0 1-1.2-1.2z"/></svg>`
 };
+
+export const COVER_PRESETS = [
+  { label: 'vrtti',     src: 'assets/vrtti-cover.jpg' },
+  { label: 'Yap',       src: 'assets/yap-cover.jpg' },
+  { label: 'Attic',     src: 'assets/attic-cover.jpg' },
+  { label: 'PhoneKeeb', src: 'assets/phonekeeb-cover.jpg' },
+  { label: 'RelayBox',  src: 'assets/relaybox-cover.jpg' },
+  { label: 'SkyMusic',  src: 'assets/skymusic-cover.jpg' },
+  { label: 'Sauna',     src: 'assets/sauna-cover.jpg' }
+];
 
 const UNFEED_COVER = `data:image/svg+xml;utf8,` + encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360">

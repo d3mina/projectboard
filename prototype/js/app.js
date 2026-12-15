@@ -1,12 +1,14 @@
 // Main interactive controller for the ProjectBoard reference prototype (desktop & phone).
 
-import { THEMES, PROJECT_ACCENTS, RESIZE_ICONS, ICONS } from './data.js';
+import { THEMES, PROJECT_ACCENTS, COVER_PRESETS, RESIZE_ICONS, ICONS } from './data.js';
 import {
   THEME_STORAGE_KEY, resolveThemeId, loadTheme, saveTheme,
+  LOCAL_PATHS_STORAGE_KEY, loadLocalPaths, saveLocalPaths, resetLocalPaths,
   uid, loadState, saveState, resetState,
   getActiveWorkspace, getWorkspaceLists,
   firstLinePreview, countOpenTodos,
   toggleMarkdownCheckbox, appendTodoToMarkdown, addTodoToProject,
+  sanitizeSlug, getProjectGithubRepo, updateProjectSettings,
   archiveProject, restoreArchivedProject, moveCard, projectMatches
 } from './state.js';
 import {
@@ -19,6 +21,7 @@ if (window.self !== window.top) {
 }
 
 let appState = loadState();
+let localPaths = loadLocalPaths();
 let activeTheme = loadTheme();
 let themeDdOpen = false;
 let shelfWide = false;
@@ -28,6 +31,9 @@ let searchExpanded = false;
 let ddOpen = false;
 let popMode = null;
 let openMorePid = null;
+let projModal = null;
+let copiedFolderPid = null;
+let copiedFolderTimer = null;
 let draggedColId = null;
 let draggedCard = null;
 
@@ -75,6 +81,7 @@ const sheetBackdropEl = document.getElementById('mobSheetBackdrop');
 const sheetEl = document.getElementById('mobSheet');
 
 const archBackdropEl = document.getElementById('archModalBackdrop');
+const projModalBackdropEl = document.getElementById('projModalBackdrop');
 const galLightboxEl = document.getElementById('galLightbox');
 const singleLightboxEl = document.getElementById('lightbox');
 const singleLightboxImgEl = document.getElementById('lightboxImg');
@@ -144,11 +151,14 @@ function applyTheme(themeId, { persist = true, syncFrame = true } = {}) {
   }
 }
 
-// Mirror theme switches across open tabs and between the desktop host and Phone Preview iframe.
+// Mirror theme switches and per-device local path edits across open tabs and Phone Preview iframe.
 window.addEventListener('storage', ev => {
   if (ev.key === THEME_STORAGE_KEY && ev.newValue) {
     applyTheme(ev.newValue, { persist: false, syncFrame: false });
     if (sheetMode === 'ws' || sheetMode === 'theme') renderMobile();
+  } else if (ev.key === LOCAL_PATHS_STORAGE_KEY) {
+    localPaths = loadLocalPaths();
+    render();
   }
 });
 
@@ -210,7 +220,7 @@ function renderArchiveModal(archivedProjects) {
               return `
                 <div class="arch-item ${peek ? 'peek-open' : ''}">
                   <div class="arch-item-main">
-                    <img class="arch-thumb" src="${escapeHtml(p.cover)}" alt="">
+                    ${p.cover ? `<img class="arch-thumb" src="${escapeHtml(p.cover)}" alt="">` : '<span class="arch-thumb spine-thumb-empty"></span>'}
                     <div class="arch-info">
                       <div class="arch-title-row">
                         <span class="arch-name">${escapeHtml(p.name)}</span>
@@ -393,7 +403,7 @@ function renderShelf(shelvedProjects) {
     <div class="shelf-spines">
       ${shelvedProjects.length === 0 ? `<span class="shelf-empty-v">Empty</span>` : shelvedProjects.map(p => `
         <button class="spine-btn" type="button" style="--accent:${p.accent}" data-open-proj="${p.id}" title="Open ${escapeHtml(p.name)}">
-          <img class="spine-thumb" src="${escapeHtml(p.cover)}" alt="">
+          ${p.cover ? `<img class="spine-thumb" src="${escapeHtml(p.cover)}" alt="">` : '<span class="spine-thumb spine-thumb-empty"></span>'}
           <span class="spine-text">${escapeHtml(p.name)}</span>
         </button>
       `).join('')}
@@ -402,7 +412,7 @@ function renderShelf(shelvedProjects) {
       <div class="shelf-hint">Click <strong>← Open</strong> (or click any narrow spine) to bring a project onto the board.</div>
       ${shelvedProjects.map(p => `
         <div class="shelf-card" draggable="true" data-shelf-drag="${p.id}" style="--accent:${p.accent}">
-          <img class="shelf-card-thumb" src="${escapeHtml(p.cover)}" alt="">
+          ${p.cover ? `<img class="shelf-card-thumb" src="${escapeHtml(p.cover)}" alt="">` : '<span class="shelf-card-thumb spine-thumb-empty"></span>'}
           <div class="shelf-card-body">
             <div class="shelf-card-top">
               <span class="shelf-card-name">${escapeHtml(p.name)}</span>
@@ -414,6 +424,407 @@ function renderShelf(shelvedProjects) {
       `).join('')}
     </div>
   `;
+}
+
+function renderProjectMoreMenuItemsHtml(p, { isMobile = false } = {}) {
+  const hasLocal = !!localPaths[p.id]?.path;
+  return `
+    <button class="col-more-item" type="button" data-open-proj-settings="${p.id}">
+      ${ICONS.settings}
+      <span>Project settings...</span>
+    </button>
+    ${!isMobile ? `
+      <button class="col-more-item desktop-only" type="button" data-open-local-folder="${p.id}">
+        ${ICONS.folder}
+        <span>Local folder...</span>
+        ${hasLocal ? '<span class="col-more-meta">● set</span>' : ''}
+      </button>
+    ` : ''}
+    <div class="col-more-sep"></div>
+    <button class="col-more-item fin" type="button" data-open-archive-confirm="${p.id}|finished">✓ Archive as Finished...</button>
+    <button class="col-more-item can" type="button" data-open-archive-confirm="${p.id}|cancelled">✕ Archive as Cancelled...</button>
+  `;
+}
+
+function formatLocalFolderTooltip(entry) {
+  if (!entry?.path) return '';
+  if (entry.action === 'vscode') return `Open ${entry.path} in VS Code`;
+  if (entry.action === 'custom' && entry.customUri) return `Open ${entry.path}`;
+  if (entry.action === 'copy-cd') return `Copy cd "${entry.path}"`;
+  return `Copy local path: ${entry.path}`;
+}
+
+function copyTextWithFallback(text) {
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).catch(() => {});
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch {}
+  ta.remove();
+}
+
+function toEditorUriPath(rawPath) {
+  const normalized = String(rawPath || '').trim().replace(/\\/g, '/');
+  return normalized.startsWith('/') ? normalized : `/${normalized}`;
+}
+
+function triggerLocalFolderShortcut(pid) {
+  const entry = localPaths[pid];
+  if (!entry?.path) return;
+
+  if (entry.action === 'vscode') {
+    window.location.href = `vscode://file${encodeURI(toEditorUriPath(entry.path))}`;
+    return;
+  }
+  if (entry.action === 'custom' && entry.customUri) {
+    const uri = entry.customUri.includes('{path}')
+      ? entry.customUri.replaceAll('{path}', encodeURI(toEditorUriPath(entry.path)))
+      : entry.customUri;
+    window.location.href = uri;
+    return;
+  }
+
+  const clip = entry.action === 'copy-cd' ? `cd "${entry.path}"` : entry.path;
+  copyTextWithFallback(clip);
+  copiedFolderPid = pid;
+  clearTimeout(copiedFolderTimer);
+  render();
+  copiedFolderTimer = setTimeout(() => {
+    copiedFolderPid = null;
+    render();
+  }, 1300);
+}
+
+// Downscales uploaded cover images on canvas before persisting so multi-megabyte photos
+// do not exceed browser localStorage's ~5MB quota in the standalone prototype.
+function downscaleImageFileToDataUrl(file, maxWidth = 880) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / Math.max(1, img.width));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.84));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function openProjectSettingsModal(pid) {
+  const p = appState.projects[pid];
+  if (!p) return;
+  openMorePid = null;
+  projModal = {
+    mode: 'settings',
+    pid,
+    error: '',
+    draft: {
+      name: p.name,
+      slug: p.id,
+      accent: p.accent || PROJECT_ACCENTS[0].hex,
+      cover: p.cover || '',
+      showUrlInput: Boolean(p.cover && !p.cover.startsWith('data:') && !COVER_PRESETS.some(pr => pr.src === p.cover)),
+      githubRepo: getProjectGithubRepo(p),
+      shelfNote: p.shelfNote || '',
+      workspaceIds: appState.workspaces.filter(w => (w.projectIds || []).includes(pid)).map(w => w.id)
+    }
+  };
+  render();
+  setTimeout(() => document.getElementById('projNameInp')?.focus(), 20);
+}
+
+function openLocalFolderModal(pid) {
+  const p = appState.projects[pid];
+  if (!p) return;
+  openMorePid = null;
+  const existing = localPaths[pid] || {};
+  projModal = {
+    mode: 'local-folder',
+    pid,
+    path: existing.path || '',
+    action: existing.action || 'copy',
+    customUri: existing.customUri || 'cursor://file{path}'
+  };
+  render();
+  setTimeout(() => document.getElementById('localFolderPathInp')?.focus(), 20);
+}
+
+function openArchiveConfirmModal(pid, status) {
+  const p = appState.projects[pid];
+  if (!p) return;
+  openMorePid = null;
+  projModal = {
+    mode: 'archive',
+    pid,
+    status,
+    outcome: ''
+  };
+  render();
+  setTimeout(() => document.getElementById('archOutcomeInp')?.focus(), 20);
+}
+
+function renderProjectModal() {
+  const p = projModal ? appState.projects[projModal.pid] : null;
+  if (!projModal || !p) {
+    projModalBackdropEl.classList.remove('open');
+    projModalBackdropEl.innerHTML = '';
+    return;
+  }
+
+  projModalBackdropEl.classList.add('open');
+
+  if (projModal.mode === 'settings') {
+    const d = projModal.draft;
+    const isPresetAccent = PROJECT_ACCENTS.some(a => a.hex.toLowerCase() === String(d.accent).toLowerCase());
+    projModalBackdropEl.innerHTML = `
+      <form class="proj-modal" data-proj-settings-form role="dialog" aria-label="Project Settings">
+        <div class="proj-modal-head">
+          <div class="proj-modal-title">
+            ${ICONS.settings}
+            <span>Project Settings</span>
+          </div>
+          <button class="tool-ico" type="button" data-close-proj-modal aria-label="Close">✕</button>
+        </div>
+        <div class="proj-modal-body">
+          <div class="proj-cover-preview" id="projCoverPreview" style="--accent:${escapeHtml(d.accent)}">
+            ${d.cover ? `<img id="projCoverPreviewImg" src="${escapeHtml(d.cover)}" alt="">` : ''}
+            <div class="proj-cover-preview-label">
+              <span id="projPreviewTitle">${escapeHtml(d.name || 'Untitled Project')}</span>
+              <span class="col-age">${escapeHtml(d.slug || p.id)}</span>
+            </div>
+          </div>
+
+          <div class="proj-cover-controls">
+            <span class="proj-label">Cover picture</span>
+            <div class="proj-cover-btns">
+              <label class="st-btn proj-file-label">
+                <span>Upload image...</span>
+                <input class="proj-file-input" id="projCoverFileInp" type="file" accept="image/*">
+              </label>
+              <button class="st-btn ${d.showUrlInput ? 'is-active' : ''}" type="button" data-toggle-cover-url>Image URL...</button>
+              ${d.cover ? `<button class="st-btn" type="button" data-clear-proj-cover>Clear cover</button>` : ''}
+            </div>
+            ${d.showUrlInput ? `
+              <input class="field-input" id="projCoverUrlInp" type="text" value="${escapeHtml(d.cover.startsWith('data:') ? '' : d.cover)}" placeholder="https://... or assets/cover.jpg">
+            ` : ''}
+            <div class="proj-cover-presets" aria-label="Cover presets">
+              ${COVER_PRESETS.map(pr => `
+                <button class="proj-preset-btn ${d.cover === pr.src ? 'is-active' : ''}" type="button" data-pick-cover-preset="${escapeHtml(pr.src)}" title="${escapeHtml(pr.label)} cover">
+                  <img src="${escapeHtml(pr.src)}" alt="${escapeHtml(pr.label)}">
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="proj-grid-2">
+            <div class="proj-field">
+              <label class="proj-label" for="projNameInp">Name</label>
+              <input class="field-input" id="projNameInp" type="text" value="${escapeHtml(d.name)}" placeholder="Project title" required>
+            </div>
+            <div class="proj-field">
+              <label class="proj-label" for="projSlugInp">Slug (API &amp; folder)</label>
+              <input class="field-input" id="projSlugInp" type="text" value="${escapeHtml(d.slug)}" placeholder="project-slug">
+            </div>
+          </div>
+
+          <div class="proj-field">
+            <span class="proj-label">Accent color</span>
+            <div class="proj-accent-row">
+              ${PROJECT_ACCENTS.map(a => `
+                <button class="proj-accent-swatch ${String(d.accent).toLowerCase() === a.hex.toLowerCase() ? 'is-active' : ''}" type="button" style="background:${a.hex}" data-pick-proj-accent="${a.hex}" title="${escapeHtml(a.name)}"></button>
+              `).join('')}
+              <input class="proj-color-custom" id="projCustomAccentInp" type="color" value="${escapeHtml(isPresetAccent ? d.accent : (d.accent || '#6699CC'))}" title="Custom accent color">
+            </div>
+          </div>
+
+          <div class="proj-grid-2">
+            <div class="proj-field">
+              <label class="proj-label" for="projGithubInp">GitHub repository</label>
+              <input class="field-input" id="projGithubInp" type="text" value="${escapeHtml(d.githubRepo)}" placeholder="owner/repo (optional)">
+            </div>
+            <div class="proj-field">
+              <label class="proj-label" for="projShelfNoteInp">Shelf note</label>
+              <input class="field-input" id="projShelfNoteInp" type="text" value="${escapeHtml(d.shelfNote)}" placeholder="1-line note when shelved">
+            </div>
+          </div>
+
+          <div class="proj-field">
+            <span class="proj-label">Workspaces</span>
+            <div class="proj-ws-pills">
+              ${appState.workspaces.map(w => `
+                <label class="proj-ws-pill">
+                  <input type="checkbox" value="${escapeHtml(w.id)}" data-proj-ws-chk="${escapeHtml(w.id)}" ${d.workspaceIds.includes(w.id) ? 'checked' : ''}>
+                  <span class="ws-chk-dot" style="background:${w.accent}"></span>
+                  <span>${escapeHtml(w.short)} · ${escapeHtml(w.name)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="proj-error ${projModal.error ? 'is-visible' : ''}" id="projModalError">${escapeHtml(projModal.error || '')}</div>
+        </div>
+        <div class="proj-modal-foot">
+          <span class="proj-hint">Editable here or via PATCH /api/projects/${escapeHtml(p.id)}</span>
+          <div class="proj-modal-foot-right">
+            <button class="st-btn" type="button" data-close-proj-modal>Cancel</button>
+            <button class="st-btn is-active" type="submit">Save</button>
+          </div>
+        </div>
+      </form>
+    `;
+
+    document.getElementById('projNameInp')?.addEventListener('input', ev => {
+      d.name = ev.target.value;
+      const tEl = document.getElementById('projPreviewTitle');
+      if (tEl) tEl.textContent = d.name || 'Untitled Project';
+    });
+    document.getElementById('projSlugInp')?.addEventListener('input', ev => {
+      d.slug = ev.target.value;
+    });
+    document.getElementById('projGithubInp')?.addEventListener('input', ev => {
+      d.githubRepo = ev.target.value;
+    });
+    document.getElementById('projShelfNoteInp')?.addEventListener('input', ev => {
+      d.shelfNote = ev.target.value;
+    });
+    document.getElementById('projCoverUrlInp')?.addEventListener('input', ev => {
+      d.cover = ev.target.value.trim();
+      const prevEl = document.getElementById('projCoverPreview');
+      if (prevEl) {
+        const existingImg = document.getElementById('projCoverPreviewImg');
+        if (d.cover) {
+          if (existingImg) existingImg.src = d.cover;
+          else prevEl.insertAdjacentHTML('afterbegin', `<img id="projCoverPreviewImg" src="${escapeHtml(d.cover)}" alt="">`);
+        } else if (existingImg) {
+          existingImg.remove();
+        }
+      }
+    });
+    document.getElementById('projCustomAccentInp')?.addEventListener('input', ev => {
+      d.accent = ev.target.value;
+      renderProjectModal();
+    });
+    document.getElementById('projCoverFileInp')?.addEventListener('change', async ev => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      try {
+        d.cover = await downscaleImageFileToDataUrl(file);
+        d.showUrlInput = false;
+        projModal.error = '';
+        renderProjectModal();
+      } catch (err) {
+        projModal.error = err?.message || 'Could not load image.';
+        renderProjectModal();
+      }
+    });
+    return;
+  }
+
+  if (projModal.mode === 'local-folder') {
+    const hasSaved = !!localPaths[p.id]?.path;
+    projModalBackdropEl.innerHTML = `
+      <form class="proj-modal is-compact" data-local-folder-form role="dialog" aria-label="Local folder on this device">
+        <div class="proj-modal-head">
+          <div class="proj-modal-title">
+            ${ICONS.folder}
+            <span>Local folder · ${escapeHtml(p.name)}</span>
+          </div>
+          <button class="tool-ico" type="button" data-close-proj-modal aria-label="Close">✕</button>
+        </div>
+        <div class="proj-modal-body">
+          <div class="proj-field">
+            <label class="proj-label" for="localFolderPathInp">Folder path on this device</label>
+            <input class="field-input" id="localFolderPathInp" type="text" value="${escapeHtml(projModal.path)}" placeholder="e.g. D:\\PROJECTS\\${escapeHtml(p.id)} or /d/PROJECTS/${escapeHtml(p.id)}">
+            <span class="proj-hint">Saved only in this browser's localStorage so each workstation, VM, or laptop keeps its own path.</span>
+          </div>
+          <div class="proj-field">
+            <label class="proj-label" for="localFolderActionSel">Header folder button action</label>
+            <select class="field-input" id="localFolderActionSel">
+              <option value="copy" ${projModal.action === 'copy' ? 'selected' : ''}>Copy path to clipboard</option>
+              <option value="copy-cd" ${projModal.action === 'copy-cd' ? 'selected' : ''}>Copy cd "&lt;path&gt;" command</option>
+              <option value="vscode" ${projModal.action === 'vscode' ? 'selected' : ''}>Open in VS Code (vscode://file/...)</option>
+              <option value="custom" ${projModal.action === 'custom' ? 'selected' : ''}>Custom editor URI template</option>
+            </select>
+          </div>
+          ${projModal.action === 'custom' ? `
+            <div class="proj-field">
+              <label class="proj-label" for="localFolderUriInp">Editor URI template ({path} placeholder)</label>
+              <input class="field-input" id="localFolderUriInp" type="text" value="${escapeHtml(projModal.customUri)}" placeholder="cursor://file{path}">
+            </div>
+          ` : ''}
+        </div>
+        <div class="proj-modal-foot">
+          ${hasSaved ? `<button class="st-btn can-btn" type="button" data-clear-local-folder>Clear</button>` : '<span></span>'}
+          <div class="proj-modal-foot-right">
+            <button class="st-btn" type="button" data-close-proj-modal>Cancel</button>
+            <button class="st-btn is-active" type="submit">Save</button>
+          </div>
+        </div>
+      </form>
+    `;
+
+    document.getElementById('localFolderPathInp')?.addEventListener('input', ev => {
+      projModal.path = ev.target.value;
+    });
+    document.getElementById('localFolderActionSel')?.addEventListener('change', ev => {
+      projModal.action = ev.target.value;
+      renderProjectModal();
+    });
+    document.getElementById('localFolderUriInp')?.addEventListener('input', ev => {
+      projModal.customUri = ev.target.value;
+    });
+    return;
+  }
+
+  if (projModal.mode === 'archive') {
+    const isFin = projModal.status === 'finished';
+    const fallback = firstLinePreview(p) || p.shelfNote || (isFin ? 'Completed.' : 'Cancelled.');
+    projModalBackdropEl.innerHTML = `
+      <form class="proj-modal is-compact" data-archive-confirm-form role="dialog" aria-label="Archive Project">
+        <div class="proj-modal-head">
+          <div class="proj-modal-title">
+            <span>${isFin ? '✓ Archive as Finished' : '✕ Archive as Cancelled'} · ${escapeHtml(p.name)}</span>
+          </div>
+          <button class="tool-ico" type="button" data-close-proj-modal aria-label="Close">✕</button>
+        </div>
+        <div class="proj-modal-body">
+          <div class="proj-field">
+            <label class="proj-label" for="archOutcomeInp">${isFin ? 'Outcome summary (optional)' : 'Reason / summary (optional)'}</label>
+            <input class="field-input" id="archOutcomeInp" type="text" value="${escapeHtml(projModal.outcome)}" placeholder="${escapeHtml(fallback)}">
+            <span class="proj-hint">Moves ${escapeHtml(p.name)} out of active workspaces and the Shelf into Archive (restorable anytime).</span>
+          </div>
+        </div>
+        <div class="proj-modal-foot">
+          <span></span>
+          <div class="proj-modal-foot-right">
+            <button class="st-btn" type="button" data-close-proj-modal>Cancel</button>
+            <button class="st-btn ${isFin ? 'fin-btn' : 'can-btn'}" type="submit">${isFin ? '✓ Archive as Finished' : '✕ Archive as Cancelled'}</button>
+          </div>
+        </div>
+      </form>
+    `;
+
+    document.getElementById('archOutcomeInp')?.addEventListener('input', ev => {
+      projModal.outcome = ev.target.value;
+    });
+  }
 }
 
 function enterSolo(pid) {
@@ -449,7 +860,7 @@ function renderMobile() {
     mobShellEl.innerHTML = `
       <article class="solo-frame" style="--accent:${p.accent}">
         <div class="solo-cover">
-          <img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+          ${p.cover ? `<img src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">` : ''}
           <div class="solo-cover-bottom">
             <h2 class="solo-title">${escapeHtml(p.name)}</h2>
             <span class="col-age">${escapeHtml(p.updated)}</span>
@@ -465,10 +876,9 @@ function renderMobile() {
       <button class="mbtn active" type="button" data-exit-solo>← Back</button>
       <div class="mob-bar-right">
         <div class="col-more-wrap">
-          <button class="mbtn ico" type="button" data-toggle-more="${p.id}" title="Archive project">⋯</button>
+          <button class="mbtn ico" type="button" data-toggle-more="${p.id}" title="Project settings and actions">⋯</button>
           <div class="col-more-menu solo-more-menu ${openMorePid === p.id ? 'open' : ''}">
-            <button class="col-more-item fin" type="button" data-archive-proj="${p.id}|finished">✓ Archive as Finished</button>
-            <button class="col-more-item can" type="button" data-archive-proj="${p.id}|cancelled">✕ Archive as Cancelled</button>
+            ${renderProjectMoreMenuItemsHtml(p, { isMobile: true })}
           </div>
         </div>
         <button class="mbtn" type="button" data-solo-shelve="${p.id}">Shelve →</button>
@@ -499,11 +909,11 @@ function renderMobile() {
       const showTodos = todosOpenIds.has(p.id);
       const openTodos = countOpenTodos(p);
       const liveAi = (p.aiSessions || []).find(s => s.status === 'running' || s.status === 'input');
-      const openPrs = (p.github?.prs || []).filter(pr => pr.state !== 'merged').length;
+      const openPrs = p.githubDisabled ? 0 : (p.github?.prs || []).filter(pr => pr.state !== 'merged').length;
       return `
         <article class="ov-item ${showTodos ? 'with-todos' : ''}" style="--accent:${p.accent}">
           <div class="ov-header" data-toggle-ov-todos="${p.id}">
-            <img class="ov-bg" src="${escapeHtml(p.cover)}" alt="">
+            ${p.cover ? `<img class="ov-bg" src="${escapeHtml(p.cover)}" alt="">` : ''}
             <div class="ov-row1">
               <div class="ov-title">
                 <i class="col-dot"></i>
@@ -642,7 +1052,7 @@ function renderMobile() {
         ? `<div class="sheet-empty">Shelf is empty.</div>`
         : shelvedProjects.map(p => `
           <button class="sheet-opt" type="button" data-unshelve-mob="${p.id}">
-            <img class="sheet-thumb" src="${escapeHtml(p.cover)}" alt="">
+            ${p.cover ? `<img class="sheet-thumb" src="${escapeHtml(p.cover)}" alt="">` : '<span class="sheet-thumb spine-thumb-empty"></span>'}
             <div class="sheet-opt-grow">
               <div class="sheet-opt-name">${escapeHtml(p.name)}</div>
               <div class="sheet-opt-note">${escapeHtml(p.shelfNote || '')}</div>
@@ -666,20 +1076,28 @@ function render(opts = {}) {
   rowEl.innerHTML = openProjects.map((p, idx) => {
     const w = Math.max(185, Math.min(820, Number(ws.widths?.[p.id]) || 340));
     const pMatch = projectMatches(p, term);
+    const localEntry = localPaths[p.id];
+    const isCopied = copiedFolderPid === p.id;
     return `
-      <article class="pcol ${term && !pMatch ? 'search-miss' : ''}" id="col-${p.id}" data-col-id="${p.id}" style="--accent:${p.accent}; --col-w:${w}px;">
+      <article class="pcol ${term && !pMatch ? 'search-miss' : ''} ${openMorePid === p.id ? 'menu-open' : ''}" id="col-${p.id}" data-col-id="${p.id}" style="--accent:${p.accent}; --col-w:${w}px;">
         <div class="col-cover" draggable="true" data-col-drag="${p.id}">
-          <img class="col-cover-img" src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">
+          <div class="col-cover-media">
+            ${p.cover ? `<img class="col-cover-img" src="${escapeHtml(p.cover)}" alt="${escapeHtml(p.name)}">` : ''}
+          </div>
           <div class="col-cover-top">
             <div class="col-top-btns">
+              ${localEntry?.path ? `
+                <button class="col-hdr-btn desktop-only ${isCopied ? 'is-copied' : ''}" type="button" data-trigger-local-folder="${p.id}" title="${escapeHtml(formatLocalFolderTooltip(localEntry))}">
+                  ${isCopied ? '✓ Copied' : ICONS.folder}
+                </button>
+              ` : ''}
               ${idx > 0 ? `<button class="col-hdr-btn" type="button" data-col-step="${p.id}|-1" title="Move left">←</button>` : ''}
               ${idx < openProjects.length - 1 ? `<button class="col-hdr-btn" type="button" data-col-step="${p.id}|1" title="Move right">→</button>` : ''}
               <button class="col-hdr-btn" type="button" data-shelve="${p.id}">Shelve →</button>
               <div class="col-more-wrap">
-                <button class="col-hdr-btn" type="button" data-toggle-more="${p.id}" title="Archive as Finished or Cancelled">⋯</button>
+                <button class="col-hdr-btn" type="button" data-toggle-more="${p.id}" title="Project settings and actions">⋯</button>
                 <div class="col-more-menu ${openMorePid === p.id ? 'open' : ''}">
-                  <button class="col-more-item fin" type="button" data-archive-proj="${p.id}|finished">✓ Archive as Finished</button>
-                  <button class="col-more-item can" type="button" data-archive-proj="${p.id}|cancelled">✕ Archive as Cancelled</button>
+                  ${renderProjectMoreMenuItemsHtml(p, { isMobile: false })}
                 </div>
               </div>
             </div>
@@ -700,6 +1118,7 @@ function render(opts = {}) {
   renderShelf(shelvedProjects);
   renderMinimap();
   renderArchiveModal(archivedProjects);
+  renderProjectModal();
   renderGalleryLightbox();
   bindRowInteractions();
   renderMobile();
@@ -974,8 +1393,59 @@ function applyQuickResize(variant) {
   render();
 }
 
-// Inline "+ Add todo..." forms
+// Inline "+ Add todo..." and Project Modal forms
 document.addEventListener('submit', e => {
+  const settingsForm = e.target.closest('[data-proj-settings-form]');
+  if (settingsForm && projModal?.mode === 'settings') {
+    e.preventDefault();
+    const res = updateProjectSettings(appState, projModal.pid, projModal.draft, localPaths);
+    if (!res.ok) {
+      projModal.error = res.error;
+      renderProjectModal();
+      return;
+    }
+    if (soloProjectId === projModal.pid) {
+      const { ws } = getWorkspaceLists(appState);
+      soloProjectId = (ws.projectIds || []).includes(res.id) ? res.id : null;
+    }
+    projModal = null;
+    saveState(appState);
+    saveLocalPaths(localPaths);
+    render();
+    return;
+  }
+
+  const folderForm = e.target.closest('[data-local-folder-form]');
+  if (folderForm && projModal?.mode === 'local-folder') {
+    e.preventDefault();
+    const cleanPath = String(projModal.path || '').trim();
+    if (cleanPath) {
+      localPaths[projModal.pid] = {
+        path: cleanPath,
+        action: projModal.action || 'copy',
+        customUri: String(projModal.customUri || '').trim()
+      };
+    } else {
+      delete localPaths[projModal.pid];
+    }
+    projModal = null;
+    saveLocalPaths(localPaths);
+    render();
+    return;
+  }
+
+  const archForm = e.target.closest('[data-archive-confirm-form]');
+  if (archForm && projModal?.mode === 'archive') {
+    e.preventDefault();
+    const { pid, status, outcome } = projModal;
+    archiveProject(appState, pid, status, outcome);
+    if (soloProjectId === pid) soloProjectId = null;
+    projModal = null;
+    saveState(appState);
+    render();
+    return;
+  }
+
   const cardForm = e.target.closest('[data-add-todo-card]');
   if (cardForm) {
     e.preventDefault();
@@ -1024,6 +1494,16 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && themeDdOpen) {
     themeDdOpen = false;
     renderThemeSwitcher();
+    return;
+  }
+  if (e.key === 'Escape' && projModal) {
+    projModal = null;
+    renderProjectModal();
+    return;
+  }
+  if (e.key === 'Escape' && openMorePid) {
+    openMorePid = null;
+    render();
     return;
   }
   if (e.key === 'Escape' && archModalOpen) {
@@ -1165,13 +1645,68 @@ document.addEventListener('click', e => {
     render();
     return;
   }
-  const archAct = e.target.closest('[data-archive-proj]');
-  if (archAct) {
-    const [pid, status] = archAct.dataset.archiveProj.split('|');
-    archiveProject(appState, pid, status);
-    openMorePid = null;
-    if (soloProjectId === pid) soloProjectId = null;
-    saveState(appState);
+  const openSettingsBtn = e.target.closest('[data-open-proj-settings]');
+  if (openSettingsBtn) {
+    openProjectSettingsModal(openSettingsBtn.dataset.openProjSettings);
+    return;
+  }
+  const openFolderBtn = e.target.closest('[data-open-local-folder]');
+  if (openFolderBtn) {
+    openLocalFolderModal(openFolderBtn.dataset.openLocalFolder);
+    return;
+  }
+  const triggerFolderBtn = e.target.closest('[data-trigger-local-folder]');
+  if (triggerFolderBtn) {
+    triggerLocalFolderShortcut(triggerFolderBtn.dataset.triggerLocalFolder);
+    return;
+  }
+  const openArchConfirm = e.target.closest('[data-open-archive-confirm]');
+  if (openArchConfirm) {
+    const [pid, status] = openArchConfirm.dataset.openArchiveConfirm.split('|');
+    openArchiveConfirmModal(pid, status);
+    return;
+  }
+  if (e.target.closest('[data-close-proj-modal]') || e.target === projModalBackdropEl) {
+    projModal = null;
+    renderProjectModal();
+    return;
+  }
+  if (e.target.closest('[data-toggle-cover-url]') && projModal?.mode === 'settings') {
+    projModal.draft.showUrlInput = !projModal.draft.showUrlInput;
+    renderProjectModal();
+    if (projModal.draft.showUrlInput) setTimeout(() => document.getElementById('projCoverUrlInp')?.focus(), 20);
+    return;
+  }
+  if (e.target.closest('[data-clear-proj-cover]') && projModal?.mode === 'settings') {
+    projModal.draft.cover = '';
+    renderProjectModal();
+    return;
+  }
+  const pickCoverPreset = e.target.closest('[data-pick-cover-preset]');
+  if (pickCoverPreset && projModal?.mode === 'settings') {
+    projModal.draft.cover = pickCoverPreset.dataset.pickCoverPreset;
+    renderProjectModal();
+    return;
+  }
+  const pickAccent = e.target.closest('[data-pick-proj-accent]');
+  if (pickAccent && projModal?.mode === 'settings') {
+    projModal.draft.accent = pickAccent.dataset.pickProjAccent;
+    renderProjectModal();
+    return;
+  }
+  const wsChk = e.target.closest('[data-proj-ws-chk]');
+  if (wsChk && projModal?.mode === 'settings') {
+    const wid = wsChk.dataset.projWsChk;
+    const cur = new Set(projModal.draft.workspaceIds);
+    if (wsChk.checked) cur.add(wid);
+    else cur.delete(wid);
+    projModal.draft.workspaceIds = [...cur];
+    return;
+  }
+  if (e.target.closest('[data-clear-local-folder]') && projModal?.mode === 'local-folder') {
+    delete localPaths[projModal.pid];
+    projModal = null;
+    saveLocalPaths(localPaths);
     render();
     return;
   }
@@ -1512,12 +2047,15 @@ singleLightboxEl.addEventListener('click', () => singleLightboxEl.classList.remo
 
 document.getElementById('btnReset')?.addEventListener('click', () => {
   appState = resetState();
+  localPaths = resetLocalPaths();
   editingKey = null;
   searchQuery = '';
   searchFieldEl.value = '';
   setSearchOpen(false);
   popMode = null;
   openMorePid = null;
+  projModal = null;
+  copiedFolderPid = null;
   expandedMoreSet.clear();
   expandedAiIds.clear();
   archModalOpen = false;

@@ -120,8 +120,11 @@ The desktop viewport is organized into three horizontal zones:
 - **Outer Frame:** `border-radius: 10px` surface (`var(--bg-column)`) with a thin accent-tinted border (`1px solid color-mix(in srgb, var(--accent) var(--col-accent-mix), var(--border))`).
 - **Picture Header (`122px`):** Full-bleed cover image with theme-aware gradient scrim (`var(--cover-scrim)`).
   - **Bottom overlay:** Project title on left, relative last-updated badge (`4h ago`, `5d ago`) on right.
-  - **Top-right hover/action pills:** `←` / `→` step reorder (in addition to header drag-and-drop), `Shelve →`, an optional per-device local-folder shortcut pill when configured on that desktop, and a quiet `⋯` menu containing `Local folder on this device...`, `✓ Archive as Finished`, and `✕ Archive as Cancelled`.
-  - **Per-Device Local Folder Shortcut (`> 768px` only):** Stored strictly in browser `localStorage` (`localPaths[slug]`, never sent to the server and omitted on phones) so each workstation, VM, or laptop remembers its own disk path for a project. Because browser sandboxes block opening raw `file://` directories from `https://`, clicking the header's folder shortcut copies the path (or `cd <path>`) in one click or launches a configured editor URI scheme such as `vscode://file/...`.
+  - **Top-right hover/action pills:** Optional per-device local-folder shortcut pill when configured on that desktop, `←` / `→` step reorder (in addition to header drag-and-drop), `Shelve →`, and the `⋯` **Project Menu** button.
+  - **`⋯` Project Menu & Settings Dialog (UI <-> Agent API Parity):** Clicking `⋯` opens the project's settings and lifecycle menu:
+    - `Project settings...` opens a compact dialog/sheet for all shared project fields (every field is equally editable by the user in this dialog or by an agent via REST API): **Name** (`title` + optional `slug` rename), **Cover picture** (upload image file, pick/paste cover, or clear), **Accent color** swatches, **GitHub repo** (`owner/repo`, or blank), **Shelf note** (1-line note shown in the widened Shelf), and **Workspaces** membership checkboxes.
+    - `Local folder on this device...` *(desktop `> 768px` only)* configures the per-browser local disk path (`localPaths[slug]` in `localStorage`, never sent to the server and omitted on phones) plus optional editor URI template (`vscode://file/{path}`). Clicking the header's folder shortcut copies the path in one click or opens the configured editor URI.
+    - Divider, followed by `✓ Archive as Finished...` (with optional 1-line outcome summary) and `✕ Archive as Cancelled...` (with optional 1-line reason).
 - **Individual Column Resize Gutter (`14px`):** Placed after each column; dragging resizes that column (`185px`–`820px`) while updating the Minimap proportions live. Double-clicking a gutter resets that column to `340px`.
 
 ### 3.4 Right-Edge Sticky Shelf (`Shelf / Shelve / Open`)
@@ -191,7 +194,7 @@ While 27″ desktop is the primary workspace, phone is a first-class companion f
    - **In Overview (strictly 4 controls):**
      - Left: `[● ALL ▾]` Workspace selector (opens Workspaces bottom sheet, with `Theme` and `🗄 Archive` tucked at the bottom of that sheet).
      - Right: `[Todos Toggle Icon]` (binary expand/collapse `With Todos` across all visible projects), `[Search Icon]` (toggles sticky top search input + Archive ghost hits), and `[Shelf Icon + Count]` (opens Shelf bottom sheet to open shelved projects).
-   - **In Focus Alone:** `[← Back]` on the left; `[⋯]` (Archive as Finished/Cancelled) and `[Shelve →]` on the right.
+   - **In Focus Alone:** `[← Back]` on the left; `[⋯]` (opens the Project Menu: `Project settings...` + `✓ Archive as Finished...` / `✕ Archive as Cancelled...`, omitting the desktop-only local folder option) and `[Shelve →]` on the right.
 
 ---
 
@@ -368,8 +371,8 @@ When archived (`Finished` or `Cancelled`), `archive` stores:
   - `GET /api/projects` — Compact project index (`slug`, `title`, `workspaces`, `shelfNote`, open-todo count, last activity; `?includeArchived=true`) for cheap agent status checks.
   - `GET /api/projects/{slug}` — Full single project (metadata, card contents, GitHub & AI feeds, photo URLs; works for archived `Peek` too).
   - `POST /api/projects` — Create project (`slug`, `title`, `accent`, optional `github`, target `workspaces[]`, and optional initial text card files in one call; auto-joins `autoIncludeNew` workspaces).
-  - `PATCH /api/projects/{slug}` — Partial update (`title`, `accent`, `shelfNote`, `github`, `cards[]` order, or slug rename).
-  - `POST /api/projects/{slug}/archive` — `{ state: "finished" | "cancelled", summary }` (moves folder to `_board/archive/` and cleans up `vrtti` notes).
+  - `PATCH /api/projects/{slug}` - Partial update matching every shared field in `Project settings` (`title`, `slug` rename, `accent`, `shelfNote`, `github`, `cards[]` order, and optional `workspaces[]` membership array so an agent can update workspace membership in one call).
+  - `POST /api/projects/{slug}/archive` - `{ state: "finished" | "cancelled", summary }` (moves folder to `_board/archive/` and cleans up `vrtti` notes).
   - `POST /api/projects/{slug}/restore` — Restores folder back to `_board/projects/` and re-syncs notes to `vrtti`.
 - **Text Card Files & Quick Todos**
   - `GET /api/projects/{slug}/files/{filename}` — Read `.md` / `.txt` / `.html` card content.
@@ -378,8 +381,8 @@ When archived (`Finished` or `Cancelled`), `archive` stores:
   - `POST /api/projects/{slug}/files/{filename}/move` — `{ targetProject }` (move freeform card across projects).
   - `POST /api/projects/{slug}/todos` & `PATCH /api/projects/{slug}/todos` — Append `- [ ]` todos or toggle `[ ]` ↔ `[x]` without rewriting entire Markdown files by hand.
 - **Media & External Feeds**
-  - `PUT /api/projects/{slug}/cover` — Upload cover image.
-  - `POST /api/projects/{slug}/photos` & `DELETE /api/projects/{slug}/photos/{filename}` — Upload/remove Bento gallery images (served via `GET /api/projects/{slug}/media/{path}`).
+  - `PUT /api/projects/{slug}/cover` & `DELETE /api/projects/{slug}/cover` - Upload/replace or clear the project cover image.
+  - `POST /api/projects/{slug}/photos` & `DELETE /api/projects/{slug}/photos/{filename}` - Upload/remove Bento gallery images (served via `GET /api/projects/{slug}/media/{path}`).
   - `POST /api/projects/{slug}/ai` — Upsert an AI agent conversation entry by `id` into `.feeds/ai.json`.
   - `POST /api/projects/{slug}/github/refresh` — Trigger an on-demand GitHub GraphQL pull into `.feeds/github.json`.
 
@@ -395,7 +398,7 @@ When archived (`Finished` or `Cancelled`), `archive` stores:
    - Flesh out concrete request/response JSON shapes (e.g., how `PATCH .../todos` identifies a checklist line cleanly, and clear human/agent-readable validation errors).
 3. **GitHub Polling Cadence & Refresh UX:**
    - Tune background polling intervals, manual refresh action, and quiet stale/error indicators when offline or rate-limited.
-4. **In-App Project & Gallery Authoring Flows:**
-   - UI flows for creating/renaming projects, picking Mariana accents, uploading cover images and Bento gallery photos (including snapping/uploading from a phone), binding `"github": "owner/repo"`, and editing photo captions.
+4. **In-App Bento Gallery Authoring Flows:**
+   - UI flows for uploading/removing Bento gallery photos (including snapping/uploading from a phone) and editing photo captions (project settings, cover upload, accent, GitHub binding, workspace membership, and archive summaries are now handled via the `⋯` Project Menu).
 5. **Real-Device Phone Refinements:**
    - Ergonomic adjustments after daily pocket use of the 2-state overview + `Focus Alone` + bottom thumb bar.

@@ -4,6 +4,9 @@ import { buildDefaultState, DEFAULT_THEME, THEMES } from './data.js';
 
 export const STORAGE_KEY = 'projectboard_prototype_state';
 export const THEME_STORAGE_KEY = 'projectboard_prototype_theme';
+// Local project folder paths stay under their own per-browser key because disk locations
+// differ across workstations, VMs, and laptops and never sync to the ProjectBoard server.
+export const LOCAL_PATHS_STORAGE_KEY = 'projectboard_prototype_local_paths';
 
 export function resolveThemeId(id) {
   return THEMES.some(t => t.id === id) ? id : DEFAULT_THEME;
@@ -56,6 +59,134 @@ export function resetState() {
     // Ignore storage errors in restricted browsing modes.
   }
   return buildDefaultState();
+}
+
+export function loadLocalPaths() {
+  try {
+    const raw = localStorage.getItem(LOCAL_PATHS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveLocalPaths(map) {
+  try {
+    localStorage.setItem(LOCAL_PATHS_STORAGE_KEY, JSON.stringify(map || {}));
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
+}
+
+export function resetLocalPaths() {
+  try {
+    localStorage.removeItem(LOCAL_PATHS_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors in restricted browsing modes.
+  }
+  return {};
+}
+
+export function sanitizeSlug(raw) {
+  return String(raw ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export function getProjectGithubRepo(p) {
+  if (!p || p.githubDisabled) return '';
+  return p.github?.repo || p.git?.repo || '';
+}
+
+// Applies shared project settings (mirroring PATCH /api/projects/{slug} + PUT/DELETE .../cover).
+export function updateProjectSettings(st, currentId, patch, localPaths) {
+  const p = st.projects[currentId];
+  if (!p) return { ok: false, error: 'Project not found.' };
+
+  const cleanName = String(patch.name ?? '').trim();
+  if (!cleanName) return { ok: false, error: 'Project name cannot be empty.' };
+
+  const nextSlug = sanitizeSlug(patch.slug ?? currentId);
+  if (!nextSlug) return { ok: false, error: 'Slug must use lowercase letters, numbers, or hyphens.' };
+  if (nextSlug !== currentId && st.projects[nextSlug]) {
+    return { ok: false, error: `A project with slug "${nextSlug}" already exists.` };
+  }
+
+  const wsIds = Array.isArray(patch.workspaceIds) ? patch.workspaceIds : null;
+  if (wsIds && wsIds.length === 0) {
+    return { ok: false, error: 'Keep the project in at least one workspace (or archive it instead).' };
+  }
+
+  p.name = cleanName;
+  if (patch.accent) p.accent = patch.accent;
+  if (typeof patch.cover === 'string') p.cover = patch.cover.trim();
+  if (typeof patch.shelfNote === 'string') p.shelfNote = patch.shelfNote.trim();
+
+  if (typeof patch.githubRepo === 'string') {
+    const repo = patch.githubRepo.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '');
+    if (!repo) {
+      p.githubDisabled = true;
+    } else {
+      p.githubDisabled = false;
+      if (p.git) p.git.repo = repo;
+      if (p.github) p.github.repo = repo;
+      if (!p.git && !p.github) {
+        p.git = {
+          repo,
+          branch: 'main',
+          commits: [{ sha: 'HEAD', msg: `Connected GitHub repository ${repo}`, age: 'now' }]
+        };
+      }
+      p.cards = p.cards || [];
+      if (p.git && !p.cards.some(c => c.kind === 'commits')) {
+        p.cards.push({ id: uid('commits'), kind: 'commits', raw: '' });
+      }
+    }
+  }
+
+  let finalId = currentId;
+  if (nextSlug !== currentId) {
+    delete st.projects[currentId];
+    p.id = nextSlug;
+    st.projects[nextSlug] = p;
+    st.workspaces.forEach(w => {
+      w.projectIds = (w.projectIds || []).map(id => (id === currentId ? nextSlug : id));
+      w.shelvedIds = (w.shelvedIds || []).map(id => (id === currentId ? nextSlug : id));
+      if (w.widths && Object.prototype.hasOwnProperty.call(w.widths, currentId)) {
+        w.widths[nextSlug] = w.widths[currentId];
+        delete w.widths[currentId];
+      }
+    });
+    if (localPaths && Object.prototype.hasOwnProperty.call(localPaths, currentId)) {
+      localPaths[nextSlug] = localPaths[currentId];
+      delete localPaths[currentId];
+    }
+    finalId = nextSlug;
+  }
+
+  if (wsIds) {
+    const selected = new Set(wsIds);
+    st.workspaces.forEach(w => {
+      const has = (w.projectIds || []).includes(finalId);
+      if (selected.has(w.id) && !has) {
+        w.projectIds = w.projectIds || [];
+        w.projectIds.push(finalId);
+        w.widths = w.widths || {};
+        if (!w.widths[finalId]) w.widths[finalId] = 340;
+      } else if (!selected.has(w.id) && has) {
+        w.projectIds = w.projectIds.filter(id => id !== finalId);
+        w.shelvedIds = (w.shelvedIds || []).filter(id => id !== finalId);
+      }
+    });
+  }
+
+  p.updated = 'Just now';
+  return { ok: true, id: finalId };
 }
 
 export function getActiveWorkspace(st) {
@@ -194,16 +325,16 @@ export function cardMatchesTerm(p, card, term) {
   if (!term) return false;
   if (!card.kind) return (card.raw || '').toLowerCase().includes(term);
   if (card.kind === 'commits') {
-    return !!p.git && (
+    return !p.githubDisabled && !!p.git && (
       p.git.branch.toLowerCase().includes(term) ||
       p.git.commits.some(cm => cm.msg.toLowerCase().includes(term) || cm.sha.includes(term))
     );
   }
   if (card.kind === 'prs') {
-    return !!p.github?.prs?.some(pr => pr.title.toLowerCase().includes(term) || `#${pr.num}`.includes(term));
+    return !p.githubDisabled && !!p.github?.prs?.some(pr => pr.title.toLowerCase().includes(term) || `#${pr.num}`.includes(term));
   }
   if (card.kind === 'issues') {
-    return !!p.github?.issues?.some(is =>
+    return !p.githubDisabled && !!p.github?.issues?.some(is =>
       is.title.toLowerCase().includes(term) ||
       `#${is.num}`.includes(term) ||
       (is.label || '').toLowerCase().includes(term)
