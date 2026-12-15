@@ -1,0 +1,16 @@
+services:
+  projectboard:
+    build: .
+    container_name: projectboard
+    restart: unless-stopped
+    ports:
+      # Bind to localhost by default so Caddy handles HTTPS in front.
+      - "127.0.0.1:8080:8080"
+    environment:
+      PROJECTBOARD_DATA_DIR: /data/_board
+      PROJECTBOARD_TOKEN: ${PROJECTBOARD_TOKEN:-}
+      # Optional: leave blank to pull public GitHub repos without a token.
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      PROJECTBOARD_GITHUB_POLL_MINUTES: ${PROJECTBOARD_GITHUB_POLL_MINUTES:-15}
+    volumes:
+      - ./_board:/data/_board

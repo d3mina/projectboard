@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProjectBoard</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314141E'/%3E%3Crect x='5' y='6' width='6' height='20' rx='2' fill='%23F9AE58'/%3E%3Crect x='13' y='6' width='6' height='15' rx='2' fill='%2399C794'/%3E%3Crect x='21' y='6' width='6' height='18' rx='2' fill='%236699CC'/%3E%3C/svg%3E">
+<script>
+  // Apply saved theme before stylesheets paint to prevent a flash of the default palette.
+  try {
+    const t = localStorage.getItem('projectboard_theme');
+    if (t) document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<link rel="stylesheet" href="/css/theme.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/cards.css">
+<link rel="stylesheet" href="/css/mobile.css">
+<link rel="stylesheet" href="/css/app-live.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <span class="brand-badge">ProjectBoard</span>
+      <span class="sync-pill" id="syncPill" aria-live="polite"></span>
+    </div>
+    <div class="top-actions">
+      <button class="st-btn is-active" id="btnNewProjectTop" type="button" data-open-new-project>+ Project</button>
+      <div class="theme-dd-wrap" id="themeDdWrap">
+        <button class="st-btn" id="themeDdBtn" type="button" title="Switch theme" aria-haspopup="menu" aria-expanded="false"></button>
+        <div class="theme-dd-menu" id="themeDdMenu" role="menu"></div>
+      </div>
+      <button class="st-btn" id="btnRefreshBoard" type="button" title="Reload from disk">↻</button>
+      <button class="st-btn" id="btnLogout" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <!-- Desktop Shell (> 768px) -->
+  <div class="app-body">
+    <nav class="ws-rail" id="wsRail" aria-label="Workspaces"></nav>
+    <div class="ws-popover" id="wsPopover" role="dialog"></div>
+
+    <div class="center-col">
+      <div class="minimap-row" id="minimapRow">
+        <div class="resize-dropdown-wrap" id="resizeDdWrap">
+          <button class="resize-dd-trigger" id="resizeDdBtn" type="button" title="Column width presets"></button>
+          <div class="resize-dd-menu" id="resizeDdMenu" role="menu"></div>
+        </div>
+
+        <div class="minimap-track" id="minimapTrack" title="Wheel or drag to scroll horizontally">
+          <div class="mm-segs" id="minimapSegs"></div>
+          <div class="mm-lens" id="minimapLens"></div>
+        </div>
+
+        <div class="mm-search-box" id="searchBox">
+          <button class="mm-search-btn" id="searchBtn" type="button" title="Search (/)"></button>
+          <input class="mm-search-field" id="searchField" type="text" placeholder="Filter..." aria-label="Search">
+        </div>
+
+        <div class="mm-height-resizer" id="mmHeightResizer" title="Drag to resize Minimap height"></div>
+      </div>
+
+      <div id="centerNotice"></div>
+
+      <main class="row-scroller" id="rowScroller">
+        <section class="single-row" id="singleRow" aria-label="Project columns"></section>
+      </main>
+    </div>
+
+    <aside class="shelf" id="shelf" aria-label="Project Shelf"></aside>
+  </div>
+
+  <!-- Phone Shell (<= 768px): 2-State Overview + Focus Alone -->
+  <main class="mob-shell" id="mobShell"></main>
+  <nav class="mob-bar" id="mobBar" aria-label="Mobile controls"></nav>
+
+  <div class="mob-sheet-backdrop" id="mobSheetBackdrop">
+    <div class="mob-sheet" id="mobSheet" role="dialog"></div>
+  </div>
+
+  <div class="arch-modal-backdrop" id="archModalBackdrop"></div>
+  <div class="proj-modal-backdrop" id="projModalBackdrop"></div>
+  <div class="gal-lightbox" id="galLightbox" role="dialog" aria-label="Photo Gallery"></div>
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Preview"></div>
+
+  <!-- Auth token login gate (shown only when PROJECTBOARD_TOKEN is configured and browser is signed out) -->
+  <div class="auth-gate-backdrop" id="authGate" role="dialog" aria-modal="true" aria-label="Sign in to ProjectBoard">
+    <form class="auth-gate-card" id="authLoginForm">
+      <div class="auth-gate-title">ProjectBoard</div>
+      <p class="auth-gate-sub">Enter your <code>PROJECTBOARD_TOKEN</code> to unlock this board on this browser.</p>
+      <input class="field-input" id="authTokenInput" type="password" autocomplete="current-password" placeholder="Bearer token..." required>
+      <div class="proj-error" id="authError"></div>
+      <button class="st-btn is-active auth-submit-btn" type="submit">Unlock Board</button>
+    </form>
+  </div>
+
+  <!-- Shared hidden file input for adding Bento gallery photos -->
+  <input id="photoUploadInput" type="file" accept="image/*" multiple hidden>
+
+  <div class="pb-toast" id="pbToast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

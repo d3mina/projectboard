@@ -1,0 +1,1147 @@
+/* Semantic design tokens & full-look themes sourced from real production design systems:
+   Yap Midnight, Linear (Dark & Light), Vercel Geist Dark, Raycast Dark, GitHub Primer Dark,
+   Notion Light, Apple/Things 3 Light, and Editorial Desk.
+   Every theme stays near-neutral on surfaces and text (zero colored-glass screen tint).
+   Text containers avoid CSS transforms, opacity layers, and backdrop-filter blur
+   so subpixel / grayscale font rasterization stays sharp. */
+
+/* ==========================================================================
+   Default: Midnight (verbatim from urza/yap themes.css)
+   Near-black neutral surfaces, crisp white/silver ink, luminous violet focus.
+   ========================================================================== */
+:root,
+[data-theme="midnight"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-chrome:           #0D0D18;
+  --bg-chrome-deep:      #050510;
+  --bg-board:            #0A0A14;
+  --bg-column:           #14141E;
+  --bg-card:             #1A1A26;
+  --bg-control:          #161620;
+  --bg-hover:            #242434;
+  --bg-recessed:         #0E0E18;
+  --bg-inline-code:      #262636;
+  --bg-tint-subtle:      rgba(5, 5, 16, 0.45);
+
+  /* Optional desk-only texture or multi-layer illustrated scene */
+  --board-bg-image:      none;
+  --board-bg-size:       auto;
+  --board-bg-repeat:     repeat;
+  --board-bg-blend:      normal;
+  --scene-display:       none;
+  --scene-footer:        none;
+  --scene-footertile:    none;
+  --scene-header:        none;
+  --scene-headertile:    none;
+  --scene-canvastile:    none;
+  --scene-sizes:         auto;
+
+  /* Text (neutral crisp ink) */
+  --text:                #D4D4E0;
+  --text-strong:         #FFFFFF;
+  --text-muted:          #A0A0B0;
+  --text-subtle:         #7A7A90;
+
+  /* Borders, geometry & elevation */
+  --border-subtle:       rgba(255, 255, 255, 0.06);
+  --border:              #232334;
+  --border-strong:       #383850;
+  --radius-col:          10px;
+  --radius-card:         7px;
+  --col-accent-mix:      34%;
+  --col-accent-mix-hov:  68%;
+  --col-top-bar:         0px;
+  --col-shadow:          none;
+  --card-shadow:         none;
+
+  /* Focus, lens & status accents */
+  --focus:               #B388FF;
+  --lens-bg:             color-mix(in srgb, var(--focus) 14%, transparent);
+  --c-green:             #7CD992;
+  --c-blue:              #7AA2F7;
+  --c-teal:              #5CD6D6;
+  --c-purple:            #B388FF;
+  --c-orange:            #FFB86C;
+  --c-coral:             #FF7E6B;
+  --c-red:               #FF5C72;
+  --c-yellow:            #FACC6B;
+  --check-ink:           #050510;
+
+  /* Cover headers, photo overlays, backdrops, shadows & scrollbars */
+  --cover-scrim:         linear-gradient(180deg, rgba(5, 5, 16, 0.30) 0%, rgba(12, 12, 22, 0.58) 58%, var(--bg-column) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(5, 5, 16, 0.22) 0%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(10, 10, 20, 0.90) 0%, rgba(10, 10, 20, 0.54) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.68);
+  --cover-btn-bg:        rgba(10, 10, 20, 0.80);
+  --cover-btn-text:      #D4D4E0;
+  --cover-btn-border:    rgba(255, 255, 255, 0.15);
+  --cover-btn-hover-bg:  rgba(36, 36, 52, 0.96);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.34;
+  --ov-title:            #FFFFFF;
+  --ov-preview:          #A0A0B0;
+  --ov-age:              #7A7A90;
+  --ov-pill-bg:          rgba(8, 8, 18, 0.78);
+  --ov-pill-border:      rgba(255, 255, 255, 0.14);
+  --ov-pill-text:        #B6B6C8;
+  --photo-more-bg:       rgba(10, 10, 20, 0.66);
+  --backdrop:            rgba(4, 4, 12, 0.80);
+  --lightbox-bg:         rgba(5, 5, 14, 0.92);
+  --lightbox-text:       #E8E8F4;
+  --lightbox-muted:      #A0A0B0;
+  --shadow-pop:          0 14px 36px rgba(0, 0, 0, 0.56);
+  --shadow-modal:        0 24px 64px rgba(0, 0, 0, 0.74);
+  --scrollbar-thumb:     rgba(255, 255, 255, 0.15);
+  --scrollbar-thumb-hov: rgba(255, 255, 255, 0.28);
+
+  /* Layout geometry */
+  --topbar-h:            38px;
+  --mm-track-h:          42px;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "JetBrains Mono", Consolas, Menlo, "DejaVu Sans Mono", "Cascadia Mono", monospace;
+}
+
+/* ==========================================================================
+   Linear Dark (official Linear UI elevation ladder + white-alpha hairlines)
+   Luminance stepping with machined inset top highlight and zero heavy shadows.
+   ========================================================================== */
+[data-theme="linear-dark"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #0B0C0E;
+  --bg-chrome-deep:      #060708;
+  --bg-board:            #08090A;
+  --bg-column:           #0F1012;
+  --bg-card:             #151619;
+  --bg-control:          #141518;
+  --bg-hover:            #1D1F24;
+  --bg-recessed:         #0B0C0E;
+  --bg-inline-code:      #202227;
+  --bg-tint-subtle:      rgba(255, 255, 255, 0.025);
+
+  --text:                #D0D6E0;
+  --text-strong:         #F7F8F8;
+  --text-muted:          #8A8F98;
+  --text-subtle:         #62666D;
+
+  --border-subtle:       rgba(255, 255, 255, 0.055);
+  --border:              rgba(255, 255, 255, 0.085);
+  --border-strong:       rgba(255, 255, 255, 0.16);
+  --radius-col:          12px;
+  --radius-card:         8px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  36%;
+  --col-top-bar:         2px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --card-shadow:         inset 0 1px 0 rgba(255, 255, 255, 0.045);
+
+  --focus:               #5E6AD2;
+  --c-green:             #46A758;
+  --c-blue:              #5E9BFF;
+  --c-teal:              #4CC3BA;
+  --c-purple:            #8E96F2;
+  --c-orange:            #F2994A;
+  --c-coral:             #EB5757;
+  --c-red:               #EB5757;
+  --c-yellow:            #F0BF00;
+  --check-ink:           #08090A;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(8, 9, 10, 0.28) 0%, rgba(15, 16, 18, 0.56) 58%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(15, 16, 18, 0.90) 0%, rgba(15, 16, 18, 0.54) 100%);
+  --cover-btn-bg:        rgba(11, 12, 14, 0.80);
+  --cover-btn-text:      #D0D6E0;
+  --ov-preview:          #8A8F98;
+  --ov-age:              #62666D;
+  --shadow-pop:          0 0 0 1px rgba(0, 0, 0, 0.45), 0 16px 32px -4px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+   Vercel Noir (official Vercel Geist Dark)
+   True OLED #000000 floor, tight architectural radii, razor neutral borders.
+   ========================================================================== */
+[data-theme="vercel-noir"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #0A0A0A;
+  --bg-chrome-deep:      #000000;
+  --bg-board:            #000000;
+  --bg-column:           #0A0A0A;
+  --bg-card:             #111111;
+  --bg-control:          #0F0F0F;
+  --bg-hover:            #1A1A1A;
+  --bg-recessed:         #060606;
+  --bg-inline-code:      #1F1F1F;
+  --bg-tint-subtle:      rgba(255, 255, 255, 0.03);
+
+  --text:                #EDEDED;
+  --text-strong:         #FFFFFF;
+  --text-muted:          #A1A1A1;
+  --text-subtle:         #707070;
+
+  --border-subtle:       rgba(255, 255, 255, 0.08);
+  --border:              rgba(255, 255, 255, 0.13);
+  --border-strong:       rgba(255, 255, 255, 0.24);
+  --radius-col:          8px;
+  --radius-card:         6px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  40%;
+  --col-top-bar:         2px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          none;
+  --card-shadow:         none;
+
+  --focus:               #0072F5;
+  --c-green:             #46A758;
+  --c-blue:              #52A8FF;
+  --c-teal:              #4CC9B0;
+  --c-purple:            #BF7AF0;
+  --c-orange:            #F5A623;
+  --c-coral:             #FF6166;
+  --c-red:               #FF6166;
+  --c-yellow:            #F5D90A;
+  --check-ink:           #000000;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(0, 0, 0, 0.30) 0%, rgba(10, 10, 10, 0.62) 58%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(10, 10, 10, 0.92) 0%, rgba(10, 10, 10, 0.56) 100%);
+  --cover-btn-bg:        rgba(0, 0, 0, 0.80);
+  --cover-btn-text:      #EDEDED;
+  --ov-preview:          #A1A1A1;
+  --ov-age:              #707070;
+}
+
+/* ==========================================================================
+   Raycast Dark (official Raycast Dark UI)
+   Ultra-clean dark neutral chrome, subtle top light-catch, coral-red focus.
+   ========================================================================== */
+[data-theme="raycast-dark"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #0D0E10;
+  --bg-chrome-deep:      #07080A;
+  --bg-board:            #07080A;
+  --bg-column:           #111214;
+  --bg-card:             #18191C;
+  --bg-control:          #151619;
+  --bg-hover:            #222428;
+  --bg-recessed:         #0D0E10;
+  --bg-inline-code:      #24262B;
+  --bg-tint-subtle:      rgba(255, 255, 255, 0.025);
+
+  --text:                #DCDCE0;
+  --text-strong:         #FFFFFF;
+  --text-muted:          #9C9C9D;
+  --text-subtle:         #6C6C70;
+
+  --border-subtle:       rgba(255, 255, 255, 0.06);
+  --border:              rgba(255, 255, 255, 0.09);
+  --border-strong:       rgba(255, 255, 255, 0.17);
+  --radius-col:          12px;
+  --radius-card:         8px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  36%;
+  --col-top-bar:         2px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --card-shadow:         inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --focus:               #FF6363;
+  --c-green:             #59D499;
+  --c-blue:              #57C1FF;
+  --c-teal:              #56D4C4;
+  --c-purple:            #B794F4;
+  --c-orange:            #FFA657;
+  --c-coral:             #FF6363;
+  --c-red:               #FF6363;
+  --c-yellow:            #FFD166;
+  --check-ink:           #07080A;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(7, 8, 10, 0.30) 0%, rgba(17, 18, 20, 0.58) 58%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(17, 18, 20, 0.90) 0%, rgba(17, 18, 20, 0.54) 100%);
+  --cover-btn-bg:        rgba(7, 8, 10, 0.80);
+  --cover-btn-text:      #DCDCE0;
+  --ov-preview:          #9C9C9D;
+  --ov-age:              #6C6C70;
+}
+
+/* ==========================================================================
+   GitHub Dark (official Primer Dark Default)
+   Familiar developer charcoal with crisp neutral contrast and Primer blue.
+   ========================================================================== */
+[data-theme="github-dark"] {
+  color-scheme: dark;
+
+  --bg-chrome:           #010409;
+  --bg-chrome-deep:      #0D1117;
+  --bg-board:            #0D1117;
+  --bg-column:           #161B22;
+  --bg-card:             #1C2128;
+  --bg-control:          #161B22;
+  --bg-hover:            #262C36;
+  --bg-recessed:         #0D1117;
+  --bg-inline-code:      #262C36;
+  --bg-tint-subtle:      rgba(13, 17, 23, 0.45);
+
+  --text:                #E6EDF3;
+  --text-strong:         #F0F6FC;
+  --text-muted:          #8D96A0;
+  --text-subtle:         #6E7681;
+
+  --border-subtle:       #21262D;
+  --border:              #30363D;
+  --border-strong:       #484F58;
+  --radius-col:          10px;
+  --radius-card:         6px;
+  --col-accent-mix:      28%;
+  --col-accent-mix-hov:  65%;
+  --col-top-bar:         0px;
+  --col-shadow:          none;
+  --card-shadow:         none;
+
+  --focus:               #2F81F7;
+  --c-green:             #3FB950;
+  --c-blue:              #58A6FF;
+  --c-teal:              #39C5CF;
+  --c-purple:            #A371F7;
+  --c-orange:            #D29922;
+  --c-coral:             #F78166;
+  --c-red:               #F85149;
+  --c-yellow:            #E3B341;
+  --check-ink:           #0D1117;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(1, 4, 9, 0.30) 0%, rgba(22, 27, 34, 0.60) 58%, var(--bg-column) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(22, 27, 34, 0.90) 0%, rgba(22, 27, 34, 0.56) 100%);
+  --cover-btn-bg:        rgba(13, 17, 23, 0.82);
+  --cover-btn-text:      #E6EDF3;
+  --ov-preview:          #8D96A0;
+  --ov-age:              #6E7681;
+}
+
+/* ==========================================================================
+   Notion Warm (official Notion Light stone neutrals)
+   Zero glaring full-screen #FFFFFF: calm warm stone backdrop, clean matte
+   ivory cards (#FAF9F6) with subtle diffused shadow and soft charcoal ink.
+   ========================================================================== */
+[data-theme="notion-paper"] {
+  color-scheme: light;
+
+  --bg-chrome:           #ECEBE7;
+  --bg-chrome-deep:      #E2E0DB;
+  --bg-board:            #E8E7E3;
+  --bg-column:           #F2F1ED;
+  --bg-card:             #FAF9F6;
+  --bg-control:          #FAF9F6;
+  --bg-hover:            #ECEBE6;
+  --bg-recessed:         #EFECE7;
+  --bg-inline-code:      #ECEAE4;
+  --bg-tint-subtle:      rgba(55, 53, 47, 0.04);
+
+  --text:                #373530;
+  --text-strong:         #191816;
+  --text-muted:          #6B6964;
+  --text-subtle:         #918E88;
+
+  --border-subtle:       rgba(55, 53, 47, 0.07);
+  --border:              rgba(55, 53, 47, 0.11);
+  --border-strong:       rgba(55, 53, 47, 0.20);
+  --radius-col:          10px;
+  --radius-card:         7px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 1px 2px rgba(55, 53, 47, 0.05);
+  --card-shadow:         0 1px 2px rgba(55, 53, 47, 0.06), 0 2px 6px rgba(55, 53, 47, 0.025);
+
+  --focus:               #2383E2;
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
+  --c-green:             #2D7A47;
+  --c-blue:              #2383E2;
+  --c-teal:              #1C7C7A;
+  --c-purple:            #7B4BB7;
+  --c-orange:            #C46A1B;
+  --c-coral:             #C94A38;
+  --c-red:               #D44C47;
+  --c-yellow:            #B07D12;
+  --check-ink:           #191816;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(20, 19, 17, 0.18) 0%, rgba(20, 19, 17, 0.40) 58%, rgba(20, 19, 17, 0.78) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(20, 19, 17, 0.16) 0%, rgba(20, 19, 17, 0.78) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(250, 249, 246, 0.94) 0%, rgba(250, 249, 246, 0.72) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(22, 21, 19, 0.72);
+  --cover-btn-text:      #F7F6F3;
+  --cover-btn-border:    rgba(255, 255, 255, 0.22);
+  --cover-btn-hover-bg:  rgba(22, 21, 19, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #191816;
+  --ov-preview:          #6B6964;
+  --ov-age:              #918E88;
+  --ov-pill-bg:          rgba(250, 249, 246, 0.90);
+  --ov-pill-border:      rgba(55, 53, 47, 0.13);
+  --ov-pill-text:        #575550;
+  --photo-more-bg:       rgba(22, 21, 19, 0.64);
+  --backdrop:            rgba(25, 24, 22, 0.45);
+  --lightbox-bg:         rgba(18, 17, 16, 0.90);
+  --lightbox-text:       #FAF9F6;
+  --lightbox-muted:      #C7C5BF;
+  --shadow-pop:          0 3px 6px rgba(0, 0, 0, 0.06), 0 10px 26px rgba(0, 0, 0, 0.10);
+  --shadow-modal:        0 18px 50px rgba(0, 0, 0, 0.18);
+  --scrollbar-thumb:     rgba(55, 53, 47, 0.20);
+  --scrollbar-thumb-hov: rgba(55, 53, 47, 0.34);
+}
+
+/* ==========================================================================
+   Linear Light (official Linear Light workspace)
+   Cool neutral off-white canvas, razor-thin 1px borders, crisp Linear indigo.
+   ========================================================================== */
+[data-theme="linear-light"] {
+  color-scheme: light;
+
+  --bg-chrome:           #EAEBF0;
+  --bg-chrome-deep:      #DFE1E8;
+  --bg-board:            #EDEEF3;
+  --bg-column:           #F5F6F9;
+  --bg-card:             #FCFCFE;
+  --bg-control:          #FCFCFE;
+  --bg-hover:            #ECEEF4;
+  --bg-recessed:         #EFEFF4;
+  --bg-inline-code:      #EAECEF;
+  --bg-tint-subtle:      rgba(24, 25, 26, 0.035);
+
+  --text:                #22252A;
+  --text-strong:         #111315;
+  --text-muted:          #62666D;
+  --text-subtle:         #8A8F98;
+
+  --border-subtle:       rgba(0, 0, 0, 0.06);
+  --border:              rgba(0, 0, 0, 0.09);
+  --border-strong:       rgba(0, 0, 0, 0.17);
+  --radius-col:          12px;
+  --radius-card:         8px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         2px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 1px 2px rgba(16, 24, 40, 0.04);
+  --card-shadow:         0 1px 2px rgba(16, 24, 40, 0.05);
+
+  --focus:               #5E6AD2;
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
+  --c-green:             #1E824C;
+  --c-blue:              #3B6CE7;
+  --c-teal:              #117A74;
+  --c-purple:            #6D5CE6;
+  --c-orange:            #C46210;
+  --c-coral:             #D14343;
+  --c-red:               #D14343;
+  --c-yellow:            #A67200;
+  --check-ink:           #111315;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(17, 19, 21, 0.18) 0%, rgba(17, 19, 21, 0.42) 58%, rgba(17, 19, 21, 0.78) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(17, 19, 21, 0.16) 0%, rgba(17, 19, 21, 0.78) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(252, 252, 254, 0.94) 0%, rgba(252, 252, 254, 0.72) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(17, 19, 21, 0.72);
+  --cover-btn-text:      #F5F6F9;
+  --cover-btn-border:    rgba(255, 255, 255, 0.22);
+  --cover-btn-hover-bg:  rgba(17, 19, 21, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #111315;
+  --ov-preview:          #62666D;
+  --ov-age:              #8A8F98;
+  --ov-pill-bg:          rgba(252, 252, 254, 0.90);
+  --ov-pill-border:      rgba(0, 0, 0, 0.10);
+  --ov-pill-text:        #52565E;
+  --photo-more-bg:       rgba(17, 19, 21, 0.64);
+  --backdrop:            rgba(17, 19, 21, 0.42);
+  --lightbox-bg:         rgba(12, 14, 18, 0.90);
+  --lightbox-text:       #F5F6F9;
+  --lightbox-muted:      #C2C6CE;
+  --shadow-pop:          0 4px 12px rgba(0, 0, 0, 0.08), 0 12px 28px rgba(0, 0, 0, 0.08);
+  --shadow-modal:        0 20px 54px rgba(0, 0, 0, 0.18);
+  --scrollbar-thumb:     rgba(0, 0, 0, 0.18);
+  --scrollbar-thumb-hov: rgba(0, 0, 0, 0.32);
+}
+
+/* ==========================================================================
+   Things / Apple Light (Apple HIG systemGray5/6 + Things 3 ambient elevation)
+   Calm cool-neutral desk, borderless floating paper cards with soft shadows.
+   ========================================================================== */
+[data-theme="things-light"] {
+  color-scheme: light;
+
+  --bg-chrome:           #E8E8ED;
+  --bg-chrome-deep:      #DCDCE2;
+  --bg-board:            #E5E5EA;
+  --bg-column:           #F2F2F7;
+  --bg-card:             #FAFBFD;
+  --bg-control:          #FAFBFD;
+  --bg-hover:            #EAEAEE;
+  --bg-recessed:         #EBEBF0;
+  --bg-inline-code:      #EAEAEE;
+  --bg-tint-subtle:      rgba(0, 0, 0, 0.03);
+
+  --text:                #1D1D1F;
+  --text-strong:         #000000;
+  --text-muted:          #6E6E73;
+  --text-subtle:         #8E8E93;
+
+  --border-subtle:       rgba(0, 0, 0, 0.045);
+  --border:              rgba(0, 0, 0, 0.075);
+  --border-strong:       rgba(0, 0, 0, 0.15);
+  --radius-col:          13px;
+  --radius-card:         9px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  30%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --card-shadow:         0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.035);
+
+  --focus:               #007AFF;
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
+  --c-green:             #248A3D;
+  --c-blue:              #007AFF;
+  --c-teal:              #0C817B;
+  --c-purple:            #8944AB;
+  --c-orange:            #C95D00;
+  --c-coral:             #D70015;
+  --c-red:               #D70015;
+  --c-yellow:            #A67700;
+  --check-ink:           #1D1D1F;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(16, 16, 20, 0.16) 0%, rgba(16, 16, 20, 0.40) 58%, rgba(16, 16, 20, 0.76) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(16, 16, 20, 0.14) 0%, rgba(16, 16, 20, 0.76) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(250, 251, 253, 0.94) 0%, rgba(250, 251, 253, 0.72) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(20, 20, 24, 0.70);
+  --cover-btn-text:      #F5F5F7;
+  --cover-btn-border:    rgba(255, 255, 255, 0.22);
+  --cover-btn-hover-bg:  rgba(20, 20, 24, 0.88);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #1D1D1F;
+  --ov-preview:          #6E6E73;
+  --ov-age:              #8E8E93;
+  --ov-pill-bg:          rgba(250, 251, 253, 0.92);
+  --ov-pill-border:      rgba(0, 0, 0, 0.09);
+  --ov-pill-text:        #515154;
+  --photo-more-bg:       rgba(20, 20, 24, 0.62);
+  --backdrop:            rgba(0, 0, 0, 0.38);
+  --lightbox-bg:         rgba(12, 12, 16, 0.90);
+  --lightbox-text:       #F5F5F7;
+  --lightbox-muted:      #C7C7CC;
+  --shadow-pop:          0 4px 14px rgba(0, 0, 0, 0.09), 0 12px 32px rgba(0, 0, 0, 0.08);
+  --shadow-modal:        0 20px 60px rgba(0, 0, 0, 0.20);
+  --scrollbar-thumb:     rgba(0, 0, 0, 0.18);
+  --scrollbar-thumb-hov: rgba(0, 0, 0, 0.32);
+}
+
+/* ==========================================================================
+   Editorial Desk (restraint-first tactile paper)
+   Whisper-fine neutral matte grain ONLY on the outer desk backdrop; chrome,
+   columns, and crisp ivory cards remain clean and un-noisy, paired with
+   editorial serif titles and natural daylight shadows.
+   ========================================================================== */
+[data-theme="editorial-desk"] {
+  color-scheme: light;
+
+  --bg-chrome:           #EAE8E3;
+  --bg-chrome-deep:      #DFDDD6;
+  --bg-board:            #E3E1DB;
+  --bg-column:           #F1EFEA;
+  --bg-card:             #FAF9F5;
+  --bg-control:          #FAF9F5;
+  --bg-hover:            #ECEAE4;
+  --bg-recessed:         #ECEAE4;
+  --bg-inline-code:      #EBE8E1;
+  --bg-tint-subtle:      rgba(28, 25, 23, 0.04);
+
+  /* Grain lives ONLY on the outer desk canvas so cards and text stay razor-clean */
+  --board-bg-image:      url("../assets/textures/desk-grain.webp");
+  --board-bg-size:       384px 384px;
+  --board-bg-repeat:     repeat;
+  --board-bg-blend:      multiply;
+
+  --text:                #292524;
+  --text-strong:         #141210;
+  --text-muted:          #68625C;
+  --text-subtle:         #8F8880;
+
+  --border-subtle:       rgba(28, 25, 23, 0.065);
+  --border:              rgba(28, 25, 23, 0.11);
+  --border-strong:       rgba(28, 25, 23, 0.20);
+  --radius-col:          10px;
+  --radius-card:         6px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 1px 3px rgba(28, 25, 23, 0.07), 0 6px 18px rgba(28, 25, 23, 0.035);
+  --card-shadow:         0 1px 2px rgba(28, 25, 23, 0.06), 0 3px 10px rgba(28, 25, 23, 0.03);
+
+  --focus:               #2F5D8A;
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
+  --c-green:             #2E6F40;
+  --c-blue:              #2F5D8A;
+  --c-teal:              #1F6F6D;
+  --c-purple:            #6B4C8A;
+  --c-orange:            #B45309;
+  --c-coral:             #B83B2A;
+  --c-red:               #B91C1C;
+  --c-yellow:            #9A6700;
+  --check-ink:           #141210;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(20, 18, 16, 0.18) 0%, rgba(20, 18, 16, 0.42) 58%, rgba(20, 18, 16, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(20, 18, 16, 0.16) 0%, rgba(20, 18, 16, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(250, 249, 245, 0.94) 0%, rgba(250, 249, 245, 0.72) 100%);
+  --cover-title:         #FAF9F5;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(20, 18, 16, 0.74);
+  --cover-btn-text:      #F5F3EE;
+  --cover-btn-border:    rgba(255, 255, 255, 0.22);
+  --cover-btn-hover-bg:  rgba(20, 18, 16, 0.92);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #141210;
+  --ov-preview:          #68625C;
+  --ov-age:              #8F8880;
+  --ov-pill-bg:          rgba(250, 249, 245, 0.92);
+  --ov-pill-border:      rgba(28, 25, 23, 0.13);
+  --ov-pill-text:        #57534E;
+  --photo-more-bg:       rgba(20, 18, 16, 0.64);
+  --backdrop:            rgba(20, 18, 16, 0.44);
+  --lightbox-bg:         rgba(16, 14, 12, 0.92);
+  --lightbox-text:       #FAF9F5;
+  --lightbox-muted:      #C7C3BC;
+  --shadow-pop:          0 4px 12px rgba(28, 25, 23, 0.08), 0 12px 28px rgba(28, 25, 23, 0.08);
+  --shadow-modal:        0 20px 54px rgba(28, 25, 23, 0.20);
+  --scrollbar-thumb:     rgba(28, 25, 23, 0.20);
+  --scrollbar-thumb-hov: rgba(28, 25, 23, 0.34);
+
+  --font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+/* ==========================================================================
+   Solarized Light (Ethan Schoonover / urza/yap Solarized Light, high-contrast)
+   Uses verbatim base3 (#FDF6E3) on cards and base2 (#EEE8D5) on the board
+   so the screen stays bright and airy without a dark yellow-tan filter, paired
+   with deepened Solarized ink (#073642 / #223B42) for crisp AAA readability.
+   ========================================================================== */
+[data-theme="solarized-light"] {
+  color-scheme: light;
+
+  --bg-chrome:           #EAE3CF;
+  --bg-chrome-deep:      #E1DAC5;
+  --bg-board:            #EEE8D5; /* Solarized base2 */
+  --bg-column:           #F5EFE0; /* Midpoint step between base2 and base3 */
+  --bg-card:             #FDF6E3; /* Solarized base3 (clean reading surface) */
+  --bg-control:          #FDF6E3;
+  --bg-hover:            #EDE6D3;
+  --bg-recessed:         #EFE9D6;
+  --bg-inline-code:      #ECE5D2;
+  --bg-tint-subtle:      rgba(7, 54, 66, 0.04);
+
+  --text:                #223B42; /* Deepened between base02 and base01 for crisp contrast */
+  --text-strong:         #073642; /* Verbatim Solarized base02 */
+  --text-muted:          #586E75; /* Verbatim Solarized base01 (5.0:1 AA) */
+  --text-subtle:         #74888D; /* Yap Solarized midpoint */
+
+  --border-subtle:       rgba(7, 54, 66, 0.07);
+  --border:              rgba(7, 54, 66, 0.12);
+  --border-strong:       rgba(7, 54, 66, 0.22);
+  --radius-col:          10px;
+  --radius-card:         7px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 1px 2px rgba(7, 54, 66, 0.05);
+  --card-shadow:         0 1px 2px rgba(7, 54, 66, 0.06), 0 2px 6px rgba(7, 54, 66, 0.025);
+
+  --focus:               #268BD2; /* Verbatim Solarized Blue */
+  --lens-bg:             color-mix(in srgb, var(--focus) 11%, transparent);
+  --c-green:             #2F7D32; /* Distinct green per Yap Solarized spec */
+  --c-blue:              #2072AC; /* AA-contrasted Solarized blue */
+  --c-teal:              #1F827A; /* AA-contrasted Solarized cyan */
+  --c-purple:            #6C71C4; /* Verbatim Solarized violet */
+  --c-orange:            #CB4B16; /* Verbatim Solarized orange */
+  --c-coral:             #D03B28;
+  --c-red:               #DC322F; /* Verbatim Solarized red */
+  --c-yellow:            #A17600;
+  --check-ink:           #073642;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(7, 36, 44, 0.18) 0%, rgba(7, 36, 44, 0.42) 58%, rgba(7, 36, 44, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(7, 36, 44, 0.16) 0%, rgba(7, 36, 44, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(253, 246, 227, 0.94) 0%, rgba(253, 246, 227, 0.74) 100%);
+  --cover-title:         #FDF6E3;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(7, 36, 44, 0.74);
+  --cover-btn-text:      #FDF6E3;
+  --cover-btn-border:    rgba(253, 246, 227, 0.24);
+  --cover-btn-hover-bg:  rgba(7, 36, 44, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #073642;
+  --ov-preview:          #586E75;
+  --ov-age:              #74888D;
+  --ov-pill-bg:          rgba(253, 246, 227, 0.92);
+  --ov-pill-border:      rgba(7, 54, 66, 0.14);
+  --ov-pill-text:        #475E65;
+  --photo-more-bg:       rgba(7, 36, 44, 0.64);
+  --backdrop:            rgba(7, 36, 44, 0.45);
+  --lightbox-bg:         rgba(7, 28, 34, 0.92);
+  --lightbox-text:       #FDF6E3;
+  --lightbox-muted:      #D3CBB7;
+  --shadow-pop:          0 4px 12px rgba(7, 54, 66, 0.08), 0 12px 28px rgba(7, 54, 66, 0.08);
+  --shadow-modal:        0 20px 54px rgba(7, 54, 66, 0.20);
+  --scrollbar-thumb:     rgba(7, 54, 66, 0.20);
+  --scrollbar-thumb-hov: rgba(7, 54, 66, 0.34);
+}
+
+/* ==========================================================================
+   Tea House (sourced from urza/yap 4pm daytime scene by Meomi)
+   Static afternoon garden & tea house illustration behind translucent chrome
+   and lightly frosted column trays, paired with untinted high-contrast ivory
+   cards and Yap's Tea-Gold accent so text stays razor-sharp without color cast.
+   ========================================================================== */
+[data-theme="teahouse"] {
+  color-scheme: light;
+
+  --scene-display:       block;
+  --scene-footer:        url("../assets/teahouse/footer_bg_rside.webp");
+  --scene-footertile:    url("../assets/teahouse/footertile_bg_rside.webp");
+  --scene-header:        url("../assets/teahouse/header_bg.webp");
+  --scene-headertile:    url("../assets/teahouse/headertile_bg.webp");
+  --scene-canvastile:    url("../assets/teahouse/canvastile_bg.webp");
+  --scene-sizes:         auto min(399px, 47.00svh), auto min(399px, 47.00svh), auto min(90px, 10.60svh), auto min(450px, 53.00svh), auto;
+
+  --bg-board:            #A0C0C0; /* Fallback matching 4pm canvastile_bg */
+  --bg-chrome:           rgba(232, 237, 235, 0.74); /* Translucent so peach tree & tea house show through rails */
+  --bg-chrome-deep:      rgba(218, 225, 223, 0.72);
+  --bg-column:           rgba(246, 247, 244, 0.56); /* Airy translucent column tray */
+  --bg-card:             rgba(252, 251, 248, 0.93); /* Clean untinted ivory reading cards */
+  --bg-control:          rgba(251, 250, 247, 0.92);
+  --bg-hover:            rgba(235, 237, 232, 0.94);
+  --bg-recessed:         rgba(238, 240, 236, 0.88);
+  --bg-inline-code:      rgba(230, 233, 228, 0.92);
+  --bg-tint-subtle:      rgba(20, 28, 28, 0.045);
+
+  --text:                #1E2424; /* Crisp neutral charcoal ink */
+  --text-strong:         #101515;
+  --text-muted:          #4E5959;
+  --text-subtle:         #6D7A7A;
+
+  --border-subtle:       rgba(18, 28, 28, 0.08);
+  --border:              rgba(18, 28, 28, 0.13);
+  --border-strong:       rgba(18, 28, 28, 0.24);
+  --radius-col:          12px;
+  --radius-card:         8px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 2px 10px rgba(18, 28, 28, 0.07);
+  --card-shadow:         0 1px 3px rgba(18, 28, 28, 0.07), 0 4px 10px rgba(18, 28, 28, 0.03);
+
+  /* Yap daytime Tea-Gold accent: hsl(32 62% 38%) / focus hsl(32 70% 42%) */
+  --focus:               #B67120;
+  --lens-bg:             color-mix(in srgb, var(--focus) 12%, transparent);
+  --c-green:             #2D7A3E;
+  --c-blue:              #246B9E;
+  --c-teal:              #1C7A74;
+  --c-purple:            #734B9C;
+  --c-orange:            #9D6525;
+  --c-coral:             #BF4332;
+  --c-red:               #C43632;
+  --c-yellow:            #9E7208;
+  --check-ink:           #101515;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(16, 21, 21, 0.16) 0%, rgba(16, 21, 21, 0.40) 58%, rgba(16, 21, 21, 0.78) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(16, 21, 21, 0.14) 0%, rgba(16, 21, 21, 0.78) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(252, 251, 248, 0.93) 0%, rgba(252, 251, 248, 0.76) 100%);
+  --cover-title:         #FFFFFF;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(18, 24, 24, 0.72);
+  --cover-btn-text:      #F5F6F4;
+  --cover-btn-border:    rgba(255, 255, 255, 0.22);
+  --cover-btn-hover-bg:  rgba(18, 24, 24, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #101515;
+  --ov-preview:          #4E5959;
+  --ov-age:              #6D7A7A;
+  --ov-pill-bg:          rgba(252, 251, 248, 0.92);
+  --ov-pill-border:      rgba(18, 28, 28, 0.13);
+  --ov-pill-text:        #424D4D;
+  --photo-more-bg:       rgba(18, 24, 24, 0.64);
+  --backdrop:            rgba(16, 22, 22, 0.46);
+  --lightbox-bg:         rgba(12, 16, 16, 0.90);
+  --lightbox-text:       #F7F7F5;
+  --lightbox-muted:      #C2CACA;
+  --shadow-pop:          0 4px 14px rgba(16, 24, 24, 0.12), 0 14px 32px rgba(16, 24, 24, 0.10);
+  --shadow-modal:        0 22px 58px rgba(16, 24, 24, 0.24);
+  --scrollbar-thumb:     rgba(18, 28, 28, 0.22);
+  --scrollbar-thumb-hov: rgba(18, 28, 28, 0.36);
+}
+
+/* Keep floating popovers, dropdown menus, modals, and mobile sheets opaque enough over the Tea House scene */
+[data-theme="teahouse"] .add-card-btn {
+  background: rgba(252, 251, 248, 0.74);
+  color: var(--text-muted);
+}
+[data-theme="teahouse"] .theme-dd-menu,
+[data-theme="teahouse"] .resize-dd-menu,
+[data-theme="teahouse"] .ws-popover,
+[data-theme="teahouse"] .col-more-menu,
+[data-theme="teahouse"] .arch-modal,
+[data-theme="teahouse"] .mob-sheet {
+  background: rgba(251, 250, 247, 0.97);
+}
+@media (max-width: 768px) {
+  [data-theme="teahouse"] .topbar,
+  [data-theme="teahouse"] .mob-bar {
+    background: rgba(236, 240, 238, 0.88);
+  }
+}
+
+/* ==========================================================================
+   Solarized Light II (cool-frame / warm-card Yin-Yang figure-ground balance)
+   Fixes the yellow-on-yellow "tinted glass" flatness of single-ramp Solarized:
+   anchors the board and column trays in Solarized's cool base1 slate-mist
+   (#C4D0CF / #E0E6E4) so verbatim base3 (#FDF6E3) cards pop cleanly as warm
+   sunlit paper with Solarized's deepest base03 (#002B36) ink contrast.
+   ========================================================================== */
+[data-theme="solarized-v2"] {
+  color-scheme: light;
+
+  --bg-chrome:           #E4E8E5; /* Calm desaturated Solarized sage-stone rail */
+  --bg-chrome-deep:      #D8DFDC;
+  --bg-board:            #C3D0CF; /* Grounded Solarized base1 (#93A1A1) cool slate gap */
+  --bg-column:           #DFE6E4; /* Cool mist tray: crisp separation below warm base3 cards */
+  --bg-card:             #FDF6E3; /* Verbatim Solarized base3 reading cards */
+  --bg-control:          #FDF6E3;
+  --bg-hover:            #EFEAD8;
+  --bg-recessed:         #F2ECDA;
+  --bg-inline-code:      #ECE6D4;
+  --bg-tint-subtle:      rgba(0, 43, 54, 0.045);
+
+  --text:                #142E35; /* Near-base03 high-contrast ink (13:1 on base3) */
+  --text-strong:         #002B36; /* Verbatim Solarized base03 */
+  --text-muted:          #4E646B; /* Deepened base01 */
+  --text-subtle:         #697E84;
+
+  --border-subtle:       rgba(0, 43, 54, 0.075);
+  --border:              rgba(0, 43, 54, 0.13);
+  --border-strong:       rgba(0, 43, 54, 0.24);
+  --radius-col:          11px;
+  --radius-card:         7px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 2px 8px rgba(0, 43, 54, 0.07);
+  --card-shadow:         0 1px 3px rgba(0, 43, 54, 0.07), 0 3px 8px rgba(0, 43, 54, 0.03);
+
+  --focus:               #268BD2; /* Verbatim Solarized Blue */
+  --lens-bg:             color-mix(in srgb, var(--focus) 12%, transparent);
+  --c-green:             #2D7A31;
+  --c-blue:              #1E6FA8;
+  --c-teal:              #1B7F77;
+  --c-purple:            #6368BD;
+  --c-orange:            #C44714;
+  --c-coral:             #CC3825;
+  --c-red:               #D62E2B;
+  --c-yellow:            #9C7200;
+  --check-ink:           #002B36;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(0, 34, 43, 0.18) 0%, rgba(0, 34, 43, 0.42) 58%, rgba(0, 34, 43, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(0, 34, 43, 0.16) 0%, rgba(0, 34, 43, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(253, 246, 227, 0.94) 0%, rgba(253, 246, 227, 0.76) 100%);
+  --cover-title:         #FDF6E3;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.55);
+  --cover-btn-bg:        rgba(0, 34, 43, 0.74);
+  --cover-btn-text:      #FDF6E3;
+  --cover-btn-border:    rgba(253, 246, 227, 0.24);
+  --cover-btn-hover-bg:  rgba(0, 34, 43, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #002B36;
+  --ov-preview:          #4E646B;
+  --ov-age:              #697E84;
+  --ov-pill-bg:          rgba(253, 246, 227, 0.92);
+  --ov-pill-border:      rgba(0, 43, 54, 0.14);
+  --ov-pill-text:        #3F555C;
+  --photo-more-bg:       rgba(0, 34, 43, 0.64);
+  --backdrop:            rgba(0, 34, 43, 0.46);
+  --lightbox-bg:         rgba(0, 26, 33, 0.92);
+  --lightbox-text:       #FDF6E3;
+  --lightbox-muted:      #C3D0CF;
+  --shadow-pop:          0 4px 14px rgba(0, 43, 54, 0.10), 0 12px 30px rgba(0, 43, 54, 0.08);
+  --shadow-modal:        0 22px 56px rgba(0, 43, 54, 0.22);
+  --scrollbar-thumb:     rgba(0, 43, 54, 0.22);
+  --scrollbar-thumb-hov: rgba(0, 43, 54, 0.36);
+}
+/* Keep utility circles on the left rail airy instead of muddy dark holes */
+[data-theme="solarized-v2"] .ws-util-btn {
+  background: rgba(0, 43, 54, 0.035);
+}
+
+/* ==========================================================================
+   Tea House Afternoon (sourced from urza/yap 6pm golden late-afternoon scene)
+   Warm golden-hour sky & garden (fox playing flute to ducklings), shaded
+   verandah column trays, and soft warm sand/oat reading cards (not white bg).
+   ========================================================================== */
+[data-theme="teahouse-afternoon"] {
+  color-scheme: light;
+
+  --scene-display:       block;
+  --scene-footer:        url("../assets/teahouse-6pm/footer_bg_rside.webp");
+  --scene-footertile:    url("../assets/teahouse-6pm/footertile_bg_rside.webp");
+  --scene-header:        none;
+  --scene-headertile:    url("../assets/teahouse-6pm/headertile_bg.webp");
+  --scene-canvastile:    url("../assets/teahouse-6pm/canvastile_bg.webp");
+  --scene-sizes:         auto min(399px, 42.49svh), auto min(399px, 42.49svh), auto, auto min(540px, 57.51svh), auto;
+
+  --bg-board:            #E0C060; /* Fallback matching 6pm golden sky */
+  --bg-chrome:           rgba(230, 219, 198, 0.78);
+  --bg-chrome-deep:      rgba(214, 202, 179, 0.74);
+  --bg-column:           rgba(66, 48, 24, 0.20); /* Warm shaded verandah tray over golden sky */
+  --bg-card:             rgba(239, 233, 220, 0.94); /* Warm matte sand/oat cards, not white */
+  --bg-control:          rgba(241, 235, 223, 0.93);
+  --bg-hover:            rgba(226, 218, 202, 0.95);
+  --bg-recessed:         rgba(228, 220, 205, 0.90);
+  --bg-inline-code:      rgba(221, 213, 196, 0.92);
+  --bg-tint-subtle:      rgba(36, 26, 14, 0.055);
+
+  --text:                #221C15; /* Deep warm espresso-charcoal ink */
+  --text-strong:         #120E0A;
+  --text-muted:          #5A4F42;
+  --text-subtle:         #7A6E5F;
+
+  --border-subtle:       rgba(36, 26, 14, 0.085);
+  --border:              rgba(36, 26, 14, 0.14);
+  --border-strong:       rgba(36, 26, 14, 0.26);
+  --radius-col:          12px;
+  --radius-card:         8px;
+  --col-accent-mix:      0%;
+  --col-accent-mix-hov:  35%;
+  --col-top-bar:         3px;
+  --col-top-color:       var(--accent);
+  --col-shadow:          0 2px 10px rgba(36, 26, 14, 0.10);
+  --card-shadow:         0 1px 3px rgba(36, 26, 14, 0.09), 0 4px 10px rgba(36, 26, 14, 0.04);
+
+  --focus:               #B45916;
+  --lens-bg:             color-mix(in srgb, var(--focus) 13%, transparent);
+  --c-green:             #2D7538;
+  --c-blue:              #236496;
+  --c-teal:              #1B736E;
+  --c-purple:            #6E4694;
+  --c-orange:            #A65518;
+  --c-coral:             #BA3E2C;
+  --c-red:               #C0322E;
+  --c-yellow:            #946800;
+  --check-ink:           #120E0A;
+
+  --cover-scrim:         linear-gradient(180deg, rgba(22, 17, 12, 0.18) 0%, rgba(22, 17, 12, 0.42) 58%, rgba(22, 17, 12, 0.80) 100%);
+  --solo-scrim:          linear-gradient(180deg, rgba(22, 17, 12, 0.16) 0%, rgba(22, 17, 12, 0.80) 100%);
+  --ov-scrim:            linear-gradient(90deg, rgba(239, 233, 220, 0.94) 0%, rgba(239, 233, 220, 0.78) 100%);
+  --cover-title:         #FAF6EE;
+  --cover-title-shadow:  0 1px 6px rgba(0, 0, 0, 0.58);
+  --cover-btn-bg:        rgba(24, 18, 13, 0.74);
+  --cover-btn-text:      #F5EFE4;
+  --cover-btn-border:    rgba(255, 248, 236, 0.22);
+  --cover-btn-hover-bg:  rgba(24, 18, 13, 0.90);
+  --cover-btn-hover-txt: #FFFFFF;
+  --ov-bg-opacity:       0.18;
+  --ov-title:            #120E0A;
+  --ov-preview:          #5A4F42;
+  --ov-age:              #7A6E5F;
+  --ov-pill-bg:          rgba(241, 235, 223, 0.92);
+  --ov-pill-border:      rgba(36, 26, 14, 0.15);
+  --ov-pill-text:        #4A4035;
+  --photo-more-bg:       rgba(24, 18, 13, 0.64);
+  --backdrop:            rgba(22, 17, 12, 0.48);
+  --lightbox-bg:         rgba(16, 12, 9, 0.92);
+  --lightbox-text:       #F5EFE4;
+  --lightbox-muted:      #CEBFA8;
+  --shadow-pop:          0 4px 14px rgba(30, 22, 12, 0.14), 0 14px 32px rgba(30, 22, 12, 0.12);
+  --shadow-modal:        0 22px 58px rgba(30, 22, 12, 0.26);
+  --scrollbar-thumb:     rgba(36, 26, 14, 0.24);
+  --scrollbar-thumb-hov: rgba(36, 26, 14, 0.38);
+}
+
+[data-theme="teahouse-afternoon"] .add-card-btn {
+  background: rgba(239, 233, 220, 0.80);
+  color: var(--text-muted);
+}
+[data-theme="teahouse-afternoon"] .theme-dd-menu,
+[data-theme="teahouse-afternoon"] .resize-dd-menu,
+[data-theme="teahouse-afternoon"] .ws-popover,
+[data-theme="teahouse-afternoon"] .col-more-menu,
+[data-theme="teahouse-afternoon"] .arch-modal,
+[data-theme="teahouse-afternoon"] .mob-sheet {
+  background: rgba(241, 235, 223, 0.97);
+}
+@media (max-width: 768px) {
+  [data-theme="teahouse-afternoon"] .topbar,
+  [data-theme="teahouse-afternoon"] .mob-bar {
+    background: rgba(230, 219, 198, 0.90);
+  }
+}
+
+* { box-sizing: border-box; }
+
+/* Slim quiet scrollbars on fine-pointer desktops */
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: var(--scrollbar-thumb) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-thumb-hov); }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-color: var(--scrollbar-thumb) transparent; }
+  }
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-board);
+  background-image: var(--board-bg-image);
+  background-size: var(--board-bg-size);
+  background-repeat: var(--board-bg-repeat);
+  background-blend-mode: var(--board-bg-blend);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Fixed 5-layer illustrated scene backdrop (used by Yap's Tea House theme).
+   Paints above html's root canvas and strictly behind all UI containers. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  display: var(--scene-display);
+  background-image:
+    var(--scene-footer),
+    var(--scene-footertile),
+    var(--scene-header),
+    var(--scene-headertile),
+    var(--scene-canvastile);
+  background-repeat:
+    no-repeat,
+    repeat-x,
+    no-repeat,
+    repeat-x,
+    repeat;
+  background-position:
+    right bottom,
+    right bottom,
+    left top,
+    left top,
+    left top;
+  background-size: var(--scene-sizes);
+}
+
+/* Hide topbar when rendered inside the desktop Phone Preview iframe */
+html.in-sim-iframe { --topbar-h: 0px; }
+html.in-sim-iframe .topbar { display: none; }
+
+/* Shared buttons & compact controls */
+.st-btn {
+  background: var(--bg-control);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.st-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+.st-btn.is-active {
+  border-color: var(--focus);
+  color: var(--text-strong);
+  background: color-mix(in srgb, var(--focus) 14%, var(--bg-control));
+}
+
+.tool-ico {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.tool-ico:hover {
+  background: var(--bg-hover);
+  color: var(--text-strong);
+}
+
+.field-input {
+  width: 100%;
+  height: 30px;
+  background: var(--bg-recessed);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  padding: 0 9px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--focus);
+}
+
+/* Shared 3-swatch preview pill for theme picker (desktop dropdown & phone sheet) */
+.theme-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.theme-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+}

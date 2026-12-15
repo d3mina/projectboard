@@ -1,0 +1,10 @@
+.git
+.github
+prototype
+archive
+tests-backlog
+_board
+**/bin
+**/obj
+*.log
+.env

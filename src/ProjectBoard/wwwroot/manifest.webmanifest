@@ -1,0 +1,8 @@
+{
+  "name": "ProjectBoard",
+  "short_name": "ProjectBoard",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0A14",
+  "theme_color": "#0D0D18"
+}

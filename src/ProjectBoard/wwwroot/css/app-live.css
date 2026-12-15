@@ -1,0 +1,185 @@
+/* Live app additions layered cleanly on top of the settled theme tokens. */
+
+.sync-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+.sync-pill.is-busy {
+  color: var(--focus);
+}
+.sync-pill.is-error {
+  color: var(--c-red);
+}
+
+/* Auth gate */
+.auth-gate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: color-mix(in srgb, var(--bg-chrome-deep) 88%, transparent);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.auth-gate-backdrop.open {
+  display: flex;
+}
+.auth-gate-card {
+  width: min(380px, 100%);
+  background: var(--bg-control);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 22px 20px;
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.auth-gate-title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+.auth-gate-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.auth-gate-sub code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-recessed);
+  color: var(--text-strong);
+}
+.auth-submit-btn {
+  justify-content: center;
+  padding: 8px 14px;
+}
+
+/* Empty board / empty workspace state */
+.empty-board-state {
+  width: 100%;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+}
+.empty-board-card {
+  max-width: 420px;
+  background: var(--bg-column);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-col);
+  padding: 26px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.empty-board-card h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  color: var(--text-strong);
+}
+.empty-board-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.empty-board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  justify-content: center;
+}
+
+/* Empty text card placeholder */
+.notes-empty-placeholder {
+  font-size: 12.5px;
+  color: var(--text-subtle);
+  font-style: italic;
+  cursor: text;
+  padding: 2px 0;
+}
+.notes-empty-placeholder:hover {
+  color: var(--text-muted);
+}
+
+/* Clickable GitHub & AI links */
+.gh-link {
+  color: inherit;
+  text-decoration: none;
+}
+.gh-link:hover {
+  text-decoration: underline;
+  color: var(--text-strong);
+}
+.ai-jump-pill {
+  text-decoration: none;
+}
+.gh-error-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--c-orange);
+  padding: 4px 2px 0;
+}
+
+/* Lightbox actions for deleting photos */
+.gal-lb-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Workspace manage row actions */
+.ws-del-btn {
+  color: var(--c-red);
+}
+
+/* Quiet floating toast */
+.pb-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 150;
+  background: var(--bg-control);
+  border: 1px solid var(--border-strong);
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+.pb-toast.visible {
+  opacity: 1;
+}
+.pb-toast.is-error {
+  border-color: var(--c-red);
+  color: var(--c-red);
+}
+
+@media (max-width: 768px) {
+  .pb-toast {
+    bottom: 64px;
+  }
+  .empty-board-state {
+    min-height: 240px;
+    padding: 20px 8px;
+  }
+}

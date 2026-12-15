@@ -1,0 +1,13 @@
+Change: First functional v1 of ProjectBoard (.NET 11 disk-first Minimal API over _board/, live ES-module web UI with IndexedDB cache, token auth, tokenless public GitHub REST feed, single editable notes.txt card with checkboxes, and Docker config).
+Preconditions: Start ProjectBoard server with a fresh PROJECTBOARD_DATA_DIR and PROJECTBOARD_TOKEN set.
+User Flow:
+1. Open the app in a desktop browser; confirm the token login gate appears and rejects a wrong token, then unlocks with the configured PROJECTBOARD_TOKEN.
+2. Confirm the initial ALL workspace starts empty with a "+ New Project" call to action.
+3. Create a project with a name, notes containing "- [ ] First task", and an optional public GitHub repo (e.g. owner/repo).
+4. Toggle a checkbox, append a new todo via "+ Add todo...", edit notes.txt inline and save, then reload the page.
+5. Open the project "..." menu -> Project settings, upload a cover image and set a shelf note, save, then Shelve and reopen the project from the right Shelf.
+6. Archive the project as Finished with a summary, open Archive from the bottom of the left rail, Peek its notes, and Restore it.
+7. Push an AI conversation via POST /api/projects/<slug>/ai with Authorization: Bearer <token> and upload a photo via POST /api/projects/<slug>/photos, then reload and open the photo lightbox.
+8. Switch to a phone viewport (390x844), toggle the 2-state Closed <-> With Todos overview, check/add a todo, and enter/exit Focus Alone.
+Expected Result: All mutations persist on disk under _board/ and survive full page reloads, media loads via cookie/Bearer auth, /api/llms.txt reflects live workspace/project slugs, and both desktop and phone views operate with zero console or network errors.
+Edge Cases: Unauthenticated requests to /api/board return 401; renaming a project slug in Project settings rejects collisions and updates workspace references cleanly; setting an empty GitHub repo clears stale feed data.
